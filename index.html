@@ -868,8 +868,7 @@ const evPlano=(im,p,n,farm)=>{const L=[];let ia=null,dom=[];const LT=i=>n>1?'ABC
   for(let r=1;r<=n;r++){let s=im;
     if(r>1){const base=addDays(ia,30);s=pertoDe(base,x=>!isDom(x)&&!isSab(x)&&!isDom(addDays(x,p))&&!isDom(addDays(x,p+2)),farm);L.push(['RES',s,LT(r-1)])}
     const re=addDays(s,p);ia=addDays(re,2);L.push(['RE',re,LT(r)]);L.push(['IA',ia,LT(r)]);if(isDom(re))dom.push('RE');if(isDom(ia))dom.push('IA')}
-  if(n<3){const en=addDays(ia,10);L.push(['Entourar',isDom(en)?addDays(en,1):en,LT(n)])}
-  L.push(['DG',pertoDe(addDays(ia,30),x=>!isDom(x),farm),LT(n)]);L.dom=dom;return L};
+  L.dom=dom;return L};
 const farmShort=id=>tc(evFarm({farm:id}).replace(/^\s*fazenda\s+/i,''));
 const firstNames=t=>String(t||'').split(/[,;\/]|\se\s/i).map(x=>tc(x.trim().split(/\s+/)[0])).filter(Boolean).join(', ');
 const SVN={'AV + IM':'Avaliação + Implante','IM':'Implante','RE':'Retirada','IA':'Inseminação','RES':'Ressincronização','AP':'Aplicação','DG':'Diagnóstico','DG Final':'Diagnóstico Final'},svn=t=>{const p=procDefs().find(x=>x.sigla===t);return p?p.name:(SVN[t]||t)};
@@ -1917,7 +1916,7 @@ function modalHtml(){
   if(m.type==='evproto'){const ev=m.ev,sel=m.sel||{};
     body=`<h3>Protocolo IATF</h3>${err}<p style="margin:0 0 12px">Evento <b>${esc(evLabel(ev))}</b> salvo em ${dt(ev.date)}. Deseja criar os próximos eventos automaticamente?</p>
     <form data-form="evproto" data-im="${ev.date}" data-farm="${ev.farm}" novalidate><div class="form">
-    ${fldHtml('Quantas IATF?',`<select name="niatf">${opts([[1,'1 IATF (IATF + Entourar)'],[2,'2 IATF (IATF + IATF + Entourar)'],[3,'3 IATF (IATF + IATF + IATF)']],sel.niatf,'Não criar outros eventos')}</select>`)}
+    ${fldHtml('Quantas IATF?',`<select name="niatf">${opts([[1,'1 IATF']],sel.niatf,'Não criar outros eventos')}</select>`)}
     ${fldHtml('Protocolo (IM até a RE)',`<select name="prot">${opts([[7,'7 dias'],[8,'8 dias'],[9,'9 dias']],sel.prot,'Selecione…')}</select>`)}
     </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm)}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Agora não</button><button class="btn pri" type="submit">Criar eventos</button></div></form>`}
