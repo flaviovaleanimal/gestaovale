@@ -792,7 +792,7 @@ function finCollect(){const f=document.querySelector('form[data-form=fin]');if(f
 function finList(k){const f=ui.ff[k],q=nrm(f.q);
   return S[FIN[k].col].filter(r=>((r.sit==='Paga')===(ui.fa[k]==='p'))&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.prest||r.prest===f.prest)&&(!f.farm||r.farm===f.farm)
     &&(!q||nrm([dt(r.date),r.sit,r.prest,k==='kms'?[r.orig,r.dest].filter(Boolean).join(' '):F(r.farm).name,fnum(r.qty),brl(r.unit),brl(finTot(r))].join(' ')).includes(q)))
-    .sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+    .sort((a,b)=>(a.date||'').localeCompare(b.date||''))}
 const finSel=k=>(ui.fs&&ui.fs[k])||[];
 const finSelSet=(k,a)=>{if(!ui.fs)ui.fs={};ui.fs[k]=a};
 function finTable(k){
@@ -1957,7 +1957,7 @@ function modalHtml(){
     </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm)}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Agora não</button><button class="btn pri" type="submit">Criar eventos</button></div></form>`}
   if(m.type==='finpdf'){
-    const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')),tot=r2(list.reduce((a,r)=>a+finTot(r),0));
+    const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),tot=r2(list.reduce((a,r)=>a+finTot(r),0));
     const isK=k==='kms';
     const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&(isK?'Profissional: ':'Prestador: ')+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
     body=`<h3>${c.title}</h3>
