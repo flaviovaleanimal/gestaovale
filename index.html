@@ -1137,6 +1137,10 @@ document.addEventListener('keydown',e=>{if(!AT.el||!document.getElementById('atp
   else if(k==='Escape'){e.preventDefault();e.stopPropagation();atClose()}},true);
 document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('#atpop [data-at]');if(b){e.preventDefault();atPick(+b.dataset.at)}else if(AT.el&&e.target!==AT.el)atClose()});
 const tkCur=()=>{const u=tkU();return u.draft&&u.draft.id===u.sel?u.draft:S.tarefas.find(x=>x.id===u.sel)};
+function fatNovoCard(col){const cols=tkCols();if(!cols.length){toast('Crie uma coluna primeiro.');render();return}
+  const cid=cols.some(x=>x.id===col)?col:cols[0].id;
+  const c={id:nid('t'),area:'fat',col:cid,titulo:'',desc:'',membros:[],valor:0,prazo:'',hora:'',rec:'',lemb:'',check:[],anexos:[],msgs:[],fatNova:true,movEm:Date.now(),criado:today()};
+  tkLog(c,'criou este cartão');S.tarefas.push(c);ui.fatV=c.id;ui.modal=null;render()}
 const tkColResp=c=>TK_TEAM.find(n=>c&&(c.nome.toUpperCase().includes('('+n.toUpperCase()+')')||c.nome.toUpperCase().includes('('+n.split(' ')[0].toUpperCase()+')')))||'';
 const _iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const tkNext=(d,r)=>{if(!d)return '';if(r==='diaria')return addDays(d,1);if(r==='semanal')return addDays(d,7);
@@ -1339,7 +1343,7 @@ document.addEventListener('click',e=>{if(tkU().colMenu&&!(e.target.closest&&e.ta
   case 'arqClose':u.arqOpen=false;u.selArq=[];u.bmemb=false;break;
   case 'arqclrf':u.aq='';u.ade='';u.aate='';u.arqPg=0;break;
   case 'reabrir':{const t=S.tarefas.find(x=>x.id===v);t.feito=false;t.concluidaEm='';save();toast('Tarefa reaberta.');break}
-  case 'novo':{if(!tkCols().length){toast('Crie uma coluna primeiro.');break}if(tkA()==='fat'){const c={id:nid('t'),area:'fat',col:tkCols()[0].id,titulo:'',desc:'',membros:[],valor:0,prazo:'',hora:'',rec:'',lemb:'',check:[],anexos:[],msgs:[],fatNova:true,movEm:Date.now(),criado:today()};tkLog(c,'criou este cartão');S.tarefas.push(c);ui.fatV=c.id;ui.modal=null;render();break}u.cOpen=false;u.editDesc=false;const id=nid('t');u.draft={id,...(tkA()?{area:tkA()}:{}),col:tkCols()[0].id,titulo:'',desc:'',membros:[],prazo:'',hora:'',rec:'',lemb:'',check:[],anexos:[],msgs:[]};u.sel=id;u.pop='';u.showChk=false;ui.modal={type:'tk'};break}
+  case 'novo':{if(!tkCols().length){toast('Crie uma coluna primeiro.');break}if(tkA()==='fat'){fatNovoCard();break}u.cOpen=false;u.editDesc=false;const id=nid('t');u.draft={id,...(tkA()?{area:tkA()}:{}),col:tkCols()[0].id,titulo:'',desc:'',membros:[],prazo:'',hora:'',rec:'',lemb:'',check:[],anexos:[],msgs:[]};u.sel=id;u.pop='';u.showChk=false;ui.modal={type:'tk'};break}
   case 'tkprint':ui.modal={type:'tkprint'};render();return
   case 'tkprintgo':{const o=document.title;document.title='Lista de Tarefas';window.print();document.title=o;return}
   case 'busca':{const i=document.querySelector('[data-tkf=fqtop]');if(i)i.focus();return}
@@ -1393,7 +1397,7 @@ document.addEventListener('click',e=>{if(tkU().colMenu&&!(e.target.closest&&e.ta
   case 'fpanel':u.fp=!u.fp;break;
   case 'chipx':{const m={resp:{resp:'Todos'},per:{per:'todos',de:'',ate:''},col:{col:''},st:{st:'todos'},q:{q:''},semResp:{semResp:false},anx:{anx:false}};Object.assign(u,m[v]);break}
   case 'open':{const cc=S.tarefas.find(x=>x.id===v);if(cc&&tkA()==='fat'&&(cc.fatNova||(cc.fatNeg&&(S.negs||[]).some(x=>x.id===cc.fatNeg)))){ui.fatV=v;render();break}u.snap=cc?JSON.stringify(cc):''}u.cOpen=false;u.menu=false;u.editDesc=false;u.draft=null;u.editMsg=null;u.delMsg=null;u.pop='';u.showChk=false;u.sel=v;ui.modal={type:'tk'};break;
-  case 'addc':{u.addCol=v;render();const i=document.querySelector('.tk-col[data-tkdrop="'+v+'"] [data-tkform=card] input');if(i)i.focus();return}
+  case 'addc':{if(tkA()==='fat'){fatNovoCard(v);return}u.addCol=v;render();const i=document.querySelector('.tk-col[data-tkdrop="'+v+'"] [data-tkform=card] input');if(i)i.focus();return}
   case 'colRen':{const i=document.querySelector('.tk-cn[data-v="'+v+'"]');if(i){i.focus();i.select()}return}
   case 'colDel':{if(S.tarefas.some(t=>t.col===v))return toast('Mova ou exclua os cartões desta coluna antes.');if(S.tcols.length<2)return toast('Mantenha pelo menos uma coluna.');const c=S.tcols.find(x=>x.id===v);return ask(`Excluir a coluna "${c.nome}"?`,()=>{S.tcols=S.tcols.filter(x=>x.id!==v);done('Coluna excluída.')})}
   case 'chkDel':{const t=tkCur();t.check.splice(+v,1);save();break}
