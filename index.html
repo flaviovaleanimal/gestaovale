@@ -197,6 +197,8 @@ tfoot td{font-weight:600;background:var(--navy-soft);border-bottom:0}
 .modal .form.c4,.modal.xl .form.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .modal .form.c3,.modal.xl .form.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.modal .form.c5,.modal.xl .form.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:640px){.modal .form.c3,.modal .form.c4,.modal .form.c5,.modal.xl .form.c3,.modal.xl .form.c4,.modal.xl .form.c5{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 .modal.xl .fld input,.modal.xl .fld select,.modal.xl .fld textarea{padding:11px 12px;font-size:15px}
+.fin-ck{width:38px;text-align:center;cursor:pointer}.fin-ck input{width:17px;height:17px;cursor:pointer;pointer-events:none}
+tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .modal.km-m{max-width:1120px;padding:24px}
 .form.kmline{grid-template-columns:125px 105px minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,1.3fr) 85px 105px 115px;gap:10px}
 .form.kmline .fld label{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -790,15 +792,22 @@ function finList(k){const f=ui.ff[k],q=nrm(f.q);
   return S[FIN[k].col].filter(r=>((r.sit==='Paga')===(ui.fa[k]==='p'))&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.prest||r.prest===f.prest)&&(!f.farm||r.farm===f.farm)
     &&(!q||nrm([dt(r.date),r.sit,r.prest,k==='kms'?[r.orig,r.dest].filter(Boolean).join(' '):F(r.farm).name,fnum(r.qty),brl(r.unit),brl(finTot(r))].join(' ')).includes(q)))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+const finSel=k=>(ui.fs&&ui.fs[k])||[];
+const finSelSet=(k,a)=>{if(!ui.fs)ui.fs={};ui.fs[k]=a};
 function finTable(k){
   const c=FIN[k],arq=ui.fa[k]==='p',list=finList(k),tot=r2(list.reduce((s,r)=>s+finTot(r),0));
   const sum=`<p style="margin:0 0 10px"><b>${list.length}</b> ${list.length===1?'lançamento':'lançamentos'} · ${arq?'Total pago':'Total a pagar'} <b class="${arq?'in-t':'out-t'}">${brl(tot)}</b></p>`;
   if(!list.length)return sum+empty(S[c.col].some(r=>(r.sit==='Paga')===arq)?'Nenhum lançamento com esses filtros.':(arq?'Nenhuma diária arquivada ainda. Ao marcar como paga, ela vem para cá.':'Nenhum lançamento em aberto. Clique em '+c.btn+'.').replace('Nenhuma diária',k==='kms'?'Nenhum km':'Nenhuma diária'));
-  const isK=k==='kms';
-  return sum+`<div class="tw"><table><thead><tr><th>${c.dl}</th><th>Situação</th>${arq?'<th>Data Pagamento</th>':''}<th>Prestador</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th><th>Ações</th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td>${dt(r.date)}</td><td><span class="pill ${r.sit==='Paga'?'in':'warn'}">${esc(r.sit||'Aberta')}</span></td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num"><b>${brl(finTot(r))}</b></td>
+  const isK=k==='kms',ids=list.map(r=>r.id),sel=finSel(k).filter(id=>ids.includes(id)),all=sel.length===ids.length;
+  const selTot=r2(list.filter(r=>sel.includes(r.id)).reduce((s,r)=>s+finTot(r),0));
+  const bulk=sel.length?`<div class="tk-bulk" style="margin:0 0 12px"><b>${sel.length} ${sel.length===1?'selecionado':'selecionados'}</b><span class="muted">· ${brl(selTot)}</span><span style="flex:1"></span>
+   <button class="btn sm ${arq?'':'pri'}" data-a="finBulkPay" data-v="${k}">${arq?'Voltar para em aberto':sel.length===1?'Marcar como paga':'Marcar como pagas'}</button>
+   <button class="btn sm dng" data-a="finBulkDel" data-v="${k}">Excluir</button>
+   <button class="btn sm" data-a="finSelClr" data-v="${k}">Limpar seleção</button></div>`:'';
+  return bulk+sum+`<div class="tw"><table><thead><tr><th class="fin-ck" data-a="finSelAll" data-v="${k}"><input type="checkbox"${all?' checked':''} tabindex="-1" aria-label="Selecionar todos"></th><th>${c.dl}</th><th>Situação</th>${arq?'<th>Data Pagamento</th>':''}<th>Prestador</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th><th>Ações</th></tr></thead><tbody>
+  ${list.map(r=>`<tr${sel.includes(r.id)?' class="fin-sel"':''}><td class="fin-ck" data-a="finSelOne" data-v="${k}:${r.id}"><input type="checkbox"${sel.includes(r.id)?' checked':''} tabindex="-1" aria-label="Selecionar lançamento"></td><td>${dt(r.date)}</td><td><span class="pill ${r.sit==='Paga'?'in':'warn'}">${esc(r.sit||'Aberta')}</span></td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num"><b>${brl(finTot(r))}</b></td>
    <td><div class="acts"><button class="btn sm" data-a="finPay" data-v="${k}:${r.id}">${r.sit==='Paga'?'Reabrir':'Marcar paga'}</button><button class="btn sm" data-a="finEdit" data-v="${k}:${r.id}">Editar</button><button class="btn sm dng" data-a="finDel" data-v="${k}:${r.id}">Excluir</button></div></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="${(arq?7:6)+(isK?1:0)}">Total</td><td class="num">${brl(tot)}</td><td></td></tr></tfoot></table></div>`}
+  </tbody><tfoot><tr><td colspan="${(arq?8:7)+(isK?1:0)}">Total</td><td class="num">${brl(tot)}</td><td></td></tr></tfoot></table></div>`}
 function vFin(k){
   const c=FIN[k],f=ui.ff[k],recs=S[c.col];
   const prests=[...new Set(recs.map(r=>r.prest).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),fz=[...new Set(recs.map(r=>r.farm).filter(Boolean))].map(id=>[id,F(id).name]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -3258,7 +3267,17 @@ document.addEventListener('click',e=>{
    case 'finDelRow':{finCollect();ui.modal.rows.splice(+v,1);render();break}
    case 'finDel':{const [k,id]=v.split(':'),r=S[FIN[k].col].find(x=>x.id===id);ask(`Excluir o lançamento de ${dt(r.date)} (${r.prest}, ${brl(finTot(r))})?`,()=>{S[FIN[k].col]=S[FIN[k].col].filter(x=>x.id!==id);done('Lançamento excluído.')});break}
    case 'finPay':{const [k,id]=v.split(':'),r=S[FIN[k].col].find(x=>x.id===id);if(r.sit==='Paga'){r.sit='Aberta';delete r.paidAt}else{r.sit='Paga';r.paidAt=today()}save();render();toast(r.sit==='Paga'?'Arquivada como paga.':'Reaberta.');break}
-   case 'finClear':ui.ff[v]={q:'',from:'',to:'',sit:'',prest:'',farm:''};render();break;
+   case 'finTab':{const [k,t]=v.split(':');ui.fa[k]=t==='p'?'p':'a';finSelSet(k,[]);render();break}
+   case 'finClear':ui.ff[v]={q:'',from:'',to:'',sit:'',prest:'',farm:''};finSelSet(v,[]);render();break;
+   case 'finSelOne':{const [k,id]=v.split(':'),a=finSel(k).slice(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);finSelSet(k,a);render();break}
+   case 'finSelAll':{const ids=finList(v).map(r=>r.id),a=finSel(v);finSelSet(v,ids.every(x=>a.includes(x))?[]:ids);render();break}
+   case 'finSelClr':finSelSet(v,[]);render();break;
+   case 'finBulkPay':{const arr=S[FIN[v].col],vis=finList(v).map(r=>r.id),ids=finSel(v).filter(id=>vis.includes(id));if(!ids.length)break;
+    const paga=ui.fa[v]!=='p';arr.forEach(r=>{if(!ids.includes(r.id))return;if(paga){r.sit='Paga';r.paidAt=today()}else{r.sit='Aberta';delete r.paidAt}});
+    finSelSet(v,[]);save();render();toast(ids.length+(ids.length===1?' lançamento ':' lançamentos ')+(paga?'marcado'+(ids.length===1?'':'s')+' como pago'+(ids.length===1?'':'s')+'.':'de volta em aberto.'));break}
+   case 'finBulkDel':{const arr=S[FIN[v].col],vis=finList(v).map(r=>r.id),ids=finSel(v).filter(id=>vis.includes(id));if(!ids.length)break;
+    const t=r2(arr.filter(r=>ids.includes(r.id)).reduce((s,r)=>s+finTot(r),0));
+    ask(`Excluir ${ids.length} ${ids.length===1?'lançamento':'lançamentos'} (${brl(t)})? Não dá para desfazer.`,()=>{S[FIN[v].col]=arr.filter(r=>!ids.includes(r.id));finSelSet(v,[]);done(ids.length+(ids.length===1?' lançamento excluído.':' lançamentos excluídos.'))},{ok:'Excluir'});break}
    case 'printLotes':ui.modal={type:'gpdf'};render();break;
    case 'printFarms':ui.modal={type:'epdf'};render();break;
    case 'ngAgain':{ui.ngAgain=true;const f=b.closest('form');if(f)f.requestSubmit();break}
