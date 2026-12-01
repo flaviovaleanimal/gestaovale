@@ -197,6 +197,11 @@ tfoot td{font-weight:600;background:var(--navy-soft);border-bottom:0}
 .modal .form.c4,.modal.xl .form.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .modal .form.c3,.modal.xl .form.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.modal .form.c5,.modal.xl .form.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:640px){.modal .form.c3,.modal .form.c4,.modal .form.c5,.modal.xl .form.c3,.modal.xl .form.c4,.modal.xl .form.c5{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 .modal.xl .fld input,.modal.xl .fld select,.modal.xl .fld textarea{padding:11px 12px;font-size:15px}
+.modal.km-m{max-width:1120px;padding:24px}
+.form.kmline{grid-template-columns:125px 105px minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,1.3fr) 85px 105px 115px;gap:10px}
+.form.kmline .fld label{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form.kmline .fld input,.form.kmline .fld select{padding:9px 8px;font-size:14px;min-width:0;width:100%;box-sizing:border-box}
+@media(max-width:900px){.modal .form.kmline{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
 .modal.xl h3{font-size:20px;margin-bottom:20px}
 .modal h3{margin-bottom:14px}
 .mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
@@ -776,22 +781,24 @@ const tecFicha=()=>[...new Set(S.contacts.filter(c=>['tecnico vale animal','vete
 const firstName=n=>tc(String(n||'').trim().split(/\s+/)[0]||'');
 const profDiaFicha=()=>[...new Set([...profNames(),...(S.diaristas||[]).map(d=>d.name)].map(n=>tc(String(n).trim().split(/\s+/)[0])))].sort((a,b)=>a.localeCompare(b));
 const tecVA=()=>[...new Set(S.contacts.filter(c=>nrm(c.role)==='tecnico vale animal').map(c=>c.name))].sort((a,b)=>a.localeCompare(b));
+const kmPrest=()=>profDiaFicha();
 const VALDIA=[150,250];
 function finRead(form){const fd=new FormData(form),n=form.querySelectorAll('[name^="date."]').length,rows=[];
-  for(let i=0;i<n;i++)rows.push({date:fd.get('date.'+i)||'',sit:fd.get('sit.'+i)||'Aberta',prest:fd.get('prest.'+i)||'',farm:fd.get('farm.'+i)||'',qty:fd.get('qty.'+i)??'',unit:fd.get('unit.'+i)??''});return rows}
+  for(let i=0;i<n;i++)rows.push({date:fd.get('date.'+i)||'',sit:fd.get('sit.'+i)||'Aberta',prest:fd.get('prest.'+i)||'',farm:fd.get('farm.'+i)||'',orig:(fd.get('orig.'+i)||'').trim(),dest:(fd.get('dest.'+i)||'').trim(),qty:fd.get('qty.'+i)??'',unit:fd.get('unit.'+i)??''});return rows}
 function finCollect(){const f=document.querySelector('form[data-form=fin]');if(f&&ui.modal&&ui.modal.rows)ui.modal.rows=finRead(f).map((r,i)=>({...ui.modal.rows[i],...r}))}
 function finList(k){const f=ui.ff[k],q=nrm(f.q);
   return S[FIN[k].col].filter(r=>((r.sit==='Paga')===(ui.fa[k]==='p'))&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.prest||r.prest===f.prest)&&(!f.farm||r.farm===f.farm)
-    &&(!q||nrm([dt(r.date),r.sit,r.prest,F(r.farm).name,fnum(r.qty),brl(r.unit),brl(finTot(r))].join(' ')).includes(q)))
+    &&(!q||nrm([dt(r.date),r.sit,r.prest,k==='kms'?[r.orig,r.dest].filter(Boolean).join(' '):F(r.farm).name,fnum(r.qty),brl(r.unit),brl(finTot(r))].join(' ')).includes(q)))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
 function finTable(k){
   const c=FIN[k],arq=ui.fa[k]==='p',list=finList(k),tot=r2(list.reduce((s,r)=>s+finTot(r),0));
   const sum=`<p style="margin:0 0 10px"><b>${list.length}</b> ${list.length===1?'lançamento':'lançamentos'} · ${arq?'Total pago':'Total a pagar'} <b class="${arq?'in-t':'out-t'}">${brl(tot)}</b></p>`;
   if(!list.length)return sum+empty(S[c.col].some(r=>(r.sit==='Paga')===arq)?'Nenhum lançamento com esses filtros.':(arq?'Nenhuma diária arquivada ainda. Ao marcar como paga, ela vem para cá.':'Nenhum lançamento em aberto. Clique em '+c.btn+'.').replace('Nenhuma diária',k==='kms'?'Nenhum km':'Nenhuma diária'));
-  return sum+`<div class="tw"><table><thead><tr><th>${c.dl}</th><th>Situação</th>${arq?'<th>Data Pagamento</th>':''}<th>Prestador</th><th>Fazenda</th><th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th><th>Ações</th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td>${dt(r.date)}</td><td><span class="pill ${r.sit==='Paga'?'in':'warn'}">${esc(r.sit||'Aberta')}</span></td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td><td>${esc(F(r.farm).name)}</td><td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num"><b>${brl(finTot(r))}</b></td>
+  const isK=k==='kms';
+  return sum+`<div class="tw"><table><thead><tr><th>${c.dl}</th><th>Situação</th>${arq?'<th>Data Pagamento</th>':''}<th>Prestador</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th><th>Ações</th></tr></thead><tbody>
+  ${list.map(r=>`<tr><td>${dt(r.date)}</td><td><span class="pill ${r.sit==='Paga'?'in':'warn'}">${esc(r.sit||'Aberta')}</span></td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num"><b>${brl(finTot(r))}</b></td>
    <td><div class="acts"><button class="btn sm" data-a="finPay" data-v="${k}:${r.id}">${r.sit==='Paga'?'Reabrir':'Marcar paga'}</button><button class="btn sm" data-a="finEdit" data-v="${k}:${r.id}">Editar</button><button class="btn sm dng" data-a="finDel" data-v="${k}:${r.id}">Excluir</button></div></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="${arq?7:6}">Total</td><td class="num">${brl(tot)}</td><td></td></tr></tfoot></table></div>`}
+  </tbody><tfoot><tr><td colspan="${(arq?7:6)+(isK?1:0)}">Total</td><td class="num">${brl(tot)}</td><td></td></tr></tfoot></table></div>`}
 function vFin(k){
   const c=FIN[k],f=ui.ff[k],recs=S[c.col];
   const prests=[...new Set(recs.map(r=>r.prest).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),fz=[...new Set(recs.map(r=>r.farm).filter(Boolean))].map(id=>[id,F(id).name]).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -802,7 +809,7 @@ function vFin(k){
    ${fldHtml('Data Inicial',`<input type="date" data-ff="${k}.from" value="${esc(f.from)}">`)}
    ${fldHtml('Data Final',`<input type="date" data-ff="${k}.to" value="${esc(f.to)}">`)}
    ${fldHtml('Prestador',`<select data-ff="${k}.prest">${opts(prests.map(x=>[x,x]),f.prest,'Todos')}</select>`)}
-   ${fldHtml('Fazenda',`<select data-ff="${k}.farm">${opts(fz,f.farm,'Todas')}</select>`)}
+   ${k==='kms'?'':fldHtml('Fazenda',`<select data-ff="${k}.farm">${opts(fz,f.farm,'Todas')}</select>`)}
    <div class="fld"><label>&nbsp;</label><button class="btn" data-a="finClear" data-v="${k}">Limpar filtros</button></div>
   </div>
   <div id="fin-tbl">${finTable(k)}</div></div>`}
@@ -1937,29 +1944,32 @@ function modalHtml(){
     <div class="mf"><button class="btn" type="button" data-a="close">Agora não</button><button class="btn pri" type="submit">Criar eventos</button></div></form>`}
   if(m.type==='finpdf'){
     const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),tot=r2(list.reduce((a,r)=>a+finTot(r),0));
-    const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Prestador: '+f.prest,f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
+    const isK=k==='kms';
+    const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Prestador: '+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
     body=`<h3>${c.title}</h3>
     <div class="paper land"><div class="paper-h"><div><b>Vale Animal</b><br><span>Financeiro · ${c.title}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b" style="font-size:12px"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)}</p>
-    ${list.length?`<table><thead><tr><th>${c.dl}</th>${arq?'<th>Data Pagamento</th>':''}<th>Prestador</th><th>Fazenda</th><th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th></tr></thead><tbody>
-    ${list.map(r=>`<tr><td>${dt(r.date)}</td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td><td>${esc(F(r.farm).name)}</td><td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num">${brl(finTot(r))}</td></tr>`).join('')}
-    </tbody><tfoot><tr><td colspan="${arq?6:5}">${arq?'Total pago':'Total a pagar'} (${list.length} ${list.length===1?'lançamento':'lançamentos'})</td><td class="num">${brl(tot)}</td></tr></tfoot></table>`:'<p>Nenhum lançamento encontrado.</p>'}</div></div>
+    ${list.length?`<table><thead><tr><th>${c.dl}</th>${arq?'<th>Data Pagamento</th>':''}<th>Prestador</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th></tr></thead><tbody>
+    ${list.map(r=>`<tr><td>${dt(r.date)}</td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num">${brl(finTot(r))}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="${(arq?6:5)+(isK?1:0)}">${arq?'Total pago':'Total a pagar'} (${list.length} ${list.length===1?'lançamento':'lançamentos'})</td><td class="num">${brl(tot)}</td></tr></tfoot></table>`:'<p>Nenhum lançamento encontrado.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão (folha na horizontal), respeitando os filtros.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
-  if(m.type==='fin'){const k=m.kind,c=FIN[k],rows=m.rows||[{}],isD=k==='diarias',edit=!!m.editId;
-    const tv=tecVA();
+  if(m.type==='fin'){const k=m.kind,c=FIN[k],rows=m.rows||[{}],isD=k==='diarias',isK=k==='kms',edit=!!m.editId;
+    const tv=isK?kmPrest():tecVA();
     const lines=rows.map((r,i)=>{
       const tecs=[...tv,...(r.prest&&!tv.includes(r.prest)?[r.prest]:[])],vals=[...VALDIA,...(r.unit!==undefined&&r.unit!==''&&!VALDIA.includes(Number(r.unit))?[Number(r.unit)]:[])];
       const unitH=isD?`<select name="unit.${i}" required>${opts(vals.map(x=>[x,brl(x)]),r.unit,'Selecione…')}</select>`:`<input name="unit.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.unit??''}" required>`;
-      return `<div class="line"><div class="line-h"><b>${edit?c.one.charAt(0).toUpperCase()+c.one.slice(1):(isD?'Diária ':'Km rodado ')+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="finDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form">
+      return `<div class="line"><div class="line-h"><b>${edit?c.one.charAt(0).toUpperCase()+c.one.slice(1):(isD?'Diária ':'Km rodado ')+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="finDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form${isK?' kmline':''}">
       ${fldHtml(c.dl,`<input name="date.${i}" type="date" value="${esc(r.date||today())}" required>`)}
       ${fldHtml('Situação',`<select name="sit.${i}">${opts(SITS.map(x=>[x,x]),r.sit||'Aberta')}</select>`)}
-      ${fldHtml(k==='kms'?'Prestador (Técnico Vale Animal)':'Técnico (Vale Animal)',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':'Nenhum contato com cargo Técnico Vale Animal')}</select>`)}
-      ${fldHtml('Fazenda',`<select name="farm.${i}" required>${opts(FZ(r.farm).map(f=>[f.id,f.name]),r.farm,FZ().length?'Selecione…':'Nenhum cliente ativo')}</select>`)}
+      ${fldHtml(isK?'Prestador':'Técnico (Vale Animal)',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':(isK?'Nenhum profissional ou técnico cadastrado':'Nenhum contato com cargo Técnico Vale Animal'))}</select>`)}
+      ${isK?`${fldHtml('Origem',`<input name="orig.${i}" type="text" value="${esc(r.orig||'')}" placeholder="De onde saiu" autocomplete="off" required>`)}
+      ${fldHtml('Destino',`<input name="dest.${i}" type="text" value="${esc(r.dest||'')}" placeholder="Para onde foi" autocomplete="off" required>`)}`
+      :fldHtml('Fazenda',`<select name="farm.${i}" required>${opts(FZ(r.farm).map(f=>[f.id,f.name]),r.farm,FZ().length?'Selecione…':'Nenhum cliente ativo')}</select>`)}
       ${fldHtml(c.ql,`<input name="qty.${i}" type="number" min="0" step="any" inputmode="decimal" value="${r.qty??''}" required>`)}
-      ${fldHtml('Valor Unitário (R$)',unitH)}
+      ${fldHtml(isK?'Valor Unit. (R$)':'Valor Unitário (R$)',unitH)}
       ${fldHtml('Valor Total',`<input id="fin-total-${i}" readonly tabindex="-1" value="${brl(finTot(r))}" style="background:var(--navy-soft);font-weight:700">`)}
-      </div>${edit?'':`<button type="button" class="btn sm" data-a="finAddRow" data-v="${i}">+ Adicionar ${isD?'diária':'km rodado'}</button>`}</div>`}).join('');
+      </div>${edit?'':`<button type="button" class="btn sm" data-a="finAddRow" data-v="${i}" style="margin-top:12px">+ Adicionar ${isD?'diária':'km rodado'}</button>`}</div>`}).join('');
     body=`<h3>${edit?'Editar':'Lançar'} ${c.one}</h3>${err}<form data-form="fin" data-kind="${k}" data-id="${m.editId||''}" novalidate>${lines}${foot(rows.length>1?'Salvar '+rows.length+' lançamentos':'Salvar')}</form>`}
   if(m.type==='gpdf'){
     const f=ui.lf,list=lotesFilt(),flt=[f.status&&'Status: '+f.status,f.farm&&'Fazenda: '+F(f.farm).name].filter(Boolean).join(' · ')||'Sem filtros';
@@ -2322,7 +2332,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -3712,12 +3722,14 @@ document.addEventListener('submit',e=>{
   if(k==='fin'){
     const kind=form.dataset.kind,c=FIN[kind],id=form.dataset.id,rows=finRead(form);
     ui.modal.rows=rows;
+    const isK=kind==='kms';
     for(let i=0;i<rows.length;i++){const r=rows[i],w=rows.length>1?(kind==='diarias'?'Diária ':'Km rodado ')+(i+1)+': ':'';
-      if(!r.date||!r.prest.trim()||!r.farm)return modalErr(w+'informe a data, o prestador e a fazenda.');
+      if(isK){if(!r.date||!r.prest.trim()||!r.orig||!r.dest)return modalErr(w+'informe a data, o prestador, a origem e o destino.')}
+      else if(!r.date||!r.prest.trim()||!r.farm)return modalErr(w+'informe a data, o prestador e a fazenda.');
       if(r.qty===''||!(Number(r.qty)>0))return modalErr(w+'informe: '+c.ql+'.');
       if(r.unit===''||!(Number(r.unit)>=0))return modalErr(w+'informe o valor unitário.')}
     const arr=S[c.col];
-    rows.forEach(r=>{const qty=Number(r.qty),unit=Number(r.unit),rec={date:r.date,sit:r.sit==='Paga'?'Paga':'Aberta',prest:tc(r.prest),farm:r.farm,qty,unit,total:r2(qty*unit)},old=id?arr.find(x=>x.id===id):null;
+    rows.forEach(r=>{const qty=Number(r.qty),unit=Number(r.unit),rec={date:r.date,sit:r.sit==='Paga'?'Paga':'Aberta',prest:tc(r.prest),qty,unit,total:r2(qty*unit),...(isK?{orig:r.orig,dest:r.dest,farm:''}:{farm:r.farm})},old=id?arr.find(x=>x.id===id):null;
       if(rec.sit==='Paga')rec.paidAt=(old&&old.paidAt)||today();
       if(old){if(rec.sit!=='Paga')delete old.paidAt;Object.assign(old,rec)}else arr.push({id:nid(c.pre),...rec})});
     return done(rows.length>1?rows.length+' lançamentos salvos.':'Lançamento salvo.')}
