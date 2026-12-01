@@ -785,22 +785,45 @@ const profDiaFicha=()=>[...new Set([...profNames(),...(S.diaristas||[]).map(d=>d
 const tecVA=()=>[...new Set(S.contacts.filter(c=>nrm(c.role)==='tecnico vale animal').map(c=>c.name))].sort((a,b)=>a.localeCompare(b));
 const kmPrest=()=>profDiaFicha();
 const isStandaloneApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}};
-function printAgora(titulo){
-  const o=document.title;document.title=titulo;
-  if(isStandaloneApp()){
-    const paper=document.querySelector('.ov .paper');
-    if(paper){
-      try{
-        const css=(document.querySelector('style')||{}).textContent||'';
-        const html='<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(titulo)+'</title><style>'+css+'</style></head><body style="background:#fff;margin:0;padding:16px">'+paper.outerHTML+'<script>window.onload=function(){try{window.print()}catch(e){}}<\/script></body></html>';
-        const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob);
-        const w=window.open(url,'_blank');
-        if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
-        setTimeout(()=>URL.revokeObjectURL(url),60000)
-      }catch(e){toast('Não foi possível abrir a impressão. Tente pelo navegador (Chrome/Safari) em vez do ícone do app.')}
+let _pdfLibsP=null;
+function loadPdfLibs(){
+  if(_pdfLibsP)return _pdfLibsP;
+  const add=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Falha ao carregar '+src));document.head.appendChild(s)});
+  _pdfLibsP=(async()=>{
+    if(!window.html2canvas)await add('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if(!(window.jspdf&&window.jspdf.jsPDF))await add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  })();
+  return _pdfLibsP;
+}
+async function printAgora(titulo){
+  if(!isStandaloneApp()){const o=document.title;document.title=titulo;window.print();document.title=o;return}
+  const paper=document.querySelector('.ov .paper');
+  if(!paper)return;
+  toast('Gerando PDF…');
+  try{
+    await loadPdfLibs();
+    const canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff'});
+    const land=paper.classList.contains('land');
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
+    const imgW=pw,imgH=canvas.height*imgW/canvas.width;
+    let y=0,left=imgH;
+    const img=canvas.toDataURL('image/jpeg',0.92);
+    while(left>0){pdf.addImage(img,'JPEG',0,y?-(imgH-left):0,imgW,imgH);left-=ph;if(left>0){pdf.addPage();y++}}
+    const nomeArq=(titulo||'relatorio').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
+    const blob=pdf.output('blob');
+    const file=new File([blob],nomeArq,{type:'application/pdf'});
+    let compartilhado=false;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:titulo});compartilhado=true}catch(e){if(e&&e.name==='AbortError')return}
     }
-    document.title=o
-  }else{window.print();document.title=o}
+    if(!compartilhado){
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000)
+    }
+  }catch(e){if(e&&e.name==='AbortError')return;toast('Não foi possível gerar o PDF. Tente novamente ou use o navegador (Chrome/Safari) em vez do ícone do app.')}
 }
 const kmMesAno=(f,list)=>{let base=f&&(f.from||f.to);if(!base&&list&&list.length)base=list.reduce((mx,r)=>r.date>mx?r.date:mx,list[0].date);const dd=base?new Date(base+'T00:00:00'):new Date(),m=MESES[dd.getMonth()];return [m.charAt(0).toUpperCase()+m.slice(1),dd.getFullYear()]};
 const VALDIA=[150,250];
