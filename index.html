@@ -3458,7 +3458,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.name==='phone'&&t.closest&&t.closest('form[data-form=contact]')){t.value=fmtFone(t.value)}
+  if(t.name==='phone'&&t.closest&&t.closest('form[data-form=contact],form[data-form=prof],form[data-form=dia]')){t.value=fmtFone(t.value)}
   if(t.name==='allday'&&t.closest&&t.closest('form[data-form=ev]')){const a=document.getElementById('ev-times'),b=document.getElementById('ev-endd');if(a)a.style.display=t.checked?'none':'contents';if(b)b.style.display=t.checked?'contents':'none'}
   if(t.name==='lote'&&t.closest&&t.closest('form[data-form=ev]')){const p=t.selectionStart;t.value=t.value.toUpperCase();try{t.setSelectionRange(p,p)}catch(e){}}
   if(t.closest&&t.closest('form[data-form=evproto]')){const f=t.closest('form').elements,o=document.getElementById('evp-prev');if(o)o.innerHTML=evpPrev(t.closest('form').dataset.im,f.prot.value,f.niatf.value,t.closest('form').dataset.farm)}
@@ -3793,9 +3793,9 @@ document.addEventListener('submit',e=>{
     const name=tc(String(fd.name||'').trim());
     if(!name)return modalErr('Informe o nome do profissional.');
     const id=form.dataset.id;
-    if(id){const r=S.profs.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fd.phone||'',role:fd.role||''})}
+    if(id){const r=S.profs.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||''})}
     else{
-      S.profs.push({id:nid('pf'),name,email:fd.email||'',phone:fd.phone||'',role:fd.role||''});
+      S.profs.push({id:nid('pf'),name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||''});
       const fn=firstName(name);
       if(!TECCOL[fn]&&!(S.agcores||[]).some(x=>x.id===fn)){
         const usadas=new Set([...Object.values(TECCOL),...(S.agcores||[]).map(x=>x.cor)]);
@@ -3809,8 +3809,8 @@ document.addEventListener('submit',e=>{
     if(!name)return modalErr('Informe o nome do diarista.');
     if(!(valor>=0))return modalErr('Informe o valor da diária.');
     const id=form.dataset.id;
-    if(id){const r=S.diaristas.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fd.phone||'',role:fd.role||'',valor})}
-    else S.diaristas.push({id:nid('di'),name,email:fd.email||'',phone:fd.phone||'',role:fd.role||'',valor});
+    if(id){const r=S.diaristas.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',valor})}
+    else S.diaristas.push({id:nid('di'),name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',valor});
     return done(id?'Diarista atualizado.':'Diarista cadastrado.')}
   if(k==='proc'){
     const name=tc(String(fd.name||'').trim()),sigla=String(fd.sigla||'').trim();
