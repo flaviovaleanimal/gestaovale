@@ -2571,10 +2571,10 @@ function vEstacao(){
   const ttl=anos.length?(Math.min(...anos)===Math.max(...anos)?String(Math.min(...anos)):Math.min(...anos)+'-'+Math.max(...anos)):'';
   const tots=list.map(e=>estTot(e.id));
   const soma=k=>tots.reduce((a,t)=>a+(t[k]||0),0);
-  const totMz=soma('mz'),totIns=soma('ins'),totDiag=soma('diag'),totPren=soma('pren'),totConc=totIns?pct(totPren,totIns):'—';
+  const totMz=soma('mz'),totIns=soma('ins'),totDiag=soma('diag'),totPren=soma('pren'),totConc=totDiag?pct(totPren,totDiag):'—';
   return `<div class="card"><div class="card-h"><h3>Estação de Monta${ttl?' '+ttl:''}</h3><button class="btn pri" data-a="newEst">Nova estação</button></div>
   <div class="tw">${list.length?`<table><thead><tr><th>Fazenda</th><th>Início EM</th><th>Final EM</th><th class="num">Matrizes</th><th class="num">Inseminações</th><th class="num">Diagnóstico</th><th class="num">Prenhas</th><th class="num">Concepção IATF</th><th>Ações</th></tr></thead><tbody>
-  ${list.map((e,i)=>{const t=tots[i],conc=(t.ins&&t.pren!==undefined)?pct(t.pren,t.ins):'—';return `<tr><td><b>${esc(F(e.farm).name)}</b></td><td>${dt(e.start)}</td><td>${dt(e.end)}</td>
+  ${list.map((e,i)=>{const t=tots[i],conc=(t.diag&&t.pren!==undefined)?pct(t.pren,t.diag):'—';return `<tr><td><b>${esc(F(e.farm).name)}</b></td><td>${dt(e.start)}</td><td>${dt(e.end)}</td>
    <td class="num">${n(t.mz)}</td><td class="num">${n(t.ins)}</td><td class="num">${n(t.diag)}</td><td class="num">${n(t.pren)}</td><td class="num"><b>${conc}</b></td>
    <td><div class="acts"><button class="btn sm pri" data-a="lancEst" data-v="${e.id}">Lançar</button><button class="btn sm" data-a="editEst" data-v="${e.id}">Editar</button><button class="btn sm dng" data-a="delEst" data-v="${e.id}">Excluir</button></div></td></tr>`}).join('')}
   </tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${fmt(totMz)}</b></td><td class="num"><b>${fmt(totIns)}</b></td><td class="num"><b>${fmt(totDiag)}</b></td><td class="num"><b>${fmt(totPren)}</b></td><td class="num"><b>${totConc}</b></td><td></td></tr></tfoot></table>`:empty('Nenhuma estação criada. Clique em Nova estação para começar.')}</div></div>`;
