@@ -786,6 +786,7 @@ const tecFicha=()=>[...new Set(S.contacts.filter(c=>['tecnico vale animal','vete
 const firstName=n=>tc(String(n||'').trim().split(/\s+/)[0]||'');
 const profDiaFicha=()=>[...new Set([...profNames(),...(S.diaristas||[]).map(d=>d.name)].map(n=>tc(String(n).trim().split(/\s+/)[0])))].sort((a,b)=>a.localeCompare(b));
 const tecVA=()=>[...new Set(S.contacts.filter(c=>nrm(c.role)==='tecnico vale animal').map(c=>c.name))].sort((a,b)=>a.localeCompare(b));
+const profFull=()=>(S.profs||[]).length?[...new Set(S.profs.map(p=>p.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')):[];
 const kmPrest=()=>profDiaFicha();
 const isStandaloneApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}};
 let _pdfLibsP=null;
@@ -849,7 +850,7 @@ function finTable(k){
    <button class="btn sm ${arq?'':'pri'}" data-a="finBulkPay" data-v="${k}">${arq?'Voltar para em aberto':sel.length===1?'Marcar como paga':'Marcar como pagas'}</button>
    <button class="btn sm dng" data-a="finBulkDel" data-v="${k}">Excluir</button>
    <button class="btn sm" data-a="finSelClr" data-v="${k}">Limpar seleção</button></div>`:'';
-  return bulk+sum+`<div class="tw"><table><thead><tr><th class="fin-ck" data-a="finSelAll" data-v="${k}"><input type="checkbox"${all?' checked':''} tabindex="-1" aria-label="Selecionar todos"></th><th>${c.dl}</th><th>Situação</th>${arq?'<th>Data Pagamento</th>':''}<th>${isK?'Profissional':'Prestador'}</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th><th>Ações</th></tr></thead><tbody>
+  return bulk+sum+`<div class="tw"><table><thead><tr><th class="fin-ck" data-a="finSelAll" data-v="${k}"><input type="checkbox"${all?' checked':''} tabindex="-1" aria-label="Selecionar todos"></th><th>${c.dl}</th><th>Situação</th>${arq?'<th>Data Pagamento</th>':''}<th>Profissional</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th><th>Ações</th></tr></thead><tbody>
   ${list.map(r=>`<tr${sel.includes(r.id)?' class="fin-sel"':''}><td class="fin-ck" data-a="finSelOne" data-v="${k}:${r.id}"><input type="checkbox"${sel.includes(r.id)?' checked':''} tabindex="-1" aria-label="Selecionar lançamento"></td><td>${dt(r.date)}</td><td><span class="pill ${r.sit==='Paga'?'in':'warn'}">${esc(r.sit||'Aberta')}</span></td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num"><b>${brl(finTot(r))}</b></td>
    <td><div class="acts"><button class="btn sm" data-a="finPay" data-v="${k}:${r.id}">${r.sit==='Paga'?'Reabrir':'Marcar paga'}</button><button class="btn sm" data-a="finEdit" data-v="${k}:${r.id}">Editar</button><button class="btn sm dng" data-a="finDel" data-v="${k}:${r.id}">Excluir</button></div></td></tr>`).join('')}
   </tbody><tfoot><tr><td colspan="${(arq?8:7)+(isK?1:0)}">Total</td><td class="num">${brl(tot)}</td><td></td></tr></tfoot></table></div>`}
@@ -857,12 +858,12 @@ function vFin(k){
   const c=FIN[k],f=ui.ff[k],recs=S[c.col];
   const prests=[...new Set(recs.map(r=>r.prest).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),fz=[...new Set(recs.map(r=>r.farm).filter(Boolean))].map(id=>[id,F(id).name]).sort((a,b)=>a[1].localeCompare(b[1]));
   const nA=recs.filter(r=>r.sit!=='Paga').length,nP=recs.length-nA,tabs=`<div class="acts" style="margin-bottom:12px"><button class="btn ${ui.fa[k]==='a'?'pri':''}" data-a="finTab" data-v="${k}:a">Em aberto (${nA})</button><button class="btn ${ui.fa[k]==='p'?'pri':''}" data-a="finTab" data-v="${k}:p">Arquivadas (${nP})</button></div>`;
-  return `<div class="card"><div class="card-h"><h3>${c.title}</h3><div class="acts">${k==='diarias'?'<button class="btn" data-a="diaImp">Importar do calendário</button><button class="btn" data-a="diaristas">Diaristas e valores</button>':''}<button class="btn" data-a="finPrint" data-v="${k}">Imprimir</button><button class="btn pri" data-a="finNew" data-v="${k}">${c.btn}</button></div></div>
+  return `<div class="card"><div class="card-h"><h3>${c.title}</h3><div class="acts">${k==='diarias'?'<button class="btn" data-a="diaImp">Importar do calendário</button>':''}<button class="btn" data-a="finPrint" data-v="${k}">Imprimir</button><button class="btn pri" data-a="finNew" data-v="${k}">${c.btn}</button></div></div>
   ${tabs}<div class="filters" style="margin-bottom:12px">
    <div class="fld" style="max-width:300px;flex:1 1 220px"><label>Pesquisar</label><input type="search" data-fq="${k}" value="${esc(f.q)}" placeholder="Digite para pesquisar…" autocomplete="off"></div>
    ${fldHtml('Data Inicial',`<input type="date" data-ff="${k}.from" value="${esc(f.from)}">`)}
    ${fldHtml('Data Final',`<input type="date" data-ff="${k}.to" value="${esc(f.to)}">`)}
-   ${fldHtml(k==='kms'?'Profissional':'Prestador',`<select data-ff="${k}.prest">${opts(prests.map(x=>[x,x]),f.prest,'Todos')}</select>`)}
+   ${fldHtml('Profissional',`<select data-ff="${k}.prest">${opts(prests.map(x=>[x,x]),f.prest,'Todos')}</select>`)}
    ${k==='kms'?'':fldHtml('Fazenda',`<select data-ff="${k}.farm">${opts(fz,f.farm,'Todas')}</select>`)}
    <div class="fld"><label>&nbsp;</label><button class="btn" data-a="finClear" data-v="${k}">Limpar filtros</button></div>
   </div>
@@ -2010,24 +2011,24 @@ function modalHtml(){
   if(m.type==='finpdf'){
     const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),tot=r2(list.reduce((a,r)=>a+finTot(r),0));
     const isK=k==='kms';
-    const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&(isK?'Profissional: ':'Prestador: ')+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
+    const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Profissional: '+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
     body=`<h3>${c.title}</h3>
     <div class="paper land"><div class="paper-h"><div><b>Vale Animal</b><br><span>${isK?'Relatório de Km Rodado · '+kmMesAno(f,list)[0]+' de '+kmMesAno(f,list)[1]:'Financeiro · '+c.title}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b" style="font-size:12px"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)}</p>
-    ${list.length?`<table><thead><tr><th>${c.dl}</th>${arq?'<th>Data Pagamento</th>':''}<th>${isK?'Profissional':'Prestador'}</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th></tr></thead><tbody>
+    ${list.length?`<table><thead><tr><th>${c.dl}</th>${arq?'<th>Data Pagamento</th>':''}<th>Profissional</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th></tr></thead><tbody>
     ${list.map(r=>`<tr><td>${dt(r.date)}</td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num">${brl(finTot(r))}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="${(arq?6:5)+(isK?1:0)}">${arq?'Total pago':'Total a pagar'} (${list.length} ${list.length===1?'lançamento':'lançamentos'})</td><td class="num">${brl(tot)}</td></tr></tfoot></table>`:'<p>Nenhum lançamento encontrado.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão (folha na horizontal), respeitando os filtros.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='fin'){const k=m.kind,c=FIN[k],rows=m.rows||[{}],isD=k==='diarias',isK=k==='kms',edit=!!m.editId;
-    const tv=isK?kmPrest():tecVA();
+    const tv=isK?kmPrest():profFull();
     const lines=rows.map((r,i)=>{
       const tecs=[...tv,...(r.prest&&!tv.includes(r.prest)?[r.prest]:[])],vals=[...VALDIA,...(r.unit!==undefined&&r.unit!==''&&!VALDIA.includes(Number(r.unit))?[Number(r.unit)]:[])];
       const unitH=isD?`<select name="unit.${i}" required>${opts(vals.map(x=>[x,brl(x)]),r.unit,'Selecione…')}</select>`:`<input name="unit.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.unit??''}" required>`;
       return `<div class="line"><div class="line-h"><b>${edit?c.one.charAt(0).toUpperCase()+c.one.slice(1):(isD?'Diária ':'Km rodado ')+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="finDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form${isK?' kmline':isD?' dialine':''}">
       ${fldHtml(c.dl,`<input name="date.${i}" type="date" value="${esc(r.date||today())}" required>`)}
       ${fldHtml('Situação',`<select name="sit.${i}">${opts(SITS.map(x=>[x,x]),r.sit||'Aberta')}</select>`)}
-      ${fldHtml('Profissional',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':(isK?'Nenhum profissional ou técnico cadastrado':'Nenhum contato com cargo Técnico Vale Animal'))}</select>`)}
+      ${fldHtml('Profissional',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':(isK?'Nenhum profissional ou técnico cadastrado':'Nenhum profissional cadastrado (Configurações › Profissionais)'))}</select>`)}
       ${isK?`${fldHtml('Origem',`<input name="orig.${i}" type="text" value="${esc(r.orig||'')}" placeholder="De onde saiu" autocomplete="off" required>`)}
       ${fldHtml('Destino',`<input name="dest.${i}" type="text" value="${esc(r.dest||'')}" placeholder="Para onde foi" autocomplete="off" required>`)}`
       :fldHtml('Fazenda',`<select name="farm.${i}" required>${opts(FZ(r.farm).map(f=>[f.id,f.name]),r.farm,FZ().length?'Selecione…':'Nenhum cliente ativo')}</select>`)}
