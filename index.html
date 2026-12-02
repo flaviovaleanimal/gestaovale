@@ -1601,9 +1601,10 @@ function vIatfPainel(){
   const td=today(),done=S.lancs.filter(iatfDone);
   const faz=new Set(S.farms.filter(f=>isAtivo(f)&&!isVale(f)).map(f=>f.id));
   const dg=S.lancs.filter(l=>l.pren!==undefined&&l.ins!==undefined),ins=sumL(dg,'ins'),pren=sumL(dg,'pren');
+  const insTot=sumL(done,'ins');
   return `<div class="ini-grid">
    <div class="kpi"><div class="k-n">${fmt(faz.size)}</div><div class="k-l">Fazendas atendidas</div></div>
-   <div class="kpi"><div class="k-n">${fmt(done.length)}</div><div class="k-l">Total IATFs</div></div>
+   <div class="kpi"><div class="k-n">${fmt(insTot)}</div><div class="k-l">Total IATFs</div></div>
    <div class="kpi"><div class="k-n">${ins?pct(pren,ins):'—'}</div><div class="k-l">Taxa de concepção</div></div>
   </div>
   ${iatfChart(done)}`}
@@ -1621,7 +1622,7 @@ function vInicio(){
   return `<div class="ini-hi"><h2>${_sd}, ${esc(tkMe().split(' ')[0])}</h2><p>${esc(_dh.charAt(0).toUpperCase()+_dh.slice(1))}</p></div>
   <div class="ini-grid">
    <div class="kpi kc kc1"><div class="k-n">${fmt(fazAt.size)}</div><div class="k-l">Fazendas atendidas</div></div>
-   <div class="kpi kc kc2"><div class="k-n">${fmt(done.length)}</div><div class="k-l">IATFs realizadas</div></div>
+   <div class="kpi kc kc2"><div class="k-n">${fmt(ins)}</div><div class="k-l">IATFs realizadas</div></div>
    <div class="kpi kc kc3"><div class="k-n">${fmt(hoje.length)}</div><div class="k-l">Eventos de hoje</div></div>
    <div class="kpi kc kc4"><div class="k-n">${fmt(pend.length)}</div><div class="k-l">Lotes para agendar serviço</div></div>
   </div>
@@ -2066,6 +2067,21 @@ function modalHtml(){
     </div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da ordem de serviço para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
+  if(m.type==='estpdf'){
+    const list=[...S.estacoes].sort((a,b)=>F(a.farm).name.localeCompare(F(b.farm).name,'pt-BR',{sensitivity:'base'}));
+    const n=v=>v===undefined||v===null||v===''?'—':fmt(v);
+    const anos=list.flatMap(e=>[Number((e.start||'').slice(0,4)),Number((e.end||'').slice(0,4))]).filter(Boolean);
+    const ttl=anos.length?(Math.min(...anos)===Math.max(...anos)?String(Math.min(...anos)):Math.min(...anos)+'-'+Math.max(...anos)):'';
+    const tots=list.map(e=>estTot(e.id));
+    const soma=k=>tots.reduce((a,t)=>a+(t[k]||0),0);
+    const totMz=soma('mz'),totIns=soma('ins'),totDiag=soma('diag'),totPren=soma('pren'),totConc=totDiag?pct(totPren,totDiag):'—';
+    body=`<h3>Estação de Monta${ttl?' '+ttl:''}</h3>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estação de Monta${ttl?' '+ttl:''}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper-b">${list.length?`<table><thead><tr><th>Fazenda</th><th>Início EM</th><th>Final EM</th><th class="num">Matrizes</th><th class="num">Inseminações</th><th class="num">Diagnóstico</th><th class="num">Prenhas</th><th class="num">Concepção IATF</th></tr></thead><tbody>
+    ${list.map((e,i)=>{const t=tots[i],conc=(t.diag&&t.pren!==undefined)?pct(t.pren,t.diag):'—';return `<tr><td>${esc(F(e.farm).name)}</td><td>${dt(e.start)}</td><td>${dt(e.end)}</td><td class="num">${n(t.mz)}</td><td class="num">${n(t.ins)}</td><td class="num">${n(t.diag)}</td><td class="num">${n(t.pren)}</td><td class="num"><b>${conc}</b></td></tr>`}).join('')}
+    </tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${fmt(totMz)}</b></td><td class="num"><b>${fmt(totIns)}</b></td><td class="num"><b>${fmt(totDiag)}</b></td><td class="num"><b>${fmt(totPren)}</b></td><td class="num"><b>${totConc}</b></td></tr></tfoot></table>`:'<p>Nenhuma estação criada.</p>'}</div></div>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
+    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='lpdf'){
     const e=S.estacoes.find(x=>x.id===ui.est.id)||{},tab=m.tab,all=S.lancs.filter(x=>x.est===e.id);
     const n=v=>v===undefined?'—':fmt(v);
@@ -2392,7 +2408,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -2565,14 +2581,14 @@ function estTot(id){const a=S.lancs.filter(x=>x.est===id),iatf1=a.filter(x=>x.et
   return {n:a.length,mz:hasN(iatf1,'impl')?sumL(iatf1,'impl'):undefined,ins:hasN(a,'ins')?sumL(a,'ins'):undefined,diag:hasN(a,'diag')?sumL(a,'diag'):undefined,pren:hasN(a,'pren')?sumL(a,'pren'):undefined}}
 function vEstacao(){
   if(ui.est.id&&S.estacoes.some(x=>x.id===ui.est.id))return vEstLanc();
-  const list=[...S.estacoes].sort((a,b)=>b.start.localeCompare(a.start));
+  const list=[...S.estacoes].sort((a,b)=>F(a.farm).name.localeCompare(F(b.farm).name,'pt-BR',{sensitivity:'base'}));
   const n=v=>v===undefined||v===null||v===''?'—':fmt(v);
   const anos=list.flatMap(e=>[Number((e.start||'').slice(0,4)),Number((e.end||'').slice(0,4))]).filter(Boolean);
   const ttl=anos.length?(Math.min(...anos)===Math.max(...anos)?String(Math.min(...anos)):Math.min(...anos)+'-'+Math.max(...anos)):'';
   const tots=list.map(e=>estTot(e.id));
   const soma=k=>tots.reduce((a,t)=>a+(t[k]||0),0);
   const totMz=soma('mz'),totIns=soma('ins'),totDiag=soma('diag'),totPren=soma('pren'),totConc=totDiag?pct(totPren,totDiag):'—';
-  return `<div class="card"><div class="card-h"><h3>Estação de Monta${ttl?' '+ttl:''}</h3><button class="btn pri" data-a="newEst">Nova estação</button></div>
+  return `<div class="card"><div class="card-h"><h3>Estação de Monta${ttl?' '+ttl:''}</h3><div class="acts">${list.length?'<button class="btn" data-a="printEst">Imprimir</button>':''}<button class="btn pri" data-a="newEst">Nova estação</button></div></div>
   <div class="tw">${list.length?`<table><thead><tr><th>Fazenda</th><th>Início EM</th><th>Final EM</th><th class="num">Matrizes</th><th class="num">Inseminações</th><th class="num">Diagnóstico</th><th class="num">Prenhas</th><th class="num">Concepção IATF</th><th>Ações</th></tr></thead><tbody>
   ${list.map((e,i)=>{const t=tots[i],conc=(t.diag&&t.pren!==undefined)?pct(t.pren,t.diag):'—';return `<tr><td><b>${esc(F(e.farm).name)}</b></td><td>${dt(e.start)}</td><td>${dt(e.end)}</td>
    <td class="num">${n(t.mz)}</td><td class="num">${n(t.ins)}</td><td class="num">${n(t.diag)}</td><td class="num">${n(t.pren)}</td><td class="num"><b>${conc}</b></td>
@@ -3137,7 +3153,7 @@ document.addEventListener('click',e=>{
    case 'back':ui.farm=null;render();break;
    case 'toggle':ui.open[v]=!ui.open[v];render();break;
    case 'pdf':ui.modal={type:'pdf'};render();break;
-   case 'print':{const y=ui.modal.type,titulo=y==='orcpdf'?(()=>{const _n=S.negs.find(x=>x.id===ui.modal.id)||S.tarefas.find(x=>x.id===ui.modal.id)||{};let _f=negNm(F(_n.farm).name||'');if(_f&&!/^fazenda\b/i.test(_f))_f='Fazenda '+_f;const _d=new Date(),_p=v=>String(v).padStart(2,'0');return (_f?_f+' - ':'')+'Orçamento de '+negTipoL(_n)+' '+_p(_d.getDate())+'.'+_p(_d.getMonth()+1)+'.'+_d.getFullYear()})():y==='opdf'?'Ordem de Serviço - '+(((ui.modal.data||ui.os).farm)?F((ui.modal.data||ui.os).farm).name:''):y==='lpdf'?'Estação de Monta - Relatório '+(ui.modal.tab==='G'?'GERAL IATF':'IATF '+ui.modal.tab)+' - '+F((S.estacoes.find(x=>x.id===ui.est.id)||{}).farm).name:y==='fpdf'?'Ficha Saída - '+(((ui.modal.data||ui.fi).farm)?F((ui.modal.data||ui.fi).farm).name:''):y==='epdf'?'Empresas':y==='gpdf'?'Agendamentos':y==='agpdf'?(ui.ag.farms.length?'Fazenda '+ui.ag.farms.map(farmShort).join(', '):'Todas as Fazendas')+' - Calendário da IATF Mês de '+tc(MESES[Dt(ui.ag.date).getMonth()]):y==='finpdf'?(ui.modal.kind==='kms'?(()=>{const _f=ui.ff.kms||{},_m=kmMesAno(_f,finList('kms'));return (_f.prest?_f.prest+' - ':'')+'Relatório de Km Rodado '+_m[0]+' '+_m[1]})():FIN[ui.modal.kind].title):y==='ppdf'?'Estoque de produtos - '+F(ui.pfarm).name:y==='ppdfmov'?'Movimentações de Produtos':y==='pdfmov'?'Histórico de Movimentações':y==='pdfhist'?(ui.hist.kind==='abastecimento'?'Abastecimento de Nitrogênio':'Medição de Nitrogênio'):'Estoque de sêmen - '+F(ui.farm).name;printAgora(titulo);break}
+   case 'print':{const y=ui.modal.type,titulo=y==='orcpdf'?(()=>{const _n=S.negs.find(x=>x.id===ui.modal.id)||S.tarefas.find(x=>x.id===ui.modal.id)||{};let _f=negNm(F(_n.farm).name||'');if(_f&&!/^fazenda\b/i.test(_f))_f='Fazenda '+_f;const _d=new Date(),_p=v=>String(v).padStart(2,'0');return (_f?_f+' - ':'')+'Orçamento de '+negTipoL(_n)+' '+_p(_d.getDate())+'.'+_p(_d.getMonth()+1)+'.'+_d.getFullYear()})():y==='opdf'?'Ordem de Serviço - '+(((ui.modal.data||ui.os).farm)?F((ui.modal.data||ui.os).farm).name:''):y==='lpdf'?'Estação de Monta - Relatório '+(ui.modal.tab==='G'?'GERAL IATF':'IATF '+ui.modal.tab)+' - '+F((S.estacoes.find(x=>x.id===ui.est.id)||{}).farm).name:y==='fpdf'?'Ficha Saída - '+(((ui.modal.data||ui.fi).farm)?F((ui.modal.data||ui.fi).farm).name:''):y==='epdf'?'Empresas':y==='estpdf'?(()=>{const _l=S.estacoes,_a=_l.flatMap(e=>[Number((e.start||'').slice(0,4)),Number((e.end||'').slice(0,4))]).filter(Boolean);const _t=_a.length?(Math.min(..._a)===Math.max(..._a)?String(Math.min(..._a)):Math.min(..._a)+'-'+Math.max(..._a)):'';return 'Estação de Monta'+(_t?' '+_t:'')})():y==='gpdf'?'Agendamentos':y==='agpdf'?(ui.ag.farms.length?'Fazenda '+ui.ag.farms.map(farmShort).join(', '):'Todas as Fazendas')+' - Calendário da IATF Mês de '+tc(MESES[Dt(ui.ag.date).getMonth()]):y==='finpdf'?(ui.modal.kind==='kms'?(()=>{const _f=ui.ff.kms||{},_m=kmMesAno(_f,finList('kms'));return (_f.prest?_f.prest+' - ':'')+'Relatório de Km Rodado '+_m[0]+' '+_m[1]})():FIN[ui.modal.kind].title):y==='ppdf'?'Estoque de produtos - '+F(ui.pfarm).name:y==='ppdfmov'?'Movimentações de Produtos':y==='pdfmov'?'Histórico de Movimentações':y==='pdfhist'?(ui.hist.kind==='abastecimento'?'Abastecimento de Nitrogênio':'Medição de Nitrogênio'):'Estoque de sêmen - '+F(ui.farm).name;printAgora(titulo);break}
    case 'pdfHist':ui.modal={type:'pdfhist'};render();break;
    case 'pdfMov':ui.modal={type:'pdfmov'};render();break;
    case 'export':ui.modal={type:'export'};render();break;
@@ -3331,6 +3347,7 @@ document.addEventListener('click',e=>{
     const t=r2(arr.filter(r=>ids.includes(r.id)).reduce((s,r)=>s+finTot(r),0));
     ask(`Excluir ${ids.length} ${ids.length===1?'lançamento':'lançamentos'} (${brl(t)})? Não dá para desfazer.`,()=>{S[FIN[v].col]=arr.filter(r=>!ids.includes(r.id));finSelSet(v,[]);done(ids.length+(ids.length===1?' lançamento excluído.':' lançamentos excluídos.'))},{ok:'Excluir'});break}
    case 'printLotes':ui.modal={type:'gpdf'};render();break;
+   case 'printEst':ui.modal={type:'estpdf'};render();break;
    case 'printFarms':ui.modal={type:'epdf'};render();break;
    case 'ngAgain':{ui.ngAgain=true;const f=b.closest('form');if(f)f.requestSubmit();break}
    case 'ngAddC':{const n=(S.negs||[]).find(x=>x.id===v);if(!n)break;ui.modal={type:'ngpick',id:v};render();break}
