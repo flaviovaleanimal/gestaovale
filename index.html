@@ -1600,12 +1600,12 @@ function iatfChart(done){
 function vIatfPainel(){
   const td=today(),done=S.lancs.filter(iatfDone);
   const faz=new Set(S.farms.filter(f=>isAtivo(f)&&!isVale(f)).map(f=>f.id));
-  const dg=S.lancs.filter(l=>l.pren!==undefined&&l.ins!==undefined),ins=sumL(dg,'ins'),pren=sumL(dg,'pren');
+  const dg=S.lancs.filter(l=>l.pren!==undefined&&l.diag!==undefined),diag=sumL(dg,'diag'),pren=sumL(dg,'pren');
   const insTot=sumL(done,'ins');
   return `<div class="ini-grid">
    <div class="kpi"><div class="k-n">${fmt(faz.size)}</div><div class="k-l">Fazendas atendidas</div></div>
    <div class="kpi"><div class="k-n">${fmt(insTot)}</div><div class="k-l">Total IATFs</div></div>
-   <div class="kpi"><div class="k-n">${ins?pct(pren,ins):'—'}</div><div class="k-l">Taxa de concepção</div></div>
+   <div class="kpi"><div class="k-n">${diag?pct(pren,diag):'—'}</div><div class="k-l">Taxa de concepção</div></div>
   </div>
   ${iatfChart(done)}`}
 function vInicio(){
