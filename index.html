@@ -3767,7 +3767,15 @@ document.addEventListener('submit',e=>{
     if(!name)return modalErr('Informe o nome do profissional.');
     const id=form.dataset.id;
     if(id){const r=S.profs.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fd.phone||'',role:fd.role||''})}
-    else S.profs.push({id:nid('pf'),name,email:fd.email||'',phone:fd.phone||'',role:fd.role||''});
+    else{
+      S.profs.push({id:nid('pf'),name,email:fd.email||'',phone:fd.phone||'',role:fd.role||''});
+      const fn=firstName(name);
+      if(!TECCOL[fn]&&!(S.agcores||[]).some(x=>x.id===fn)){
+        const usadas=new Set([...Object.values(TECCOL),...(S.agcores||[]).map(x=>x.cor)]);
+        const cor=AGPAL.find(c=>!usadas.has(c))||AGPAL[[...fn].reduce((h,c)=>h+c.charCodeAt(0),0)%AGPAL.length];
+        S.agcores=(S.agcores||[]).filter(x=>x.id!==fn);S.agcores.push({id:fn,cor});
+      }
+    }
     return done(id?'Profissional atualizado.':'Profissional cadastrado.')}
   if(k==='dia'){
     const name=tc(String(fd.name||'').trim()),valor=Number(String(fd.valor||'').replace(',','.'));
