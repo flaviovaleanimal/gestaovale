@@ -787,6 +787,7 @@ const firstName=n=>tc(String(n||'').trim().split(/\s+/)[0]||'');
 const profDiaFicha=()=>[...new Set([...profNames(),...(S.diaristas||[]).map(d=>d.name)].map(n=>tc(String(n).trim().split(/\s+/)[0])))].sort((a,b)=>a.localeCompare(b));
 const tecVA=()=>[...new Set(S.contacts.filter(c=>nrm(c.role)==='tecnico vale animal').map(c=>c.name))].sort((a,b)=>a.localeCompare(b));
 const profFull=()=>(S.profs||[]).length?[...new Set(S.profs.map(p=>p.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')):[];
+const diaristasFull=()=>[...new Set((S.diaristas||[]).map(d=>d.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const kmPrest=()=>profDiaFicha();
 const isStandaloneApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}};
 let _pdfLibsP=null;
@@ -2021,14 +2022,14 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão (folha na horizontal), respeitando os filtros.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='fin'){const k=m.kind,c=FIN[k],rows=m.rows||[{}],isD=k==='diarias',isK=k==='kms',edit=!!m.editId;
-    const tv=isK?kmPrest():profFull();
+    const tv=isK?kmPrest():diaristasFull();
     const lines=rows.map((r,i)=>{
       const tecs=[...tv,...(r.prest&&!tv.includes(r.prest)?[r.prest]:[])],vals=[...VALDIA,...(r.unit!==undefined&&r.unit!==''&&!VALDIA.includes(Number(r.unit))?[Number(r.unit)]:[])];
       const unitH=isD?`<select name="unit.${i}" required>${opts(vals.map(x=>[x,brl(x)]),r.unit,'Selecione…')}</select>`:`<input name="unit.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.unit??''}" required>`;
       return `<div class="line"><div class="line-h"><b>${edit?c.one.charAt(0).toUpperCase()+c.one.slice(1):(isD?'Diária ':'Km rodado ')+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="finDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form${isK?' kmline':isD?' dialine':''}">
       ${fldHtml(c.dl,`<input name="date.${i}" type="date" value="${esc(r.date||today())}" required>`)}
       ${fldHtml('Situação',`<select name="sit.${i}">${opts(SITS.map(x=>[x,x]),r.sit||'Aberta')}</select>`)}
-      ${fldHtml('Profissional',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':(isK?'Nenhum profissional ou técnico cadastrado':'Nenhum profissional cadastrado (Configurações › Profissionais)'))}</select>`)}
+      ${fldHtml('Profissional',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':(isK?'Nenhum profissional ou técnico cadastrado':'Nenhum profissional cadastrado (Configurações › Técnicos (Diaristas))'))}</select>`)}
       ${isK?`${fldHtml('Origem',`<input name="orig.${i}" type="text" value="${esc(r.orig||'')}" placeholder="De onde saiu" autocomplete="off" required>`)}
       ${fldHtml('Destino',`<input name="dest.${i}" type="text" value="${esc(r.dest||'')}" placeholder="Para onde foi" autocomplete="off" required>`)}`
       :fldHtml('Fazenda',`<select name="farm.${i}" required>${opts(FZ(r.farm).map(f=>[f.id,f.name]),r.farm,FZ().length?'Selecione…':'Nenhum cliente ativo')}</select>`)}
@@ -3500,10 +3501,6 @@ const evLoteFill=form=>{const el=form.elements,fid=el['farm'].value,v=String(el[
   const l=S.lotes.find(x=>x.farm===fid&&x.status!=='Agendado'&&nrm(x.name)===nrm(v));if(!l)return;
   el['lote'].value=String(l.name).toUpperCase();el['total'].value=l.total;el['cat'].value=NCATS.includes(l.category)?l.category:''};
 document.addEventListener('input',e=>{const t=e.target;if(t.name==='lote'&&t.form&&t.form.dataset.form==='ev'){t.dataset.auto=''}});
-document.addEventListener('change',e=>{const t=e.target;if(t.name&&/^prest\.\d+$/.test(t.name)&&t.form&&t.form.dataset.form==='fin'&&t.form.dataset.kind==='diarias'){
-  const i=t.name.split('.')[1],u=t.form.elements['unit.'+i],pf=nrm(String(t.value||'').split(/\s+/)[0]),full=nrm(t.value),d=(S.diaristas||[]).find(x=>nrm(x.name)===full)||(S.diaristas||[]).find(x=>nrm(x.name)===pf);
-  if(u&&d&&Number(d.valor)>0){const v=String(Number(d.valor));if(![...u.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=brl(Number(d.valor));u.appendChild(o)}u.value=v;u.dispatchEvent(new Event('input',{bubbles:true}))}}
-});
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='farm'&&t.form&&t.form.dataset.form==='agfil'){const s=t.form.elements['tec'];if(s){s.disabled=!!t.value;if(t.value)s.value=''}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='title'&&t.form&&t.form.dataset.form==='ev'){const f=t.form,tm=f.elements['team'],pd=f.querySelector('.ev-prof'),td=f.querySelector('.ev-tec'),en=t.value==='Entourar';
   f.querySelectorAll('input[name=tecs]').forEach(c=>{c.disabled=en;if(en)c.checked=false});
