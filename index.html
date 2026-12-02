@@ -659,6 +659,7 @@ const tipoPill=t=>`<span class="pill ${TIPOCLS[t]||'ok'}">${esc(t)}</span>`;
 const farmSort=(a,b)=>((String(a.name||'').trim().toLowerCase()==='vale animal')-(String(b.name||'').trim().toLowerCase()==='vale animal'))||String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'});
 const FZALL=sel=>S.farms.filter(f=>isAtivo(f)||(sel&&f.id===sel)).sort(farmSort);
 const FZ=sel=>FZALL(sel).filter(f=>!f.parent||(sel&&f.id===sel));
+const FZstk=hasStock=>S.farms.filter(f=>!f.parent&&(isAtivo(f)||hasStock(f.id))).sort(farmSort);
 const farmLbl=f=>{f=f||{};const pr=f.parent?S.farms.find(x=>x.id===f.parent):null;return pr?pr.name+' › '+f.name:(f.name||'?')};
 const isVale=f=>String(f.name||'').trim().toLowerCase()==='vale animal';
 const FZC=sel=>FZALL(sel).filter(f=>!isVale(f)&&!f.nolote).sort((a,b)=>farmLbl(a).localeCompare(farmLbl(b)));
@@ -1654,8 +1655,9 @@ function vContatos(){
 
 function vEstoque(){
   if(!ui.farm){
+    const fz=FZstk(id=>farmTotal(id)>0);
     return `<div class="card"><div class="card-h"><h3>Estoque por fazenda</h3></div>
-    ${FZ().map(f=>`<div class="farm-row"><div><b>${esc(f.name)}</b><div class="muted">${fmt(farmTotal(f.id))} doses</div></div><button class="btn" data-a="farm" data-v="${f.id}">Ver estoque</button></div>`).join('')}<div class="farm-row" style="border-top:2px solid var(--line,#ddd);margin-top:4px;font-weight:700"><div><b>Total</b><div class="muted">${fmt(FZ().reduce((n,f)=>n+farmTotal(f.id),0))} doses · ${FZ().length} ${FZ().length===1?'fazenda':'fazendas'}</div></div></div>
+    ${fz.map(f=>`<div class="farm-row"><div><b>${esc(f.name)}</b><div class="muted">${fmt(farmTotal(f.id))} doses${isAtivo(f)?'':' · cliente inativo'}</div></div><button class="btn" data-a="farm" data-v="${f.id}">Ver estoque</button></div>`).join('')}<div class="farm-row" style="border-top:2px solid var(--line,#ddd);margin-top:4px;font-weight:700"><div><b>Total</b><div class="muted">${fmt(fz.reduce((n,f)=>n+farmTotal(f.id),0))} doses · ${fz.length} ${fz.length===1?'fazenda':'fazendas'}</div></div></div>
     <p class="muted" style="margin:12px 0 0">O estoque é só para consulta. Entradas e saídas são lançadas em Movimentações.</p></div>`;
   }
   const f=F(ui.farm), flt={breed:ui.fBreed,ind:ui.fInd}, list=items(ui.farm,flt);
@@ -2489,9 +2491,10 @@ function vPCadastro_(){
   </tbody></table>`:empty('Nenhum produto cadastrado. Clique em Novo produto para começar.')}</div></div>`;
 }
 function vPEstoque(){
-  if(!ui.pfarm||!FZ().some(f=>f.id===ui.pfarm)){
+  const fz=FZstk(id=>pItems(id).length>0);
+  if(!ui.pfarm||!fz.some(f=>f.id===ui.pfarm)){
     return `<div class="card"><div class="card-h"><h3>Estoque por fazenda</h3></div>
-    ${FZ().length?FZ().map(f=>{const n=pItems(f.id).length;return `<div class="farm-row"><div><b>${esc(f.name)}</b><div class="muted">${fmt(n)} ${n===1?'produto':'produtos'} em estoque</div></div><button class="btn" data-a="pfarm" data-v="${f.id}">Ver estoque</button></div>`}).join(''):empty('Nenhuma fazenda cadastrada. Cadastre em CRM › Empresas.')}${FZ().length?`<div class="farm-row" style="border-top:2px solid var(--line,#ddd);margin-top:4px;font-weight:700"><div><b>Total</b><div class="muted">${fmt(FZ().reduce((n,f)=>n+pItems(f.id).length,0))} produtos em estoque</div></div></div>`:''}
+    ${fz.length?fz.map(f=>{const n=pItems(f.id).length;return `<div class="farm-row"><div><b>${esc(f.name)}</b><div class="muted">${fmt(n)} ${n===1?'produto':'produtos'} em estoque${isAtivo(f)?'':' · cliente inativo'}</div></div><button class="btn" data-a="pfarm" data-v="${f.id}">Ver estoque</button></div>`}).join(''):empty('Nenhuma fazenda cadastrada. Cadastre em CRM › Empresas.')}${fz.length?`<div class="farm-row" style="border-top:2px solid var(--line,#ddd);margin-top:4px;font-weight:700"><div><b>Total</b><div class="muted">${fmt(fz.reduce((n,f)=>n+pItems(f.id).length,0))} produtos em estoque</div></div></div>`:''}
     <p class="muted" style="margin:12px 0 0">O estoque é só para consulta. Entradas e saídas são lançadas em Movimentações.</p></div>`;
   }
   const f=F(ui.pfarm),list=pItems(ui.pfarm,ui.pcat);
