@@ -199,11 +199,12 @@ tfoot td{font-weight:600;background:var(--navy-soft);border-bottom:0}
 .modal.xl .fld input,.modal.xl .fld select,.modal.xl .fld textarea{padding:11px 12px;font-size:15px}
 .fin-ck{width:38px;text-align:center;cursor:pointer}.fin-ck input{width:17px;height:17px;cursor:pointer;pointer-events:none}
 tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
-.modal.km-m{max-width:1120px;padding:24px}
+.modal.km-m,.modal.dia-m{max-width:1120px;padding:24px}
 .form.kmline{grid-template-columns:125px 105px minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,1.3fr) 85px 105px 115px;gap:10px}
-.form.kmline .fld label{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.form.kmline .fld input,.form.kmline .fld select{padding:9px 8px;font-size:14px;min-width:0;width:100%;box-sizing:border-box}
-@media(max-width:900px){.modal .form.kmline{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
+.form.dialine{grid-template-columns:125px 105px minmax(0,1.4fr) minmax(0,1.6fr) 85px 120px 115px;gap:10px}
+.form.kmline .fld label,.form.dialine .fld label{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form.kmline .fld input,.form.kmline .fld select,.form.dialine .fld input,.form.dialine .fld select{padding:9px 8px;font-size:14px;min-width:0;width:100%;box-sizing:border-box}
+@media(max-width:900px){.modal .form.kmline,.modal .form.dialine{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
 .modal.xl h3{font-size:20px;margin-bottom:20px}
 .modal h3{margin-bottom:14px}
 .mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
@@ -2016,7 +2017,7 @@ function modalHtml(){
     const lines=rows.map((r,i)=>{
       const tecs=[...tv,...(r.prest&&!tv.includes(r.prest)?[r.prest]:[])],vals=[...VALDIA,...(r.unit!==undefined&&r.unit!==''&&!VALDIA.includes(Number(r.unit))?[Number(r.unit)]:[])];
       const unitH=isD?`<select name="unit.${i}" required>${opts(vals.map(x=>[x,brl(x)]),r.unit,'Selecione…')}</select>`:`<input name="unit.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.unit??''}" required>`;
-      return `<div class="line"><div class="line-h"><b>${edit?c.one.charAt(0).toUpperCase()+c.one.slice(1):(isD?'Diária ':'Km rodado ')+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="finDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form${isK?' kmline':''}">
+      return `<div class="line"><div class="line-h"><b>${edit?c.one.charAt(0).toUpperCase()+c.one.slice(1):(isD?'Diária ':'Km rodado ')+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="finDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form${isK?' kmline':isD?' dialine':''}">
       ${fldHtml(c.dl,`<input name="date.${i}" type="date" value="${esc(r.date||today())}" required>`)}
       ${fldHtml('Situação',`<select name="sit.${i}">${opts(SITS.map(x=>[x,x]),r.sit||'Aberta')}</select>`)}
       ${fldHtml(isK?'Profissional':'Técnico (Vale Animal)',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':(isK?'Nenhum profissional ou técnico cadastrado':'Nenhum contato com cargo Técnico Vale Animal'))}</select>`)}
@@ -2389,7 +2390,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
