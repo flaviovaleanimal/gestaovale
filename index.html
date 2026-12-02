@@ -1892,7 +1892,7 @@ function modalHtml(){
     ${fldHtml('Raça',`<select name="breed" required>${opts(BREEDS.map(x=>[x,x]),b.breed,'Selecione…')}</select>`)}
     ${fldHtml('Unidade',`<div class="ro">Dose</div>`)}</div>${b.id?footX('Salvar',(b.inativo?`<button class="btn" type="button" data-a="ativBreeder" data-v="${b.id}">Ativar</button>`:`<button class="btn" type="button" data-a="inatBreeder" data-v="${b.id}">Inativar</button>`)+`<button class="btn dng" type="button" data-a="delBreeder" data-v="${b.id}">Excluir</button>`):foot('Salvar')}</form>`}
   if(m.type==='estacao'){const e=m.data||{};
-    body=`<h3>${e.id?'Editar estação':'Nova estação'}</h3>${err}<form data-form="estacao" data-id="${e.id||''}" novalidate><div class="form">
+    body=`<h3>${e.id?'Editar estação':'Nova estação'}</h3>${err}<form data-form="estacao" data-id="${e.id||''}" novalidate><div class="form c4">
     ${fldHtml('Fazenda',`<select name="farm" required>${opts(FZ(e.farm).map(f=>[f.id,f.name]),e.farm,FZ().length?'Selecione…':'Nenhuma fazenda cadastrada')}</select>`)}
     ${fldHtml('Cidade',`<select name="city">${opts(cityOpts(e.city),e.city,'Cidade da fazenda')}</select>`)}
     ${fldHtml('Início EM',`<input name="start" type="date" value="${e.start||''}" required>`)}
@@ -2408,7 +2408,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -2574,7 +2574,7 @@ const ititle=()=>ui.tab==='i-painel'?'Serviços':(ui.tab==='i-fichas'?'Estoque':
 function vEmBreve(){
   return `<div class="card"><div class="card-h"><h3>${ITIT[ui.tab]}</h3></div>${empty('Esta tela está em construção. Envie a estrutura para eu montar.')}</div>`;
 }
-const pct=(a,b)=>b>0?(a/b*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
+const pct=(a,b)=>b>0?(a/b*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'—';
 const sumL=(arr,k)=>arr.reduce((a,x)=>a+(x[k]||0),0);
 const hasN=(arr,k)=>arr.some(x=>x[k]!==undefined);
 function estTot(id){const a=S.lancs.filter(x=>x.est===id),iatf1=a.filter(x=>x.etapa===1);
