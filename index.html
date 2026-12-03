@@ -193,9 +193,10 @@ tfoot td{font-weight:600;background:var(--navy-soft);border-bottom:0}
 .chk input{margin-top:3px;width:16px;height:16px;flex:none}
 .chk small{color:var(--muted)}
 .modal.xl{max-width:1040px;padding:28px}
+.modal.rf-m{max-width:1280px;padding:28px}
 .modal.xl .form{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px 20px}
 .modal .form.c4,.modal.xl .form.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.modal .form.c3,.modal.xl .form.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.modal .form.c5,.modal.xl .form.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.modal .form.c6,.modal.xl .form.c6{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}@media(max-width:640px){.modal .form.c3,.modal .form.c4,.modal .form.c5,.modal .form.c6,.modal.xl .form.c3,.modal.xl .form.c4,.modal.xl .form.c5,.modal.xl .form.c6{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.modal .form.c3,.modal.xl .form.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.modal .form.c5,.modal.xl .form.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.modal .form.c6,.modal.xl .form.c6{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.modal .form.rf6,.modal.xl .form.rf6,.modal.rf-m .form.rf6{grid-template-columns:1fr 1.8fr 0.8fr 1fr 1fr 1.4fr;gap:10px}@media(max-width:640px){.modal .form.c3,.modal .form.c4,.modal .form.c5,.modal .form.c6,.modal .form.rf6,.modal.xl .form.c3,.modal.xl .form.c4,.modal.xl .form.c5,.modal.xl .form.c6,.modal.xl .form.rf6,.modal.rf-m .form.rf6{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 .modal.xl .fld input,.modal.xl .fld select,.modal.xl .fld textarea{padding:11px 12px;font-size:15px}
 .fin-ck{width:38px;text-align:center;cursor:pointer}.fin-ck input{width:17px;height:17px;cursor:pointer;pointer-events:none}
 tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
@@ -1809,7 +1810,7 @@ function saidaFields(){
   </div>${f.rows.map((r,k)=>saidaRow(r,k,f.rows.length,its,f.farm)).join('')}`;
 }
 function refillRow(r,i,n){
-  return `<div class="form c6" style="align-items:end">
+  return `<div class="form rf6" style="align-items:end">
    ${fldHtml('Data',`<input type="date" data-rf="${i}.date" value="${esc(r.date||today())}" required>`)}
    ${fldHtml('Fazenda',`<select data-rf="${i}.farm" required>${opts(FZV(r.farm).map(f=>[f.id,f.name]),r.farm,FZV().length?'Selecione…':'Nenhuma fazenda cadastrada')}</select>`)}
    ${fldHtml('Litros',`<input type="number" min="0" step="0.5" data-rf="${i}.liters" value="${esc(r.liters??'')}" required>`)}
@@ -2353,7 +2354,7 @@ function modalHtml(){
   if(m.type==='refill'&&(m.data||{}).id){const x=m.data||{};
     const vl0=x.vlitro??(x.liters?r2(x.total/x.liters):'');
     body=`<h3>Editar abastecimento</h3>${err}<form data-form="refill" data-id="${x.id}" novalidate>
-    <div class="form c6" style="align-items:end">
+    <div class="form rf6" style="align-items:end">
     ${fldHtml('Data',`<input name="date" type="date" value="${x.date||today()}" required>`)}
     ${fldHtml('Fazenda',`<select name="farm" required>${opts(FZV(x.farm).map(f=>[f.id,f.name]),x.farm,FZV().length?'Selecione…':'Nenhuma fazenda cadastrada')}</select>`)}
     ${fldHtml('Litros',`<input name="liters" type="number" min="0" step="0.5" value="${x.liters??''}" required>`)}
@@ -2452,7 +2453,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp','refill'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
