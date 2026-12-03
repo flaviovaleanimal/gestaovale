@@ -2883,6 +2883,7 @@ function pgRst(){
   ui.pfarm=null;ui.pcat='';
   ui.hist={tank:'',farm:'',kind:''};
   ui.psQ='';
+  ui.fatV='';ui.fatOrc=false;ui.ngDm=false;
 }
 function pgBar(key,n,pg,pgs,total,sing,pl){return total?`<div class="ps-f"><span>Exibindo <select data-pgsz="${key}" aria-label="Itens por página">${[10,25,50].map(v=>`<option${n===v?' selected':''}>${v}</option>`).join('')}</select> de ${fmt(total)} ${total===1?sing:pl}</span><span class="ps-pg"><button class="ps-pb" data-a="pgPrev" data-v="${key}"${pg<=1?' disabled':''}>Anterior</button><b>${pg}</b> de ${pgs}<button class="ps-pb" data-a="pgNext" data-v="${key}"${pg>=pgs?' disabled':''}>Próximo</button></span></div>`:''}
 const pqBox=(k,ph)=>`<div class="fld" style="max-width:340px;flex:1 1 240px"><label>Pesquisar</label><input type="search" data-pq="${k}" value="${esc(ui.q[k]||'')}" placeholder="${ph||'Digite para pesquisar…'}" autocomplete="off"></div>`;
