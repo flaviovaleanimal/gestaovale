@@ -2229,13 +2229,14 @@ function modalHtml(){
      ${chk('products','Produtos cadastrados','Apaga o cadastro de produtos e as movimentações ligadas a eles.',false)}
     </div>${foot('Zerar dados')}</form>`}
   if(m.type==='farm'){const f=m.data||{},tp=f.tipo||(f.id?tipoOf(f):'Cliente ativo');
-    body=`<h3>${f.id?'Editar empresa':'Cadastrar empresa'}</h3>${err}<form data-form="farm" data-id="${f.id||''}" novalidate><div class="form">
-    ${fldHtml('Nome da empresa',`<input name="name" value="${esc(f.name)}" required>`)}
+    body=`<div class="ng-h"><h3>${f.id?'Editar Empresa':'Cadastrar Empresa'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="farm" data-id="${f.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Nome da empresa <span class="ng-req">*</span>',`<input name="name" value="${esc(f.name)}" required>`)}
     ${fldHtml('Segmento',`<input name="segment" value="${esc(f.segment!==undefined&&!(f.segment in OLDSEG)?f.segment:'')}" placeholder="Ex.: Pecuária de corte">`)}
     ${fldHtml('Cidade',`<select name="city">${opts(cityOpts(f.city),f.city,'Selecione…')}</select>`)}
     ${fldHtml('Estado',`<select name="state"${CIDADES.includes(f.city)?' tabindex="-1" style="pointer-events:none;background:var(--navy-soft)"':''}>${opts(UFS.map(x=>[x,x]),CIDADES.includes(f.city)?'MT':f.state,'Selecione…')}</select>`)}
     ${fldHtml('Tipo de Empresa',`<select name="tipo" required>${opts(TIPOS.map(x=>[x,x]),tp)}</select>`)}
-    </div>${foot('Salvar')}</form>`}
+    </div><div class="ng-f">${f.id?`<button class="ng-del" type="button" data-a="delFarm" data-v="${f.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${f.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='prof'){const c=m.data||{};
     body=`<form data-form="prof" data-id="${c.id||''}" class="drf" novalidate>
     <div class="drh"><h3>${c.id?'EDITAR PROFISSIONAL':'NOVO PROFISSIONAL'}</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
@@ -2266,13 +2267,14 @@ function modalHtml(){
     </div>
     <div class="mf">${c.id?`<button class="btn dng" type="button" data-a="delProc" data-v="${c.id}" style="margin-right:auto">Excluir</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
   if(m.type==='contact'){const c=m.data||{};
-    body=`<h3>${c.id?'Editar contato':'Cadastrar contato'}</h3>${err}<form data-form="contact" data-id="${c.id||''}" novalidate><div class="form">
-    ${fldHtml('Nome do contato',`<input name="name" value="${esc(c.name)}" required>`)}
-    ${fldHtml('Empresa',`<select name="company" required>${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),c.farm||c.company,S.farms.length?'Selecione…':'Cadastre uma empresa primeiro')}</select>`)}
+    body=`<div class="ng-h"><h3>${c.id?'Editar Contato':'Cadastrar Contato'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="contact" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Nome do contato <span class="ng-req">*</span>',`<input name="name" value="${esc(c.name)}" required>`)}
+    ${fldHtml('Empresa <span class="ng-req">*</span>',`<select name="company" required>${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),c.farm||c.company,S.farms.length?'Selecione…':'Cadastre uma empresa primeiro')}</select>`)}
     ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
     ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
     ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
-    </div>${foot('Salvar')}</form>`}
+    </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delContact" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='neg'){const n=m.data||{};
     body=`<div class="ng-h"><h3>${n.id?'Editar Negociação':'Criar Negociação'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="neg" data-id="${n.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
@@ -2453,7 +2455,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
