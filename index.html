@@ -2868,7 +2868,22 @@ function vFDL(){const q=nrm(ui.fdlQ||''),cat=ui.fdlC||'',L=(S.fdl||[]).slice().s
   ${cats.length?`<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><button class="btn sm${cat?'':' pri'}" data-a="fdlCat" data-v="">Todas</button>${cats.map(c=>`<button class="btn sm${cat===c?' pri':''}" data-a="fdlCat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   ${list.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px">${list.map(x=>`<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:52px;border-radius:8px;${cor(x.tipo)};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none">${esc(x.tipo||'')}</div><div style="min-width:0"><b>${esc(x.nome)}</b><div class="muted" style="font-size:12px">${esc(x.cat||'Sem categoria')} · ${tkKB(x.s||0)}</div><div class="muted" style="font-size:12px">atualizada em ${dt(x.atual||'')}</div></div></div>${x.desc?`<div class="muted" style="font-size:13px">${esc(x.desc)}</div>`:''}<div style="display:flex;gap:8px"><button class="btn pri" style="flex:1" data-a="fdlDl" data-v="${x.id}">⬇ Baixar</button>${adm?`<button class="btn sm" data-a="fdlEdit" data-v="${x.id}">Editar</button><button class="btn sm dng" data-a="fdlDel" data-v="${x.id}">Excluir</button>`:''}</div></div>`).join('')}</div>`:empty(L.length?'Nenhuma ficha encontrada.':(adm?'Nenhuma ficha ainda. Clique em + Adicionar ficha.':'Nenhuma ficha disponível.'))}</div>`}
 function pgSt(key,total,dflt){const n=+ui[key+'N']||dflt||10,pgs=Math.max(1,Math.ceil(total/n)),pg=Math.min(Math.max(1,+ui[key+'P']||1),pgs);return {n,pg,pgs}}
-function pgRst(){['ct','fz','lt','ec','em','fic','findiarias','finkms'].forEach(k=>{delete ui[k+'P']});ui.psP=1}
+function pgRst(){
+  ['ct','fz','lt','ec','em','fic','findiarias','finkms'].forEach(k=>{delete ui[k+'P']});ui.psP=1;
+  ui.q={fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:''};
+  ui.cf={farm:''};
+  ui.ef={seg:'',city:'',tipo:''};
+  ui.lf={status:'Aberto',farm:''};
+  ui.ff={diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''}};
+  ui.hm={from:'',to:'',type:'',farm:'',breeder:''};
+  ui.pm={from:'',to:'',type:'',farm:'',product:''};
+  ui.fBreed='';ui.fInd='';
+  ui.ecT='';ui.emT='';ui.emItem='';
+  ui.eft='';ui.efz=null;
+  ui.pfarm=null;ui.pcat='';
+  ui.hist={tank:'',farm:'',kind:''};
+  ui.psQ='';
+}
 function pgBar(key,n,pg,pgs,total,sing,pl){return total?`<div class="ps-f"><span>Exibindo <select data-pgsz="${key}" aria-label="Itens por página">${[10,25,50].map(v=>`<option${n===v?' selected':''}>${v}</option>`).join('')}</select> de ${fmt(total)} ${total===1?sing:pl}</span><span class="ps-pg"><button class="ps-pb" data-a="pgPrev" data-v="${key}"${pg<=1?' disabled':''}>Anterior</button><b>${pg}</b> de ${pgs}<button class="ps-pb" data-a="pgNext" data-v="${key}"${pg>=pgs?' disabled':''}>Próximo</button></span></div>`:''}
 const pqBox=(k,ph)=>`<div class="fld" style="max-width:340px;flex:1 1 240px"><label>Pesquisar</label><input type="search" data-pq="${k}" value="${esc(ui.q[k]||'')}" placeholder="${ph||'Digite para pesquisar…'}" autocomplete="off"></div>`;
 const PS_KIND={
