@@ -1068,7 +1068,7 @@ function vAgenda(){
   return `<div class="card agc${FS?' ag-fullc':''}"><div class="ag-bar">${view==='trash'?'':`<button class="btn ag-ham${ui.ag.side?' pri':''}" data-a="agSideT" aria-label="Mostrar ou esconder profissionais e fazendas" title="Profissionais e fazendas">☰</button>`}<button class="btn pri" data-a="agNew" data-v="${date}">Criar</button><button class="btn" data-a="agToday">Hoje</button><span class="ag-seg"><button class="btn" data-a="agPrev" aria-label="Anterior">‹</button><button class="btn" data-a="agNext" aria-label="Próximo">›</button></span>
    <h3 class="ag-title">${agTitle()}</h3>${srch}<button class="btn" data-a="agFull" aria-label="Tela cheia" style="padding:0 12px;display:inline-flex;align-items:center;color:var(--navy)" title="${FS?'Sair da tela cheia (Esc)':'Esconder o cabeçalho e as barras para ver o calendário maior'}">${FS?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>'}</button>${vsel}${FS?'':'<button class="btn" data-a="agPrint">Imprimir</button>'}</div>
    ${!FS&&view!=='trash'&&agFilList().length?`<div class="ag-bar" style="margin-top:-2px"><span class="muted" style="font-size:13px"><b>Filtros:</b> ${esc(agFilList().join(' · '))}</span><button class="btn sm" data-a="agFilClear">Limpar filtros</button></div>`:''}${view!=='trash'&&ui.ag.side?`<div class="ag-lay">${agSide()}<div class="ag-main">${body}</div></div>`:body}${agCorPop()}${agCorDlg()}</div>`}
-function agAfter(){const e=document.querySelector('.ag-scroll');if(e)e.scrollTop=ui.agST??(7*48-8);agFit()}
+function agAfter(){const e=document.querySelector('.ag-scroll');if(e)e.scrollTop=ui.agST??(7*48-8);const sd=document.querySelector('.ag-side');if(sd&&ui.agSideST)sd.scrollTop=ui.agSideST;agFit()}
 function agFit(){const m=document.querySelector('.ag-month');if(!m)return;
   const days=[...m.querySelectorAll('.ag-day')],rows=days.length/7,mob=innerWidth<=640;
   const setH=()=>{m.style.height=Math.max(380,innerHeight-m.getBoundingClientRect().top-14)+'px';m.style.gridTemplateRows='auto repeat('+rows+',minmax(0,1fr))'};
@@ -1594,7 +1594,7 @@ function applyEvMove(ev,d,H){
   if(H!==null&&!ev.allday){const dur=Math.max(30,tmin(ev.etime)-tmin(ev.start)),s0=H*60,e0=Math.min(1439,s0+dur);
     if(s0!==tmin(ev.start)){ev.start=pad2(H)+':00';ev.etime=pad2(Math.floor(e0/60))+':'+pad2(e0%60);ev.periodo=H<12?'Manhã':'Tarde';ch=true}}
   if(ch){save();render();toast('Evento movido'+(diff?' para '+dt(d):'')+(nrel?' · '+nrel+(nrel>1?' eventos vinculados também movidos':' evento vinculado também movido'):'')+'.')}}
-document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop},true);
+document.addEventListener('scroll',e=>{if(e.target&&e.target.classList){if(e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop;else if(e.target.classList.contains('ag-side'))ui.agSideST=e.target.scrollTop}},true);
 const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=today());
 const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nrm(e.lote)===nrm(l.name));
 function iatfChart(done){
