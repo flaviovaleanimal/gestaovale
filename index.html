@@ -2884,6 +2884,11 @@ function pgRst(){
   ui.hist={tank:'',farm:'',kind:''};
   ui.psQ='';
   ui.fatV='';ui.fatOrc=false;ui.ngDm=false;
+  ui.fdlQ='';ui.fdlC='';
+  ui.os=newOs();ui.fi=newFi();
+  if(ui.ng)Object.assign(ui.ng,{resp:'Todos',per:'todos',st:'todos',q:'',fp:false,sem:false});
+  if(ui.tk)Object.assign(ui.tk,{resp:'Todos',per:'todos',st:'todos',de:'',ate:'',col:'',q:'',semResp:false,anx:false,fp:false,sel:null});
+  if(ui.fk)Object.assign(ui.fk,{resp:'Todos',per:'todos',st:'todos',de:'',ate:'',col:'',q:'',semResp:false,anx:false,fp:false,sel:null});
 }
 function pgBar(key,n,pg,pgs,total,sing,pl){return total?`<div class="ps-f"><span>Exibindo <select data-pgsz="${key}" aria-label="Itens por página">${[10,25,50].map(v=>`<option${n===v?' selected':''}>${v}</option>`).join('')}</select> de ${fmt(total)} ${total===1?sing:pl}</span><span class="ps-pg"><button class="ps-pb" data-a="pgPrev" data-v="${key}"${pg<=1?' disabled':''}>Anterior</button><b>${pg}</b> de ${pgs}<button class="ps-pb" data-a="pgNext" data-v="${key}"${pg>=pgs?' disabled':''}>Próximo</button></span></div>`:''}
 const pqBox=(k,ph)=>`<div class="fld" style="max-width:340px;flex:1 1 240px"><label>Pesquisar</label><input type="search" data-pq="${k}" value="${esc(ui.q[k]||'')}" placeholder="${ph||'Digite para pesquisar…'}" autocomplete="off"></div>`;
