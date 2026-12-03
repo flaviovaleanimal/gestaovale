@@ -2118,7 +2118,7 @@ function modalHtml(){
       tbl=list.length?`<table><thead><tr><th>Lote</th><th>Data IM</th><th>Data RE</th><th>Data IA</th><th>Data DG</th><th>Categoria</th><th>Carimbo</th><th class="num">Implantadas</th><th class="num">Retiradas</th><th class="num">Inseminadas</th><th class="num">Diagnósticos</th><th class="num">Prenhas</th><th class="num">Vazias</th><th class="num">Concepção</th></tr></thead><tbody>
       ${list.map(l=>{const lt=S.lotes.find(x=>x.id===l.lote),vz=l.diag!==undefined&&l.pren!==undefined?l.diag-l.pren:undefined;
        return `<tr><td>${esc(lt?lt.name:'?')}</td><td>${dt(l.im)||'—'}</td><td>${dt(l.re)||'—'}</td><td>${dt(l.ia)||'—'}</td><td>${dt(l.dg)||'—'}</td><td>${esc(l.cat)}</td><td>${esc(l.carimbo||'—')}</td>
-       <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num">${l.pren!==undefined&&l.ins?pct(l.pren,l.ins):'—'}</td></tr>`}).join('')}
+       <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num">${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</td></tr>`}).join('')}
       </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td></tr></tfoot></table>`:'<p>Nenhum lançamento nesta IATF.</p>';
     }
     const ttl='Relatório '+(tab==='G'?'GERAL IATF':'IATF '+tab);
@@ -2617,7 +2617,7 @@ function vEstacao(){
 }
 const lcalc=a=>{const d=hasN(a,'diag')&&hasN(a,'pren');
   return {impl:sumL(a,'impl'),ret:hasN(a,'ret')?sumL(a,'ret'):undefined,ins:hasN(a,'ins')?sumL(a,'ins'):undefined,diag:hasN(a,'diag')?sumL(a,'diag'):undefined,pren:hasN(a,'pren')?sumL(a,'pren'):undefined,
-    vaz:d?sumL(a,'diag')-sumL(a,'pren'):undefined,conc:hasN(a,'pren')&&hasN(a,'ins')?pct(sumL(a,'pren'),sumL(a,'ins')):'—'}};
+    vaz:d?sumL(a,'diag')-sumL(a,'pren'):undefined,conc:hasN(a,'pren')&&hasN(a,'diag')?pct(sumL(a,'pren'),sumL(a,'diag')):'—'}};
 function vEstLanc(){
   const e=S.estacoes.find(x=>x.id===ui.est.id),tab=ui.est.tab;
   const all=S.lancs.filter(x=>x.est===e.id);
@@ -2641,7 +2641,7 @@ function vEstLanc(){
   <div class="tw cmp">${list.length?`<table><thead><tr><th>Lote</th><th>Data IM</th><th>Data RE</th><th>Data IA</th><th>Data DG</th><th>Categoria</th><th>Carimbo</th><th class="num">Implantadas</th><th class="num">Retiradas</th><th class="num">Inseminadas</th><th class="num">Diagnósticos</th><th class="num">Prenhas</th><th class="num">Vazias</th><th class="num">Concepção</th><th>Ações</th></tr></thead><tbody>
   ${list.map(l=>{const lt=S.lotes.find(x=>x.id===l.lote),vz=l.diag!==undefined&&l.pren!==undefined?l.diag-l.pren:undefined;
    return `<tr><td><b>${esc(lt?lt.name:'?')}</b></td><td>${dt(l.im)||'—'}</td><td>${dt(l.re)||'—'}</td><td>${dt(l.ia)||'—'}</td><td>${dt(l.dg)||'—'}</td><td>${esc(l.cat)}</td><td>${esc(l.carimbo||'—')}</td>
-   <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num"><b>${l.pren!==undefined&&l.ins?pct(l.pren,l.ins):'—'}</b></td>
+   <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num"><b>${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</b></td>
    <td><div class="acts"><button class="btn sm" data-a="editLanc" data-v="${l.id}">Editar</button><button class="btn sm dng" data-a="delLanc" data-v="${l.id}">Excluir</button></div></td></tr>`}).join('')}
   </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td><td></td></tr></tfoot></table>`:empty('Nenhum lançamento na IATF '+tab+'. Clique em Novo Lançamento IATF.')}</div></div>`;
 }
