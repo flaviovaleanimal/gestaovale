@@ -780,7 +780,7 @@ const farmTxt=f=>[f.name,segTxt(f),f.city,CIDADES.includes(f.city)?'MT':f.state,
 const FIN={diarias:{col:'diarias',title:'Diárias Técnicas',dl:'Data Serviço',ql:'Quantidade',btn:'Lançar diária',one:'diária técnica',pre:'d'},
   kms:{col:'kms',title:'Km Rodado',dl:'Data Viagem',ql:'Total Km',btn:'Lançar km rodado',one:'km rodado',pre:'k'}};
 const FTIT={'f-fatur':'Faturamento','f-diarias':'Diárias Técnicas','f-kms':'Km Rodado','f-comis':'Comissões Vendedores'};
-const CFGTIT={'cf-users':'Usuários','cf-prof':'Profissionais','cf-diaristas':'Técnicos (Diaristas)','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos'};
+const CFGTIT={'cf-users':'Usuários','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos'};
 const SITS=['Aberta','Paga'];
 const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const r2=n=>Math.round((Number(n)||0)*100)/100;
@@ -1661,6 +1661,17 @@ function vFazendas(){
   <div class="tw">${S.farms.length?`<table><thead><tr><th>Nome Fazenda</th><th>Segmento</th><th>Cidade</th><th>Estado</th><th>Tipo de Fazenda</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nenhuma fazenda com esses filtros.</td></tr>'}</tbody></table>`:empty('Nenhuma fazenda cadastrada.')}</div>
   ${pgBar('fz',n,pg,pgs,list.length,'fazenda','fazendas')}</div>`;
 }
+function vFornecedores(){
+  const all=S.farms.filter(f=>tipoOf(f)==='Fornecedor'),q=nrm(ui.q.fn||'');
+  const list=(q?all.filter(f=>nrm(farmTxt(f)).includes(q)):all).sort((a,b)=>a.name.localeCompare(b.name));
+  const {n,pg,pgs}=pgSt('fn',list.length),L=list.slice((pg-1)*n,pg*n);
+  const rows=L.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td>${esc(segTxt(f)||'—')}</td><td>${esc(f.city||'—')}</td><td>${esc((CIDADES.includes(f.city)?'MT':f.state)||'—')}</td>
+   <td><div class="acts"><button class="btn sm" data-a="empContacts" data-v="${f.id}">Contatos (${S.contacts.filter(c=>c.farm===f.id).length})</button><button class="btn sm" data-a="editFarm" data-v="${f.id}">Editar</button><button class="btn sm dng" data-a="delFarm" data-v="${f.id}">Excluir</button></div></td></tr>`).join('');
+  return `<div class="card"><div class="card-h"><h3>Fornecedores</h3><div class="acts"><button class="btn pri" data-a="newSupplier">Cadastrar fornecedor</button></div></div>
+  ${all.length?`<div class="filters" style="margin-bottom:12px">${pqBox('fn')}</div>`:''}
+  <div class="tw">${all.length?`<table><thead><tr><th>Nome</th><th>Segmento</th><th>Cidade</th><th>Estado</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="muted">Nenhum fornecedor com essa pesquisa.</td></tr>'}</tbody></table>`:empty('Nenhum fornecedor cadastrado.')}</div>
+  ${pgBar('fn',n,pg,pgs,list.length,'fornecedor','fornecedores')}</div>`;
+}
 function vContatos(){
   const f=ui.cf,q=nrm(ui.q.ct||''),all=S.contacts.filter(c=>!f.farm||c.farm===f.farm),list=(q?all.filter(c=>nrm([c.name,F(c.farm).name,c.email,c.phone,c.role].join(' ')).includes(q)):all).sort((a,b)=>a.name.localeCompare(b.name));
   const {n,pg,pgs}=pgSt('ct',list.length),L=list.slice((pg-1)*n,pg*n);
@@ -2474,7 +2485,7 @@ const psg=m=>m.type==='entrada'?m.qty:-m.qty;
 const pBal=(farm,prod)=>r3(S.pmovs.filter(m=>m.farm===farm&&m.product===prod).reduce((a,m)=>a+psg(m),0));
 const pTotal=prod=>r3(S.pmovs.filter(m=>m.product===prod).reduce((a,m)=>a+psg(m),0));
 const ptitle=()=>({'p-painel':'Estoque › Produtos','p-cadastro':'Estoque › Produtos › Cadastro','p-estoque':'Estoque › Produtos › Estoque','p-movs':'Estoque › Produtos › Movimentações'}[ui.tab]);
-const modName=()=>ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='contatos')?'Contatos':ui.tab==='negociacoes'?'CRM':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
+const modName=()=>ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='fornecedores'||ui.tab==='contatos'||ui.tab==='profissionais'||ui.tab==='diaristas')?'Contatos':ui.tab==='negociacoes'?'CRM':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
 function pItems(fid,cat){
   const m={};
   S.pmovs.filter(x=>x.farm===fid).forEach(x=>{const o=m[x.product]||(m[x.product]={product:x.product,ent:0,sai:0});if(x.type==='entrada')o.ent+=x.qty;else o.sai+=x.qty});
@@ -2827,8 +2838,11 @@ const NAV=[
  {tab:'inicio',label:'Início',icon:'grid'},
  {tab:'tarefas',label:'Tarefas',icon:'list'},
  {id:'ctt',label:'Contatos',icon:'user',kids:[
-  {tab:'contatos',label:'Contatos',icon:'user'},
-  {tab:'fazendas',label:'Fazendas',icon:'farm'}]},
+  {tab:'fazendas',label:'Fazendas',icon:'farm'},
+  {tab:'fornecedores',label:'Fornecedores',icon:'farm'},
+  {tab:'profissionais',label:'Profissionais',icon:'user'},
+  {tab:'diaristas',label:'Diaristas',icon:'list'},
+  {tab:'contatos',label:'Contatos',icon:'user'}]},
  {id:'crm',label:'CRM',icon:'coin',kids:[
   {tab:'negociacoes',label:'Negociações',icon:'coin'}]},
  {id:'iatf',label:'Serviços',icon:'cal',home:'i-painel',kids:[
@@ -2851,8 +2865,6 @@ const NAV=[
  {id:'cfg',label:'Configurações',icon:'gear',panel:true,kids:[
   {grp:'Cadastro',icon:'gear',kids:[
    {tab:'cf-users',label:'Usuários',icon:'user',soon:true},
-   {tab:'cf-prof',label:'Profissionais',icon:'user'},
-   {tab:'cf-diaristas',label:'Técnicos (Diaristas)',icon:'list'},
    {tab:'cf-proc',label:'Procedimentos',icon:'list'},
    {tab:'cf-serv',label:'Serviços',icon:'list'},
    {tab:'cf-semen',label:'Sêmen',icon:'drop'},
@@ -2896,8 +2908,8 @@ function vFDL(){const q=nrm(ui.fdlQ||''),cat=ui.fdlC||'',L=(S.fdl||[]).slice().s
   ${list.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px">${list.map(x=>`<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center"><div style="width:44px;height:52px;border-radius:8px;${cor(x.tipo)};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none">${esc(x.tipo||'')}</div><div style="min-width:0"><b>${esc(x.nome)}</b><div class="muted" style="font-size:12px">${esc(x.cat||'Sem categoria')} · ${tkKB(x.s||0)}</div><div class="muted" style="font-size:12px">atualizada em ${dt(x.atual||'')}</div></div></div>${x.desc?`<div class="muted" style="font-size:13px">${esc(x.desc)}</div>`:''}<div style="display:flex;gap:8px"><button class="btn pri" style="flex:1" data-a="fdlDl" data-v="${x.id}">⬇ Baixar</button>${adm?`<button class="btn sm" data-a="fdlEdit" data-v="${x.id}">Editar</button><button class="btn sm dng" data-a="fdlDel" data-v="${x.id}">Excluir</button>`:''}</div></div>`).join('')}</div>`:empty(L.length?'Nenhuma ficha encontrada.':(adm?'Nenhuma ficha ainda. Clique em + Adicionar ficha.':'Nenhuma ficha disponível.'))}</div>`}
 function pgSt(key,total,dflt){const n=+ui[key+'N']||dflt||10,pgs=Math.max(1,Math.ceil(total/n)),pg=Math.min(Math.max(1,+ui[key+'P']||1),pgs);return {n,pg,pgs}}
 function pgRst(){
-  ['ct','fz','lt','ec','em','fic','findiarias','finkms'].forEach(k=>{delete ui[k+'P']});ui.psP=1;
-  ui.q={fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:''};
+  ['ct','fz','fn','lt','ec','em','fic','findiarias','finkms'].forEach(k=>{delete ui[k+'P']});ui.psP=1;
+  ui.q={fz:'',fn:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:''};
   ui.cf={farm:''};
   ui.ef={seg:'',city:'',tipo:''};
   ui.lf={status:'Aberto',farm:''};
@@ -3148,8 +3160,8 @@ function render(){(S.negs||[]).forEach(x=>{if(x.st==='Proposta')x.st='Orçamento
   normData();
   {let s=document.getElementById('pg-land');const on=ui.modal&&['agpdf','orcpdf'].includes(ui.modal.type);if(on&&!s){s=document.createElement('style');s.id='pg-land';s.textContent='@media print{@page{size:A4 landscape;margin:10mm}}';document.head.appendChild(s)}else if(!on&&s)s.remove()}
   const _ap=document.getElementById('app'),_ov=document.querySelector('#modal-root .ov'),_sa=_ap?_ap.scrollTop:0,_so=_ov?_ov.scrollTop:0,_mk0=lastMK;if(_mk0==='tk'&&!(ui.modal&&ui.modal.type==='tk'))tkCommit();
-  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),'cf-prof':vCfgProf,'cf-diaristas':vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
-  const title=ui.tab==='tarefas'?'Tarefas':ui.tab==='hist'?'Estoque › Sêmen › Botijões › '+(ui.hist.kind==='abastecimento'?'Abastecimento':'Medição'):ui.tab.startsWith('i-')?ititle():ui.tab==='e-painel'?'Estoque › Painel':ui.tab==='e-cad'?'Estoque › Cadastro':ui.tab==='e-mov'?'Estoque › Movimentações':ui.tab==='e-est'?'Estoque › Por Fazenda':ui.tab.startsWith('p-')?ptitle():ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Serviços › Calendário':ui.tab.startsWith('f-')?'Financeiro › '+FTIT[ui.tab]:ui.tab.startsWith('cf-')?'Configurações › '+CFGTIT[ui.tab]:ui.tab==='fazendas'?'Contatos › Fazendas':ui.tab==='contatos'?'Contatos':ui.tab==='negociacoes'?'CRM › Negociações':'Estoque › '+(ui.tab==='painel'?'':'Sêmen › ')+LBL[ui.tab]+(ui.tab==='movs'&&ui.msub!=='hist'?' › '+SUBL[ui.msub]:'');
+  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,fornecedores:vFornecedores,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
+  const title=ui.tab==='tarefas'?'Tarefas':ui.tab==='hist'?'Estoque › Sêmen › Botijões › '+(ui.hist.kind==='abastecimento'?'Abastecimento':'Medição'):ui.tab.startsWith('i-')?ititle():ui.tab==='e-painel'?'Estoque › Painel':ui.tab==='e-cad'?'Estoque › Cadastro':ui.tab==='e-mov'?'Estoque › Movimentações':ui.tab==='e-est'?'Estoque › Por Fazenda':ui.tab.startsWith('p-')?ptitle():ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Serviços › Calendário':ui.tab.startsWith('f-')?'Financeiro › '+FTIT[ui.tab]:ui.tab.startsWith('cf-')?'Configurações › '+CFGTIT[ui.tab]:ui.tab==='fazendas'?'Contatos › Fazendas':ui.tab==='fornecedores'?'Contatos › Fornecedores':ui.tab==='profissionais'?'Contatos › Profissionais':ui.tab==='diaristas'?'Contatos › Diaristas':ui.tab==='contatos'?'Contatos':ui.tab==='negociacoes'?'CRM › Negociações':'Estoque › '+(ui.tab==='painel'?'':'Sêmen › ')+LBL[ui.tab]+(ui.tab==='movs'&&ui.msub!=='hist'?' › '+SUBL[ui.msub]:'');
   const mini=ui.mini&&!isMob();
   const sh=document.getElementById('shell');
   sh.className='app'+(ui.drawer?' drawer':'');
@@ -3349,6 +3361,7 @@ document.addEventListener('click',e=>{
        S.pmovs=rest;done('Movimentação excluída. Estoque atualizado.')});break;
    case 'wipe':ui.modal={type:'wipe'};render();break;
    case 'newFarm':ui.ngMenu=false;ui.modal={type:'farm'};render();break;
+   case 'newSupplier':ui.modal={type:'farm',data:{tipo:'Fornecedor'}};render();break;
    case 'subFarms':ui.modal={type:'subfarms',farm:v};render();break;
    case 'newSubFarm':ui.modal={type:'farm',data:{parent:v,tipo:tipoOf(F(v)),city:F(v).city,state:F(v).state}};render();break;
    case 'finPrint':ui.modal={type:'finpdf',kind:v};render();break;
