@@ -4179,7 +4179,11 @@ document.addEventListener('submit',e=>{
     if(!fd.contactPick)return modalErr('Selecione um contato.');
     const c=S.contacts.find(x=>x.id===fd.contactPick);
     if(!c)return modalErr('Contato não encontrado.');
-    if(kind==='fornecedor'){c.farm='';c.fornecedor=id}else{c.fornecedor='';c.farm=id}
+    if(c.farm||c.fornecedor){
+      const onde=c.farm?F(c.farm).name:((S.fornecedores||[]).find(x=>x.id===c.fornecedor)||{}).name;
+      return modalErr(`"${esc(c.name)}" já está vinculado à ${c.farm?'fazenda':'fornecedor'} "${esc(onde)}". Remova o vínculo atual antes de associar a outra.`);
+    }
+    if(kind==='fornecedor'){c.fornecedor=id}else{c.farm=id}
     return done('Contato associado.')}
   if(k==='tank'){
     const name=(fd.name||'').trim(),id=form.dataset.id,max=Number(fd.max);
