@@ -1780,7 +1780,7 @@ function vContatos(){
 function vFornecedores(){
   const e=ui.fnf,q=nrm(ui.q.fn||''),all=S.fornecedores||[];
   const base=all.filter(c=>!e.tipo||(e.tipo==='Ativo'?c.ativo!==false:c.ativo===false));
-  const list=(q?base.filter(c=>nrm([c.name,c.city,c.state,c.phone].join(' ')).includes(q)):base).sort((a,b)=>a.name.localeCompare(b.name));
+  const list=(q?base.filter(c=>nrm([c.name,c.city,c.state,c.phone].join(' ')).includes(q)):base).sort((a,b)=>((a.ativo===false)===(b.ativo===false)?0:a.ativo===false?1:-1)||a.name.localeCompare(b.name));
   const {n,pg,pgs}=pgSt('fn',list.length),L=list.slice((pg-1)*n,pg*n);
   return `<div class="card"><div class="card-h"><h3>Fornecedores</h3><button class="btn pri" data-a="newFornecedor">Cadastrar fornecedor</button></div>
   <div class="filters" style="margin-bottom:12px">${pqBox('fn')}${fldHtml('Situação',`<select data-fnf="tipo">${opts([['Ativo','Ativo'],['Inativo','Inativo']],e.tipo,'Todos')}</select>`)}</div>
@@ -2873,7 +2873,7 @@ function ficMats(mats=ui.fi.mats){
 }
 function vCfgProf(){
   profNames();
-  const list=S.profs.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const list=S.profs.slice().sort((a,b)=>((a.ativo===false)===(b.ativo===false)?0:a.ativo===false?1:-1)||a.name.localeCompare(b.name));
   return `<div class="card"><div class="card-h"><h3>Profissionais</h3><button class="btn pri" data-a="newProf">Cadastrar profissional</button></div>
   <p class="muted" style="margin:0 0 12px">Quem constar nesta lista aparece na Agenda Profissional do Calendário e nos filtros do sistema.</p>
   <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>Telefone</th><th>Cargo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
@@ -2882,7 +2882,7 @@ function vCfgProf(){
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="pfDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.pfDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editProf" data-v="${c.id}">Editar</button><button type="button" data-a="delProf" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum profissional cadastrado. Clique em Cadastrar profissional.')}</div></div>`}
 function vCfgDiaristas(){
-  const list=(S.diaristas||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const list=(S.diaristas||[]).slice().sort((a,b)=>((a.ativo===false)===(b.ativo===false)?0:a.ativo===false?1:-1)||a.name.localeCompare(b.name));
   return `<div class="card"><div class="card-h"><h3>Técnicos (Diaristas)</h3><button class="btn pri" data-a="newDia">Cadastrar diarista</button></div>
   <p class="muted" style="margin:0 0 12px">Quem constar nesta lista aparece na opção “Vai junto” do Técnico, no evento do Calendário.</p>
   <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>Telefone</th><th>Cargo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
