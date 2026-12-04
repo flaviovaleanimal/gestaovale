@@ -112,6 +112,8 @@ tfoot td{font-weight:600;background:var(--navy-soft);border-bottom:0}
 .pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
 .pill.in{background:var(--in-bg);color:var(--in)} .pill.out{background:var(--out-bg);color:var(--out)}
 .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.ok{background:var(--navy-soft);color:var(--ink)}
+.pill.off{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;margin-left:6px}
+.est-zero td{color:var(--muted)}.est-zero td b{color:var(--muted)}
 .in-t{color:var(--in)} .out-t{color:var(--out)}
 .muted{color:var(--muted)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start}
@@ -696,7 +698,7 @@ function items(fid,flt={}){
   });
   return Object.values(map).map(o=>({...o,bal:o.ent-o.sai,name:B(o.b).name,breed:B(o.b).breed}))
     .filter(o=>!B(o.b).inativo&&(!flt.breed||o.breed===flt.breed)&&(!flt.ind||o.ind===flt.ind)&&(flt.zero||o.bal>0))
-    .sort((a,b)=>a.name.localeCompare(b.name));
+    .sort((a,b)=>(flt.zero?(b.bal>0)-(a.bal>0):0)||a.name.localeCompare(b.name));
 }
 function check(movs){
   const g={};
@@ -1994,23 +1996,24 @@ function vEEst(){
       return `<div class="farm-row"><div><b>${esc(f.name)}</b><div class="muted">${fmt(n)} ${n===1?'item':'itens'} · ${fmt(d)} doses de sêmen</div></div><button class="btn" data-a="efz" data-v="${f.id}">Ver estoque</button></div>`}).join(''):empty(FZV().length?'Nenhuma fazenda com estoque no momento.':'Nenhuma fazenda cadastrada. Cadastre em CRM › Fazendas.')}${comEst.length?`<div class="farm-row" style="border-top:2px solid var(--line,#ddd);margin-top:4px;font-weight:700"><div><b>Total</b><div class="muted">${fmt(comEst.reduce((n,x)=>n+x.ns+x.np,0))} itens · ${fmt(comEst.reduce((n,x)=>n+x.d,0))} doses de sêmen</div></div></div>`:''}
     <p class="muted" style="margin:12px 0 0">Mostrando só fazendas com estoque. O estoque é só para consulta. Entradas e saídas são lançadas em Movimentações.</p></div>`;
   }
-  const f=F(ui.efz);
-  const sem=t==='p'?[]:(()=>{const m={};items(ui.efz,t==='s'?{breed:ui.fBreed,ind:ui.fInd}:{}).forEach(o=>{const g=m[o.b]||(m[o.b]={k:'s',b:o.b,name:o.name,cat:o.breed,un:'Dose',ent:0,sai:0,bal:0,tanks:{}});g.ent+=o.ent;g.sai+=o.sai;g.bal+=o.bal;Object.entries(o.tanks).forEach(([tk,q])=>{g.tanks[tk]=(g.tanks[tk]||0)+q})});return Object.values(m)})();
-  const pro=t==='s'?[]:pItems(ui.efz).map(o=>({k:'p',id:o.p.id,min:o.p.min,name:o.p.name,cat:o.p.category,un:o.p.unit||'',ent:o.ent,sai:o.sai,bal:o.bal}));
+  const f=F(ui.efz),sit=ui.estSit||'';
+  const bySit=o=>!sit||(sit==='zerado'?o.bal<=0:o.bal>0);
+  const sem=t==='p'?[]:(()=>{const m={};items(ui.efz,{...(t==='s'?{breed:ui.fBreed,ind:ui.fInd}:{}),zero:true}).forEach(o=>{const g=m[o.b]||(m[o.b]={k:'s',b:o.b,name:o.name,cat:o.breed,un:'Dose',ent:0,sai:0,bal:0,tanks:{}});g.ent+=o.ent;g.sai+=o.sai;g.bal+=o.bal;Object.entries(o.tanks).forEach(([tk,q])=>{g.tanks[tk]=(g.tanks[tk]||0)+q})});return Object.values(m).filter(bySit)})();
+  const pro=t==='s'?[]:pItems(ui.efz,'',true).filter(o=>bySit({bal:o.bal})).map(o=>({k:'p',id:o.p.id,min:o.p.min,name:o.p.name,cat:o.p.category,un:o.p.unit||'',ent:o.ent,sai:o.sai,bal:o.bal}));
   const az2=(a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'});
-  const list=[...pro.sort((a,b)=>pRank(a.name)-pRank(b.name)||az2(a,b)),...sem.sort(az2)];
+  const list=[...pro.sort((a,b)=>(a.bal>0?0:1)-(b.bal>0?0:1)||pRank(a.name)-pRank(b.name)||az2(a,b)),...sem.sort((a,b)=>(a.bal>0?0:1)-(b.bal>0?0:1)||az2(a,b))];
   const vale=isVale(f);
   const minCell=o=>!vale?'':o.k!=='p'?'<td class="num"><span class="muted">—</span></td>':`<td class="num">${o.min>0?`<b>${fmt(o.min)}</b>${o.bal<o.min?' <span class="pill out">Baixo</span>':''}`:'<span class="muted">—</span>'} <button class="btn sm" data-a="editMin" data-v="${o.id}">Editar</button></td>`;
   const colN=vale?8:7;
   const sumR=(arr,lbl)=>arr.length?`<tr class="tot"><td colspan="4"><b>${lbl}</b> <span class="muted">(${fmt(arr.length)} ${arr.length===1?'item':'itens'})</span></td><td class="num"><b>${fmt(arr.reduce((n,o)=>n+o.ent,0))}</b></td><td class="num"><b>${fmt(arr.reduce((n,o)=>n+o.sai,0))}</b></td><td class="num"><b>${fmt(arr.reduce((n,o)=>n+o.bal,0))}</b></td>${vale?'<td></td>':''}</tr>`:'';
   const totRows=list.length?`<tfoot>${sumR(pro,'Total Produtos')}${sumR(sem,'Total Sêmen (doses)')}</tfoot>`:'';
-  const rows=list.map(o=>{const tk=o.k==='s'?Object.entries(o.tanks).filter(([,q])=>q>0):[],many=tk.length>1,key=ui.efz+'|'+o.b,op=ui.open[key];
+  const rows=list.map(o=>{const tk=o.k==='s'?Object.entries(o.tanks).filter(([,q])=>q>0):[],many=tk.length>1,key=ui.efz+'|'+o.b,op=ui.open[key],zr=o.bal<=0;
    const nm=many?`<button class="tog" data-a="toggle" data-v="${esc(key)}" aria-expanded="${!!op}"><b>${op?'▼':'▶'} ${esc(o.name)}</b></button>`:`<b>${esc(o.name)}</b>`;
-   return `<tr><td>${nm}</td><td>${esc(o.cat)}</td><td><span class="pill ${o.k==='s'?'ok':'in'}">${o.k==='s'?'Sêmen':'Produto'}</span></td><td>${o.un?esc(o.un):'<span class="muted">—</span>'}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td>${minCell(o)}</tr>${many&&op?tk.map(([tn,q],i)=>`<tr class="loc"><td colspan="${colN}">${i+1}. ${esc(f.name)} — ${esc(tkn(tn))} — ${fmt(q)} doses</td></tr>`).join(''):''}`}).join('');
+   return `<tr${zr?' class="est-zero"':''}><td>${nm}${zr?' <span class="pill off">Zerado</span>':''}</td><td>${esc(o.cat)}</td><td><span class="pill ${o.k==='s'?'ok':'in'}">${o.k==='s'?'Sêmen':'Produto'}</span></td><td>${o.un?esc(o.un):'<span class="muted">—</span>'}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td>${minCell(o)}</tr>${many&&op?tk.map(([tn,q],i)=>`<tr class="loc"><td colspan="${colN}">${i+1}. ${esc(f.name)} — ${esc(tkn(tn))} — ${fmt(q)} doses</td></tr>`).join(''):''}`}).join('');
   return `<div class="card"><div class="card-h"><div><button class="btn sm" data-a="efzback">← Voltar às fazendas</button><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px"><h2 style="margin:0">${esc(f.name)}</h2><span class="ag-seg">${seg('p','Produtos')}${seg('s','Sêmen')}</span></div></div>
     <button class="btn pri" data-a="efzPdf">Imprimir PDF</button></div>
-    ${t==='s'?`<div class="filters" style="margin:12px 0">${fldHtml('Raça',`<select data-s="fBreed">${opts(BREEDS.map(x=>[x,x]),ui.fBreed,'Todas')}</select>`)}${fldHtml('Indicação',`<select data-s="fInd">${opts(INDS.map(x=>[x,x]),ui.fInd,'Todas')}</select>`)}</div>`:''}
-    <div class="tw">${list.length?`<table><thead><tr><th>Item</th><th>Categoria / raça</th><th>Tipo</th><th>Unidade</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th>${vale?'<th class="num">Estoque mínimo</th>':''}</tr></thead><tbody>${rows}</tbody>${totRows}</table>`:empty(t==='s'&&(ui.fBreed||ui.fInd)?'Nenhum sêmen em estoque com esses filtros.':'Nenhum item em estoque nesta fazenda.')}</div></div>`;
+    <div class="filters" style="margin:12px 0">${fldHtml('Situação',`<select data-s="estSit">${opts([['com','Com saldo'],['zerado','Zerado']],sit,'Todos')}</select>`)}${t==='s'?fldHtml('Raça',`<select data-s="fBreed">${opts(BREEDS.map(x=>[x,x]),ui.fBreed,'Todas')}</select>`)+fldHtml('Indicação',`<select data-s="fInd">${opts(INDS.map(x=>[x,x]),ui.fInd,'Todas')}</select>`):''}</div>
+    <div class="tw">${list.length?`<table><thead><tr><th>Item</th><th>Categoria / raça</th><th>Tipo</th><th>Unidade</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th>${vale?'<th class="num">Estoque mínimo</th>':''}</tr></thead><tbody>${rows}</tbody>${totRows}</table>`:empty('Nenhum item em estoque com esses filtros.')}</div></div>`;
 }
 
 function vEMov(){
@@ -2570,12 +2573,12 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e escolha Salvar como PDF.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='ppdf'){
-    const f=F(ui.pfarm),list=pItems(ui.pfarm,ui.pcat);
+    const f=F(ui.pfarm),sit=ui.estSit||'',list=pItems(ui.pfarm,ui.pcat,true).filter(o=>!sit||(sit==='zerado'?o.bal<=0:o.bal>0)).sort((a,b)=>(a.bal>0?0:1)-(b.bal>0?0:1)||pRank(a.p.name)-pRank(b.p.name)||a.p.name.localeCompare(b.p.name,'pt-BR',{sensitivity:'base'}));
     const te=r3(list.reduce((a,o)=>a+o.ent,0)),ts=r3(list.reduce((a,o)=>a+o.sai,0));
     body=`<h3>Relatório de estoque de produtos</h3>
     <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estoque de produtos · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${ui.pcat?'<br>Categoria: '+esc(ui.pcat):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Produto</th><th>Categoria</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
-    ${list.map(o=>`<tr><td>${esc(o.p.name)}</td><td>${esc(o.p.category)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
+    ${list.map(o=>`<tr><td>${esc(o.p.name)}${o.bal<=0?' (zerado)':''}</td><td>${esc(o.p.category)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="2">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(r3(te-ts))}</td></tr></tfoot></table>`:'<p>Nenhum produto em estoque.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
@@ -2614,13 +2617,13 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='pdf'){
-    const f=F(ui.farm), list=items(ui.farm,{breed:ui.fBreed,ind:ui.fInd});
+    const f=F(ui.farm), sit=ui.estSit||'', list=items(ui.farm,{breed:ui.fBreed,ind:ui.fInd,zero:true}).filter(o=>!sit||(sit==='zerado'?o.bal<=0:o.bal>0));
     const te=list.reduce((a,o)=>a+o.ent,0), ts=list.reduce((a,o)=>a+o.sai,0);
     const flt=[ui.fBreed&&'Raça: '+ui.fBreed,ui.fInd&&'Indicação: '+ui.fInd].filter(Boolean).join(' · ');
     body=`<h3>Relatório de estoque de sêmen</h3>
     <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estoque de sêmen · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Reprodutor</th><th>Raça</th><th>Indicação</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
-    ${list.map(o=>`<tr><td>${esc(o.name)}</td>
+    ${list.map(o=>`<tr><td>${esc(o.name)}${o.bal<=0?' (zerado)':''}</td>
     <td>${esc(o.breed)}</td><td>${esc(o.ind)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="3">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(te-ts)}</td></tr></tfoot></table>`:'<p>Nenhum sêmen em estoque.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
@@ -2646,11 +2649,11 @@ const pBal=(farm,prod)=>r3(S.pmovs.filter(m=>m.farm===farm&&m.product===prod).re
 const pTotal=prod=>r3(S.pmovs.filter(m=>m.product===prod).reduce((a,m)=>a+psg(m),0));
 const ptitle=()=>({'p-painel':'Estoque › Produtos','p-cadastro':'Estoque › Produtos › Cadastro','p-estoque':'Estoque › Produtos › Estoque','p-movs':'Estoque › Produtos › Movimentações'}[ui.tab]);
 const modName=()=>ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='fornecedores'||ui.tab==='contatos'||ui.tab==='profissionais'||ui.tab==='diaristas')?'Contatos':ui.tab==='negociacoes'?'CRM':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
-function pItems(fid,cat){
+function pItems(fid,cat,zero){
   const m={};
   S.pmovs.filter(x=>x.farm===fid).forEach(x=>{const o=m[x.product]||(m[x.product]={product:x.product,ent:0,sai:0});if(x.type==='entrada')o.ent+=x.qty;else o.sai+=x.qty});
   return Object.values(m).filter(o=>!PR(o.product).inativo).map(o=>({...o,ent:r3(o.ent),sai:r3(o.sai),bal:r3(o.ent-o.sai),p:PR(o.product)}))
-    .filter(o=>o.bal>0&&(!cat||o.p.category===cat)).sort((a,b)=>pRank(a.p.name)-pRank(b.p.name)||a.p.name.localeCompare(b.p.name,'pt-BR',{sensitivity:'base'}));
+    .filter(o=>(zero||o.bal>0)&&(!cat||o.p.category===cat)).sort((a,b)=>(zero?(b.bal>0)-(a.bal>0):0)||pRank(a.p.name)-pRank(b.p.name)||a.p.name.localeCompare(b.p.name,'pt-BR',{sensitivity:'base'}));
 }
 function pcheck(movs){
   const g={};movs.forEach(m=>{const k=m.farm+'|'+m.product;g[k]=r3((g[k]||0)+psg(m))});
@@ -3449,7 +3452,7 @@ document.addEventListener('click',e=>{
    case 'ativBreeder':delete B(v).inativo;done(B(v).name+' ativado. Ele voltou ao estoque de sêmen.');break
    case 'ecT':ui.ecT=v;ui.q.ec='';render();break;
    case 'editMin':ui.modal={type:'pmin',data:{...PR(v)}};render();break;
-   case 'efz':ui.efz=v;ui.eft='p';ui.farm=v;ui.pfarm=v;ui.fBreed='';ui.fInd='';ui.pcat='';render();break;
+   case 'efz':ui.efz=v;ui.eft='p';ui.farm=v;ui.pfarm=v;ui.fBreed='';ui.fInd='';ui.pcat='';ui.estSit='';render();break;
    case 'efzback':ui.efz=null;render();break;
    case 'eft':ui.eft=v;render();break;
    case 'efzPdf':ui.farm=ui.efz;ui.pfarm=ui.efz;if(ui.eft==='s')ui.modal={type:'pdf'};else ui.modal={type:'ppdf'};render();break;
