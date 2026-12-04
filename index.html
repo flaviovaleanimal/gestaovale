@@ -1766,26 +1766,49 @@ function vFazendas(){
   <div class="tw">${S.farms.length?`<table><thead><tr><th>Nome Fazenda</th><th>Segmento</th><th>Cidade</th><th>Estado</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nenhuma fazenda com esses filtros.</td></tr>'}</tbody></table>`:empty('Nenhuma fazenda cadastrada.')}</div>
   ${pgBar('fz',n,pg,pgs,list.length,'fazenda','fazendas')}</div>`;
 }
+function ctEmpresa(c){
+  if(c.farm)return esc(F(c.farm).name);
+  if(c.fornecedor){const fn=(S.fornecedores||[]).find(x=>x.id===c.fornecedor);return esc(fn?fn.name:'—')}
+  return '—';
+}
 function vContatos(){
-  const f=ui.cf,q=nrm(ui.q.ct||''),all=S.contacts.filter(c=>!f.farm||c.farm===f.farm),list=(q?all.filter(c=>nrm([c.name,F(c.farm).name,c.email,c.phone,c.role].join(' ')).includes(q)):all).sort((a,b)=>a.name.localeCompare(b.name));
+  const f=ui.cf,q=nrm(ui.q.ct||''),all=S.contacts.filter(c=>!f.farm||c.farm===f.farm),list=(q?all.filter(c=>nrm([c.name,ctEmpresa(c),c.email,c.phone,c.role].join(' ')).includes(q)):all).sort((a,b)=>a.name.localeCompare(b.name));
   const {n,pg,pgs}=pgSt('ct',list.length),L=list.slice((pg-1)*n,pg*n);
   return `<div class="card"><div class="card-h"><h3>Contatos</h3><button class="btn pri" data-a="newContact">Cadastrar contato</button></div>
   <div class="filters" style="margin-bottom:12px">${pqBox('ct')}${fldHtml('Fazenda',`<select data-cf="farm">${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),f.farm,'Todas')}</select>`)}</div>
-  <div class="tw">${L.length?`<table><thead><tr><th>Nome Contato</th><th>Fazenda</th><th>Telefone</th><th>Cargo</th><th>Ações</th></tr></thead><tbody>
-  ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(F(c.farm).name)}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
+  <div class="tw">${L.length?`<table><thead><tr><th>Nome Contato</th><th>Fazenda/Fornecedor</th><th>Telefone</th><th>Cargo</th><th>Ações</th></tr></thead><tbody>
+  ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${ctEmpresa(c)}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="ctDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.ctDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editContact" data-v="${c.id}">Editar</button><button type="button" data-a="delContact" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty(S.contacts.length?'Nenhum contato com esses filtros.':'Nenhum contato cadastrado. Clique em Cadastrar contato.')}</div>
   ${pgBar('ct',n,pg,pgs,list.length,'contato','contatos')}</div>`;
 }
+function vFornecedorDet(c){
+  const cts=(S.contacts||[]).filter(x=>x.fornecedor===c.id);
+  const row=(l,cc)=>`<div class="ngd-r"><span>${l}</span><div>${cc}</div></div>`;
+  return `<div class="card ngd"><div class="ngd-top"><button class="ngd-back" data-a="fnBack" aria-label="Voltar" title="Voltar">←</button>
+   <div class="ngd-tt" style="flex:1;min-width:0"><h2>${esc(c.name)}</h2><span class="ngd-tag${c.ativo===false?' bad':' ok'}">${c.ativo===false?'Inativo':'Ativo'}</span></div></div>
+  <div class="ngd-g"><div class="ngd-l"><details open><summary>Fornecedor</summary>
+    ${row('Cidade','<span class="ngd-ro">'+esc(c.city||'—')+'</span>')}
+    ${row('Estado','<span class="ngd-ro">'+esc((CIDADES.includes(c.city)?'MT':c.state)||'—')+'</span>')}
+   </details></div>
+   <div class="ngd-rr"><div class="ngd-sec"><div class="ngd-sh"><h3>Contatos (${cts.length})</h3></div>
+    ${cts.map(x=>`<div class="ngd-c"><div class="ngd-cn"><button class="ngd-lk" data-a="editContact" data-v="${x.id}" title="Editar contato"><b>${esc(x.name)}</b> 👤</button></div>
+      ${x.role?`<div class="muted">${esc(x.role)}</div>`:''}
+      <div class="ngd-ci">${x.phone?foneHtml(x.phone):'<span class="muted">Sem telefone</span>'}</div>
+      <div class="ngd-ci">${x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:'<span class="muted">Sem e-mail</span>'}</div></div>`).join('')||'<div class="muted" style="padding:6px 0">Nenhum contato vinculado.</div>'}
+    <button class="ngd-add" data-a="newContactForFornecedor" data-v="${c.id}">＋ Adicionar contato</button>
+   </div></div></div></div>`;
+}
 function vFornecedores(){
+  if(ui.fnV){const c=(S.fornecedores||[]).find(x=>x.id===ui.fnV);if(c&&c.id)return vFornecedorDet(c);ui.fnV=null}
   const e=ui.fnf,q=nrm(ui.q.fn||''),all=S.fornecedores||[];
   const base=all.filter(c=>!e.tipo||(e.tipo==='Ativo'?c.ativo!==false:c.ativo===false));
-  const list=(q?base.filter(c=>nrm([c.name,c.city,c.state,c.phone].join(' ')).includes(q)):base).sort((a,b)=>((a.ativo===false)===(b.ativo===false)?0:a.ativo===false?1:-1)||a.name.localeCompare(b.name));
+  const list=(q?base.filter(c=>nrm([c.name,c.city,c.state].join(' ')).includes(q)):base).sort((a,b)=>((a.ativo===false)===(b.ativo===false)?0:a.ativo===false?1:-1)||a.name.localeCompare(b.name));
   const {n,pg,pgs}=pgSt('fn',list.length),L=list.slice((pg-1)*n,pg*n);
   return `<div class="card"><div class="card-h"><h3>Fornecedores</h3><button class="btn pri" data-a="newFornecedor">Cadastrar fornecedor</button></div>
   <div class="filters" style="margin-bottom:12px">${pqBox('fn')}${fldHtml('Situação',`<select data-fnf="tipo">${opts([['Ativo','Ativo'],['Inativo','Inativo']],e.tipo,'Todos')}</select>`)}</div>
-  <div class="tw">${L.length?`<table><thead><tr><th>Nome Fornecedor</th><th>Cidade</th><th>Estado</th><th>Telefone</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
-  ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.city||'—')}</td><td>${esc(c.state||'—')}</td><td>${foneHtml(c.phone)}</td>
+  <div class="tw">${L.length?`<table><thead><tr><th>Nome Fornecedor</th><th>Cidade</th><th>Estado</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
+  ${L.map(c=>`<tr><td><button type="button" class="ngd-lk" data-a="fnOpen" data-v="${c.id}"><b>${esc(c.name)}</b></button></td><td>${esc(c.city||'—')}</td><td>${esc(c.state||'—')}</td>
    <td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="fornecedorAtivo" data-v="${c.id}"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div></td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="fnDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.fnDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editFornecedor" data-v="${c.id}">Editar</button><button type="button" data-a="delFornecedor" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty(all.length?'Nenhum fornecedor com esses filtros.':'Nenhum fornecedor cadastrado. Clique em Cadastrar fornecedor.')}</div>
@@ -2360,8 +2383,6 @@ function modalHtml(){
     body=`<div class="ng-h"><h3>${c.id?'Editar Fornecedor':'Cadastrar Fornecedor'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="fornecedor" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
     ${fldHtml('Nome do fornecedor <span class="ng-req">*</span>',`<input name="name" value="${esc(c.name||'')}" required>`)}
-    ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
-    ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
     ${fldHtml('Cidade',`<select name="city">${opts(cityOpts(c.city),c.city,'Selecione…')}</select>`)}
     ${fldHtml('Estado',`<select name="state"${CIDADES.includes(c.city)?' tabindex="-1" style="pointer-events:none;background:var(--navy-soft)"':''}>${opts(UFS.map(x=>[x,x]),CIDADES.includes(c.city)?'MT':c.state,'Selecione…')}</select>`)}
     ${fldHtml('Ativo',`<div class="sw-row"><label class="sw"><input type="checkbox" name="ativo"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div>`)}
@@ -2397,7 +2418,9 @@ function modalHtml(){
     body=`<div class="ng-h"><h3>${c.id?'Editar Contato':'Cadastrar Contato'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="contact" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
     ${fldHtml('Nome do contato <span class="ng-req">*</span>',`<input name="name" value="${esc(c.name)}" required>`)}
-    ${fldHtml('Fazenda <span class="ng-req">*</span>',`<select name="company" required>${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),c.farm||c.company,S.farms.length?'Selecione…':'Cadastre uma fazenda primeiro')}</select>`)}
+    ${fldHtml('Vincular a <span class="ng-req">*</span>',`<select name="vinculo"><option value="farm"${!c.fornecedor?' selected':''}>Fazenda</option><option value="fornecedor"${c.fornecedor?' selected':''}>Fornecedor</option></select>`)}
+    <div id="ctF-farm" class="fld" style="${c.fornecedor?'display:none':''}"><label>Fazenda <span class="ng-req">*</span></label><select name="company">${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),c.farm||c.company,S.farms.length?'Selecione…':'Cadastre uma fazenda primeiro')}</select></div>
+    <div id="ctF-fn" class="fld" style="${c.fornecedor?'':'display:none'}"><label>Fornecedor <span class="ng-req">*</span></label><select name="fornecedorSel">${opts((S.fornecedores||[]).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name]),c.fornecedor,(S.fornecedores||[]).length?'Selecione…':'Cadastre um fornecedor primeiro')}</select></div>
     ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
     ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
     ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
@@ -3492,6 +3515,8 @@ document.addEventListener('click',e=>{
    case 'newFarm':ui.ngMenu=false;ui.modal={type:'farm'};render();break;
    case 'newFornecedor':ui.modal={type:'fornecedor'};render();break;
    case 'fnDm':ui.fnDm=ui.fnDm===v?null:v;render();break;
+   case 'fnOpen':ui.fnV=v;render();break;
+   case 'fnBack':ui.fnV='';render();break;
    case 'fornecedorAtivo':{const c=(S.fornecedores||[]).find(x=>x.id===v);if(c){c.ativo=c.ativo===false?true:false;save();render()}break}
    case 'editFornecedor':ui.fnDm=null;ui.modal={type:'fornecedor',data:{...(S.fornecedores||[]).find(x=>x.id===v)}};render();break;
    case 'delFornecedor':{const c=(S.fornecedores||[]).find(x=>x.id===v);ui.fnDm=null;ask(`Excluir o fornecedor ${c.name}?`,()=>{S.fornecedores=(S.fornecedores||[]).filter(x=>x.id!==v);done('Fornecedor excluído.')});break}
@@ -3669,6 +3694,7 @@ document.addEventListener('click',e=>{
    case 'ngDel':{const n=(S.negs||[]).find(x=>x.id===v);ask(`Excluir a negociação "${n?n.titulo:''}"?`,()=>{ui.ngV=null;ui.ngDm=false;S.negs=S.negs.filter(x=>x.id!==v);done('Negociação excluída.')});break}
    case 'newContact':ui.ngMenu=false;ui.modal={type:'contact',data:ui.cf.farm?{farm:ui.cf.farm,city:F(ui.cf.farm).city||'',state:F(ui.cf.farm).state||''}:{}};render();break;
    case 'newContactFor':ui.modal={type:'contact',data:{farm:v,city:F(v).city||'',state:F(v).state||''}};render();break;
+   case 'newContactForFornecedor':{const fn=(S.fornecedores||[]).find(x=>x.id===v)||{};ui.modal={type:'contact',data:{fornecedor:v,city:fn.city||'',state:fn.state||''}};render();break}
    case 'ctDm':ui.ctDm=ui.ctDm===v?null:v;render();break;
    case 'editContact':ui.ctDm=null;ui.modal={type:'contact',data:{...S.contacts.find(x=>x.id===v)}};render();break;
    case 'delContact':{const c=S.contacts.find(x=>x.id===v);ui.ctDm=null;ask(`Excluir o contato ${c.name}?`,()=>{S.contacts=S.contacts.filter(x=>x.id!==v);done('Contato excluído.')});break}
@@ -3717,6 +3743,11 @@ document.addEventListener('input',e=>{
   if(t.dataset.pf){const [kd,i,k]=t.dataset.pf.split('.');ui.f['p'+kd].rows[+i][k]=t.value}
   if(t.dataset.srow){const [i,k]=t.dataset.srow.split('.');ui.f.saida.rows[+i][k]=t.value}
   if(t.dataset.row){const [i,k]=t.dataset.row.split('.');ui.f.entrada.rows[+i][k]=t.value}
+  if(t.name==='vinculo'&&t.closest&&t.closest('form[data-form=contact]')){
+    const fm=t.closest('form'),a=fm.querySelector('#ctF-farm'),b=fm.querySelector('#ctF-fn');
+    if(a)a.style.display=t.value==='fornecedor'?'none':'';
+    if(b)b.style.display=t.value==='fornecedor'?'':'none';
+  }
   if(t.name==='city'&&t.closest&&t.closest('form[data-form=farm],form[data-form=contact]')){
     const st=t.closest('form').elements.state,auto=CIDADES.includes(t.value);
     if(auto)st.value='MT';st.tabIndex=auto?-1:0;st.style.pointerEvents=auto?'none':'';st.style.background=auto?'var(--navy-soft)':''}
@@ -3990,7 +4021,7 @@ document.addEventListener('submit',e=>{
     S.fornecedores=S.fornecedores||[];
     if(S.fornecedores.some(c=>c.id!==id&&c.name.toLowerCase()===name.toLowerCase()))return modalErr('Já existe um fornecedor com esse nome.');
     const city=(fd.city||'').trim();
-    const rec={name,email:fd.email||'',phone:fmtFone(fd.phone),city,state:CIDADES.includes(city)?'MT':(fd.state||''),ativo};
+    const rec={name,city,state:CIDADES.includes(city)?'MT':(fd.state||''),ativo};
     if(id){const c=S.fornecedores.find(x=>x.id===id);Object.assign(c,rec)}else S.fornecedores.push({id:nid('fn'),...rec});
     return done('Fornecedor salvo.')}
   if(k==='ev'){
@@ -4124,10 +4155,10 @@ document.addEventListener('submit',e=>{
     if(ui.ngAgain&&!old){ui.ngAgain=false;save();ui.modal={type:'neg',data:{st:rec.st}};render();return toast('Negociação criada.')}
     return done('Negociação salva.')}
   if(k==='contact'){
-    const name=(fd.name||'').trim(),id=form.dataset.id,email=(fd.email||'').trim();
-    if(!name||!fd.company)return modalErr('Informe o nome do contato e a fazenda.');
+    const name=(fd.name||'').trim(),id=form.dataset.id,email=(fd.email||'').trim(),viaFn=fd.vinculo==='fornecedor';
+    if(!name||(viaFn?!fd.fornecedorSel:!fd.company))return modalErr('Informe o nome do contato e '+(viaFn?'o fornecedor':'a fazenda')+'.');
     if(email&&!/^\S+@\S+\.\S+$/.test(email))return modalErr('E-mail inválido.');
-    const rec={name,farm:fd.company,email,phone:fmtFone(fd.phone),role:tc(fd.role)};
+    const rec=viaFn?{name,farm:'',fornecedor:fd.fornecedorSel,email,phone:fmtFone(fd.phone),role:tc(fd.role)}:{name,farm:fd.company,fornecedor:'',email,phone:fmtFone(fd.phone),role:tc(fd.role)};
     if(id)Object.assign(S.contacts.find(x=>x.id===id),rec);else{const cid=nid('c');S.contacts.push({id:cid,...rec});const ln=ui.ngLink&&(S.negs||[]).find(x=>x.id===ui.ngLink);if(ln){if(!ln.contact)ln.contact=cid;else(ln.extra=ln.extra||[]).push(cid);negLog(ln,'adicionou o contato '+name)}}
     ui.ngLink=null;return done('Contato salvo.')}
   if(k==='tank'){
