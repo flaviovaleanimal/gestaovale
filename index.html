@@ -561,10 +561,10 @@ function seed(){
       {id:'n4',tank:'t3',kind:'medicao',date:'2026-11-01',level:31,liters:0,total:0,note:''}]};
 }
 /* ---------- armazenamento: banco compartilhado (db) ou, sem ele, este navegador ---------- */
-const emptyS=()=>({farms:[],breeders:[],tanks:[],movs:[],meas:[],products:[],pmovs:[],lotes:[],fichas:[],estacoes:[],lancs:[],ordens:[],contacts:[],diarias:[],kms:[],eventos:[],eventos_lixo:[],diaristas:[],tarefas:[],tcols:[],recorrencias:[],agcores:[],profs:[],negs:[],pservs:[],fdl:[],notifs:[],fornecedores:[]});
+const emptyS=()=>({farms:[],breeders:[],tanks:[],movs:[],meas:[],products:[],pmovs:[],lotes:[],fichas:[],estacoes:[],lancs:[],ordens:[],contacts:[],diarias:[],kms:[],eventos:[],eventos_lixo:[],diaristas:[],tarefas:[],tcols:[],recorrencias:[],agcores:[],profs:[],negs:[],pservs:[],fdl:[],notifs:[],fornecedores:[],grupos:[],familias:[]});
 let S=emptyS();
 let DB=null,dbState='conectando',slowT=null,busy=false,q=[],needRender=false;
-const synced={farms:{},breeders:{},tanks:{},movs:{},meas:{},products:{},pmovs:{},lotes:{},fichas:{},estacoes:{},lancs:{},ordens:{},contacts:{},diarias:{},kms:{},eventos:{},eventos_lixo:{},diaristas:{},tarefas:{},tcols:{},recorrencias:{},agcores:{},profs:{},negs:{},pservs:{},fdl:{},notifs:{},fornecedores:{}},lastSnap={},held={},got={};
+const synced={farms:{},breeders:{},tanks:{},movs:{},meas:{},products:{},pmovs:{},lotes:{},fichas:{},estacoes:{},lancs:{},ordens:{},contacts:{},diarias:{},kms:{},eventos:{},eventos_lixo:{},diaristas:{},tarefas:{},tcols:{},recorrencias:{},agcores:{},profs:{},negs:{},pservs:{},fdl:{},notifs:{},fornecedores:{},grupos:{},familias:{}},lastSnap={},held={},got={};
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const loadLocal=()=>{try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}};
 function bannerTxt(){return {ok:'Conectado à nuvem: tudo o que for lançado fica salvo e aparece para todos os usuários.',
@@ -795,7 +795,7 @@ const farmTxt=f=>[f.name,segTxt(f),f.city,CIDADES.includes(f.city)?'MT':f.state,
 const FIN={diarias:{col:'diarias',title:'Diárias Técnicas',dl:'Data Serviço',ql:'Quantidade',btn:'Lançar diária',one:'diária técnica',pre:'d'},
   kms:{col:'kms',title:'Km Rodado',dl:'Data Viagem',ql:'Total Km',btn:'Lançar km rodado',one:'km rodado',pre:'k'}};
 const FTIT={'f-fatur':'Faturamento','f-diarias':'Diárias Técnicas','f-kms':'Km Rodado','f-comis':'Comissões Vendedores'};
-const CFGTIT={'cf-users':'Usuários','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos'};
+const CFGTIT={'cf-users':'Usuários','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos','cf-prod-grupo':'Produtos · Grupo','cf-prod-familia':'Produtos · Família'};
 const SITS=['Aberta','Paga'];
 const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const r2=n=>Math.round((Number(n)||0)*100)/100;
@@ -1578,6 +1578,7 @@ document.addEventListener('dragover',e=>{const t=tkCD&&e.target.closest&&e.targe
 document.addEventListener('dragend',()=>{if(!tkCD)return;tkCD=null;document.querySelectorAll('.tk-colover,.tk-colmv').forEach(x=>x.classList.remove('tk-colover','tk-colmv'))});
 document.addEventListener('drop',e=>{const t=tkCD&&e.target.closest&&e.target.closest('[data-tkdrop]');if(!t)return;e.preventDefault();const id=tkCD;tkCD=null;const list=tkCols(),to=list.findIndex(x=>x.id===t.dataset.tkdrop),m=list.find(x=>x.id===id);if(!m||to<0||m.id===t.dataset.tkdrop){render();return}list.splice(list.indexOf(m),1);list.splice(to,0,m);list.forEach((x,i)=>x.ord=i+1);save();render()});
 document.addEventListener('click',e=>{if(ui.psMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=psMn]'))){ui.psMenu=null;render()}});
+document.addEventListener('click',e=>{if(ui.gfMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=gfMn]'))){ui.gfMenu=null;render()}});
 document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.psq!==undefined){ui.psQ=e.target.value;ui.psP=1;render()}else if(d.psn!==undefined){ui.psN=+e.target.value;ui.psP=1;render()}
  else if(d.pq!==undefined){ui.q[d.pq]=e.target.value;ui[d.pq+'P']=1;render()}
  else if(d.pgsz!==undefined){ui[d.pgsz+'N']=+e.target.value;ui[d.pgsz+'P']=1;render()}});
@@ -2431,6 +2432,11 @@ function modalHtml(){
     <form data-form="assoc" data-kind="${d.kind}" data-id="${d.id}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
     ${fldHtml('Buscar contato para associar',`<select name="contactPick" required>${opts(all.map(x=>[x.id,x.name]),'',all.length?'Selecione…':'Nenhum contato cadastrado')}</select>`)}
     </div><div class="ng-f"><button class="ng-ot" type="button" data-a="assocNovo">＋ Criar novo Contato</button><span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">Associar Contato</button></div></form>`}
+  if(m.type==='gf'){const c=m.data||{};
+    body=`<div class="ng-h"><h3>${c.id?'Editar '+(c.kind==='familia'?'Família':'Grupo'):'Cadastrar '+(c.kind==='familia'?'Família':'Grupo')}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="gf" data-id="${c.id||''}" data-kind="${c.kind}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Nome <span class="ng-req">*</span>',`<input name="nome" value="${esc(c.nome||'')}" required>`)}
+    </div><div class="ng-f"><span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='neg'){const n=m.data||{};
     body=`<div class="ng-h"><h3>${n.id?'Editar Negociação':'Criar Negociação'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="neg" data-id="${n.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
@@ -2475,11 +2481,14 @@ function modalHtml(){
     ${fldHtml('Descrição (opcional)',`<input name="desc" value="${esc(x.desc||'')}" autocomplete="off">`)}
     <div style="border:1px dashed var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">${fl?`<div style="flex:1;min-width:0;font-size:13px"><b>${esc(fl.n)}</b><div class="muted" style="font-size:12px">${esc(fl.tipo||fdlTipo(fl.n))} · ${tkKB(fl.s||0)}${fl.old?' · arquivo atual':' · novo arquivo'}</div></div>`:'<div class="muted" style="flex:1;font-size:13px">Nenhum arquivo escolhido (PDF ou Excel).</div>'}<label class="btn sm" style="cursor:pointer">${fl?'Substituir arquivo':'Escolher arquivo'}<input type="file" accept=".pdf,.xls,.xlsx" data-fdlfile style="display:none"></label></div>
     </div>${foot('Salvar')}</form>`}
-  if(m.type==='pserv'){const x=m.data||{},kc=psKind(),catOne=kc.cats.length===1?kc.cats[0]:'';
+  if(m.type==='pserv'){const x=m.data||{},kc=psKind(),catOne=kc.cats.length===1?kc.cats[0]:'',isProd=ui.tab==='cf-prod';
     body=`<div class="ng-h"><h3>${x.id?'Editar '+kc.sing:'Criar '+kc.sing}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="pserv" data-id="${x.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
     ${fldHtml('Nome do '+kc.sing,`<input name="nome" value="${esc(x.nome||'')}" required autocomplete="off"><small class="muted">Esse item será exibido em todos os funis de venda que podem ver todos os produtos e serviços.</small>`)}
     ${catOne?`<input type="hidden" name="categoria" value="${esc(catOne)}">`:fldHtml('Categoria',`<select name="categoria">${opts(kc.cats.map(c=>[c,c]),x.categoria,'Selecione…')}</select>`)}
+    ${isProd?fldHtml('Grupo',`<select name="grupo">${opts(gfList('grupo').map(g=>[g.nome,g.nome]),x.grupo,'Selecione…')}</select>`):''}
+    ${isProd?fldHtml('Família',`<select name="familia">${opts(gfList('familia').map(g=>[g.nome,g.nome]),x.familia,'Selecione…')}</select>`):''}
+    ${isProd?fldHtml('Unidade',`<select name="unidade">${opts(PUN.map(u=>[u,u]),x.unidade,'Selecione…')}</select>`):''}
     ${fldHtml('Valor',`<input name="valor" inputmode="decimal" value="${+x.valor?(+x.valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):''}" placeholder="R$ 0,00">`)}
     <div><div class="ps-tg"><b>Exibir na negociação</b><label class="ps-swl"><input type="checkbox" name="exibir"${x.exibir!==false?' checked':''}><span class="ps-sw2"><i></i></span></label></div><small class="muted">Ao habilitar, o produto poderá ser selecionado na negociação.</small></div>
     </div><div class="ng-f"><span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">Salvar</button></div></form>`}
@@ -2617,7 +2626,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'||m.type==='gf'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -3021,7 +3030,10 @@ const NAV=[
    {tab:'cf-proc',label:'Procedimentos',icon:'list'},
    {tab:'cf-serv',label:'Serviços',icon:'list'},
    {tab:'cf-semen',label:'Sêmen',icon:'drop'},
-   {tab:'cf-prod',label:'Produtos',icon:'box'}]}]}];
+   {id:'cf-prod-grp',label:'Produtos',icon:'box',kids:[
+    {tab:'cf-prod',label:'Produtos',icon:'box'},
+    {tab:'cf-prod-grupo',label:'Grupo',icon:'list'},
+    {tab:'cf-prod-familia',label:'Família',icon:'list'}]}]}]}];
 const isMob=()=>matchMedia('(max-width:820px)').matches;
 const curTab=()=>ui.tab==='hist'?'botijoes':ui.tab;
 const isOn=n=>n.tab?(curTab()===n.tab&&(!n.msub||ui.msub===n.msub)):(n.kids||[]).some(isOn);
@@ -3042,11 +3054,18 @@ function navHtml(list,d){
 }
 function cfgNavHtml(){
   const cfg=NAV.find(n=>n.id==='cfg');
+  const kidOn=k=>k.kids?k.kids.some(kidOn):k.tab===curTab();
+  const kidHtml=(k,d)=>{
+    if(k.soon)return `<div class="ni dis" title="${k.label} (em breve)">${ic(k.icon)}<span class="lbl">${k.label}</span><em class="lbl">em breve</em></div>`;
+    if(k.kids){const sopen=ui.nav[k.id]!==false;
+      return `<div class="grp"><button class="ni ${kidOn(k)?'act':''}" style="--d:${d}" data-a="cfgSub" data-v="${k.id}" aria-expanded="${sopen}" title="${k.label}">${ic(k.icon)}<span class="lbl">${k.label}</span>${chev.replace('CLS',sopen?'o':'')}</button>
+       <div class="kids ${sopen?'o':''}"><div class="kin">${k.kids.map(kk=>kidHtml(kk,d+1)).join('')}</div></div></div>`}
+    return `<button class="ni ${curTab()===k.tab?'cur':''}" style="--d:${d}" data-a="go" data-v="${k.tab}" title="${k.label}">${ic(k.icon)}<span class="lbl">${k.label}</span></button>`};
   return `<button type="button" class="cfg-back" data-a="cfgBack">${ic('back')}<span>Voltar</span></button>
    <div class="cfg-ttl">Configurações</div>
    ${cfg.kids.map((g,i)=>{const gid='cfgGrp'+i,open=ui.nav[gid]!==false;
-     return `<div class="grp"><button class="ni ${g.kids.some(k=>k.tab===curTab())?'act':''}" data-a="cfgGrp" data-v="${gid}" aria-expanded="${open}" title="${g.grp}">${ic(g.icon)}<span class="lbl">${g.grp}</span>${chev.replace('CLS',open?'o':'')}</button>
-     <div class="kids ${open?'o':''}"><div class="kin">${g.kids.map(k=>k.soon?`<div class="ni dis" title="${k.label} (em breve)">${ic(k.icon)}<span class="lbl">${k.label}</span><em class="lbl">em breve</em></div>`:`<button class="ni ${curTab()===k.tab?'cur':''}" style="--d:1" data-a="go" data-v="${k.tab}" title="${k.label}">${ic(k.icon)}<span class="lbl">${k.label}</span></button>`).join('')}</div></div></div>`}).join('')}`}
+     return `<div class="grp"><button class="ni ${g.kids.some(kidOn)?'act':''}" data-a="cfgGrp" data-v="${gid}" aria-expanded="${open}" title="${g.grp}">${ic(g.icon)}<span class="lbl">${g.grp}</span>${chev.replace('CLS',open?'o':'')}</button>
+     <div class="kids ${open?'o':''}"><div class="kin">${g.kids.map(k=>kidHtml(k,1)).join('')}</div></div></div>`}).join('')}`}
 document.addEventListener('click',e=>{if(ui.ngSn&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngSn]'))){ui.ngSn=null;render()}});
 document.addEventListener('click',e=>{if(ui.ngMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngMenu]'))){ui.ngMenu=false;render()}});
 document.addEventListener('click',e=>{if(ui.fzDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=fzDm]'))){ui.fzDm=null;render()}});
@@ -3096,11 +3115,17 @@ const PS_KIND={
 const psKind=()=>PS_KIND[ui.tab]||PS_KIND['cf-prod'];
 function vPServ(){
   {let chg=0;(S.pservs||[]).forEach(x=>{const f=nomeFmt(x.nome);if(f&&f!==x.nome){x.nome=f;chg=1}});if(chg)save()}
-  const kc=psKind(),q=nrm(ui.psQ||''),n=+ui.psN||10,all=(S.pservs||[]).filter(x=>kc.cats.includes(x.categoria||'')).slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'})),F2=all.filter(x=>!q||nrm(x.nome+' '+(x.categoria||'')).includes(q)),pgs=Math.max(1,Math.ceil(F2.length/n)),pg=Math.min(Math.max(1,+ui.psP||1),pgs),L=F2.slice((pg-1)*n,pg*n);
+  const kc=psKind(),q=nrm(ui.psQ||''),n=+ui.psN||10,isProd=ui.tab==='cf-prod',all=(S.pservs||[]).filter(x=>kc.cats.includes(x.categoria||'')).slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'})),F2=all.filter(x=>!q||nrm(x.nome+' '+(x.categoria||'')+' '+(x.grupo||'')+' '+(x.familia||'')).includes(q)),pgs=Math.max(1,Math.ceil(F2.length/n)),pg=Math.min(Math.max(1,+ui.psP||1),pgs),L=F2.slice((pg-1)*n,pg*n);
   return `<div class="card ps"><div class="ngd-top" style="align-items:center"><div class="ngd-tt"><h2 style="margin:0">${kc.title}</h2></div><button class="ps-new" data-a="psNew">＋ Cadastrar ${kc.sing}</button></div>
    <label class="tk-search ps-s"><input type="text" data-psq value="${esc(ui.psQ||'')}" placeholder="Buscar" autocomplete="off" aria-label="Buscar"><button type="button" class="tk-sbtn" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></label>
-   ${L.length?`<div class="tw"><table class="ps-t"><thead><tr><th>Nome</th>${kc.cats.length>1?'<th>Categoria</th>':''}<th>Valor</th><th style="text-align:center">Exibir na negociação</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><a class="ps-n" data-a="psEdit" data-v="${x.id}" role="button" tabindex="0">${esc(x.nome)}</a></td>${kc.cats.length>1?`<td>${esc(x.categoria||'')}</td>`:''}<td>${brl(x.valor)}</td><td style="text-align:center"><button type="button" class="ps-sw${x.exibir!==false?' on':''}" role="switch" aria-checked="${x.exibir!==false}" data-a="psTog" data-v="${x.id}" aria-label="Exibir na negociação"><i></i></button></td><td style="position:relative;width:48px"><button type="button" class="ngd-ib" data-a="psMn" data-v="${x.id}" aria-label="Mais opções">⋮</button>${ui.psMenu===x.id?`<div class="ng-menu" role="menu"><button type="button" data-a="psEdit" data-v="${x.id}">Editar</button><button type="button" data-a="psDel" data-v="${x.id}" style="color:#b42318">Excluir</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty(all.length?'Nenhum item encontrado.':kc.emptyAll)}
+   ${L.length?`<div class="tw"><table class="ps-t"><thead><tr><th>Nome</th>${isProd?'<th>Grupo</th><th>Família</th><th>Unidade</th>':(kc.cats.length>1?'<th>Categoria</th>':'')}<th>Valor</th><th style="text-align:center">Exibir na negociação</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><a class="ps-n" data-a="psEdit" data-v="${x.id}" role="button" tabindex="0">${esc(x.nome)}</a></td>${isProd?`<td>${esc(x.grupo||'—')}</td><td>${esc(x.familia||'—')}</td><td>${esc(x.unidade||'—')}</td>`:(kc.cats.length>1?`<td>${esc(x.categoria||'')}</td>`:'')}<td>${brl(x.valor)}</td><td style="text-align:center"><button type="button" class="ps-sw${x.exibir!==false?' on':''}" role="switch" aria-checked="${x.exibir!==false}" data-a="psTog" data-v="${x.id}" aria-label="Exibir na negociação"><i></i></button></td><td style="position:relative;width:48px"><button type="button" class="ngd-ib" data-a="psMn" data-v="${x.id}" aria-label="Mais opções">⋮</button>${ui.psMenu===x.id?`<div class="ng-menu" role="menu"><button type="button" data-a="psEdit" data-v="${x.id}">Editar</button><button type="button" data-a="psDel" data-v="${x.id}" style="color:#b42318">Excluir</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty(all.length?'Nenhum item encontrado.':kc.emptyAll)}
    <div class="ps-f"><span>Exibindo <select data-psn aria-label="Itens por página">${[10,25,50].map(v=>`<option${n===v?' selected':''}>${v}</option>`).join('')}</select> de ${F2.length} ${F2.length===1?kc.sing:kc.pl}</span><span class="ps-pg"><button class="ps-pb" data-a="psPg" data-v="${pg-1}"${pg<=1?' disabled':''}>Anterior</button><b>${pg}</b><button class="ps-pb" data-a="psPg" data-v="${pg+1}"${pg>=pgs?' disabled':''}>Próximo</button></span></div></div>`}
+const gfList=kind=>(S[kind==='grupo'?'grupos':'familias']||[]).slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'}));
+function vGF(kind){
+  const title=kind==='grupo'?'Grupo':'Família',items=gfList(kind);
+  return `<div class="card ps"><div class="ngd-top" style="align-items:center"><div class="ngd-tt"><h2 style="margin:0">${title}</h2></div><button class="ps-new" data-a="gfNew" data-v="${kind}">＋ Cadastrar ${kind==='grupo'?'grupo':'família'}</button></div>
+   ${items.length?`<div class="tw"><table class="ps-t"><thead><tr><th>Nome</th><th></th></tr></thead><tbody>${items.map(g=>`<tr><td><b>${esc(g.nome)}</b></td><td style="position:relative;width:48px"><button type="button" class="ngd-ib" data-a="gfMn" data-v="${g.id}" aria-label="Mais opções">⋮</button>${ui.gfMenu===g.id?`<div class="ng-menu" role="menu"><button type="button" data-a="gfEditItem" data-v="${g.id}">Editar</button><button type="button" data-a="gfDelItem" data-v="${g.id}" style="color:#b42318">Excluir</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty(kind==='grupo'?'Nenhum grupo cadastrado.':'Nenhuma família cadastrada.')}
+  </div>`}
 const negNm=v=>String(v||'').trim().toLowerCase().replace(/(^|[\s\-\/(])([^\s\-\/(])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E)(?= )/g,x=>x.toLowerCase());
 const NEG_PAG=['A Vista',...Array.from({length:10},(_,i)=>Array.from({length:i+1},(_,j)=>(j+1)*30).join('/')+' dias')];
 const negTipo=n=>n.orcTipo==='semen'?'semen':'servico';
@@ -3318,7 +3343,7 @@ function render(){(S.negs||[]).forEach(x=>{if(x.st==='Proposta')x.st='Orçamento
   normData();
   {let s=document.getElementById('pg-land');const on=ui.modal&&['agpdf','orcpdf'].includes(ui.modal.type);if(on&&!s){s=document.createElement('style');s.id='pg-land';s.textContent='@media print{@page{size:A4 landscape;margin:10mm}}';document.head.appendChild(s)}else if(!on&&s)s.remove()}
   const _ap=document.getElementById('app'),_ov=document.querySelector('#modal-root .ov'),_sa=_ap?_ap.scrollTop:0,_so=_ov?_ov.scrollTop:0,_mk0=lastMK;if(_mk0==='tk'&&!(ui.modal&&ui.modal.type==='tk'))tkCommit();
-  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,fornecedores:vFornecedores,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
+  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,fornecedores:vFornecedores,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'cf-prod-grupo':()=>vGF('grupo'),'cf-prod-familia':()=>vGF('familia'),'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
   const title=ui.tab==='tarefas'?'Tarefas':ui.tab==='hist'?'Estoque › Sêmen › Botijões › '+(ui.hist.kind==='abastecimento'?'Abastecimento':'Medição'):ui.tab.startsWith('i-')?ititle():ui.tab==='e-painel'?'Estoque › Painel':ui.tab==='e-cad'?'Estoque › Cadastro':ui.tab==='e-mov'?'Estoque › Movimentações':ui.tab==='e-est'?'Estoque › Por Fazenda':ui.tab.startsWith('p-')?ptitle():ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Serviços › Calendário':ui.tab.startsWith('f-')?'Financeiro › '+FTIT[ui.tab]:ui.tab.startsWith('cf-')?'Configurações › '+CFGTIT[ui.tab]:ui.tab==='fazendas'?'Contatos › Fazendas':ui.tab==='fornecedores'?'Contatos › Fornecedores':ui.tab==='profissionais'?'Contatos › Profissionais':ui.tab==='diaristas'?'Contatos › Diaristas':ui.tab==='contatos'?'Contatos':ui.tab==='negociacoes'?'CRM › Negociações':'Estoque › '+(ui.tab==='painel'?'':'Sêmen › ')+LBL[ui.tab]+(ui.tab==='movs'&&ui.msub!=='hist'?' › '+SUBL[ui.msub]:'');
   const mini=ui.mini&&!isMob();
   const sh=document.getElementById('shell');
@@ -3390,6 +3415,7 @@ document.addEventListener('click',e=>{
      else{ui.nav[v]=!ui.nav[v];if(ui.nav[v])navOnly(v)}
      render();if(g)document.getElementById('app').scrollTop=0;break}
    case 'cfgGrp':ui.nav[v]=ui.nav[v]===false;render();break;
+   case 'cfgSub':ui.nav[v]=ui.nav[v]===false;render();break;
    case 'cfgBack':ui.tab='inicio';render();document.getElementById('app').scrollTop=0;break;
    case 'toggleSide':if(isMob())ui.drawer=!ui.drawer;else{ui.mini=!ui.mini;try{localStorage.setItem('gv_mini',ui.mini?'1':'')}catch(e){}}render();break;
    case 'scrim':ui.drawer=false;render();break;
@@ -3681,6 +3707,10 @@ document.addEventListener('click',e=>{
    case 'psNew':ui.modal={type:'pserv',data:{exibir:true}};render();break
    case 'psEdit':ui.psMenu=null;ui.modal={type:'pserv',data:{...(S.pservs||[]).find(x=>x.id===v)}};render();break
    case 'psDel':{ui.psMenu=null;const x=(S.pservs||[]).find(y=>y.id===v);ask(`Excluir "${x?x.nome:''}" do cadastro? Orçamentos já montados não mudam.`,()=>{S.pservs=S.pservs.filter(y=>y.id!==v);done('Item excluído.')});break}
+   case 'gfNew':ui.modal={type:'gf',data:{kind:v}};render();break
+   case 'gfMn':ui.gfMenu=ui.gfMenu===v?null:v;render();break
+   case 'gfEditItem':{ui.gfMenu=null;const kind=ui.tab==='cf-prod-familia'?'familia':'grupo',arr=S[kind==='grupo'?'grupos':'familias']||[],x=arr.find(y=>y.id===v);if(x)ui.modal={type:'gf',data:{id:x.id,kind,nome:x.nome}};render();break}
+   case 'gfDelItem':{ui.gfMenu=null;const kind=ui.tab==='cf-prod-familia'?'familia':'grupo',arrKey=kind==='grupo'?'grupos':'familias',x=(S[arrKey]||[]).find(y=>y.id===v);if(!x)break;const inUse=(S.pservs||[]).some(p=>p[kind]===x.nome);ask(`Excluir "${x.nome}"?${inUse?' Produtos que usam ess'+(kind==='grupo'?'e grupo':'a família')+' vão manter o nome salvo, mas ele deixa de aparecer na lista.':''}`,()=>{S[arrKey]=S[arrKey].filter(y=>y.id!==v);done('Excluído.')},{ok:'Excluir'});break}
    case 'ngOpen':ui.ngV=v;ui.ngOrc=false;ui.ngDm=false;render();break;
    case 'ngBack':ui.ngV=null;ui.ngOrc=false;ui.ngDm=false;render();break;
    case 'ngDm':ui.ngDm=!ui.ngDm;render();break;
@@ -4143,10 +4173,17 @@ document.addEventListener('submit',e=>{
     const rec={nome,cat:(fd.cat||'').trim(),desc:(fd.desc||'').trim()};S.fdl=S.fdl||[];
     if(fl){const pp=old&&old.p;if(pp&&window.GS_CLOUD&&GS_CLOUD.remove&&pp!==fl.p)GS_CLOUD.remove([pp]).catch(()=>{});Object.assign(rec,{n:fl.n,s:fl.s,tipo:fl.tipo,p:fl.p||'',d:fl.d||'',m:fl.m,atual:today()});if(!fl.p)delete rec.p;if(!fl.d)delete rec.d}
     if(old)Object.assign(old,rec);else S.fdl.push({id:nid('fd'),criado:today(),atual:today(),...rec});return done('Ficha salva.')}
-  if(k==='pserv'){const nome=nomeFmt(fd.nome),id=form.dataset.id;if(!nome)return modalErr('Informe o nome.');
+  if(k==='pserv'){const nome=nomeFmt(fd.nome),id=form.dataset.id,isProd=ui.tab==='cf-prod';if(!nome)return modalErr('Informe o nome.');
     const rec={nome,categoria:fd.categoria||'',valor:tkParseV(fd.valor)||0,exibir:!!fd.exibir};S.pservs=S.pservs||[];
+    if(isProd){rec.grupo=fd.grupo||'';rec.familia=fd.familia||'';rec.unidade=fd.unidade||''}
     if(S.pservs.some(x=>x.id!==id&&x.nome.toLowerCase()===nome.toLowerCase()))return modalErr('Já existe um item com esse nome.');
     if(id)Object.assign(S.pservs.find(x=>x.id===id),rec);else S.pservs.push({id:nid('ps'),...rec});return done('Item salvo.')}
+  if(k==='gf'){const nome=(fd.nome||'').trim(),id=form.dataset.id,kind=form.dataset.kind,arrKey=kind==='familia'?'familias':'grupos';if(!nome)return modalErr('Informe o nome.');
+    S[arrKey]=S[arrKey]||[];
+    if(S[arrKey].some(x=>x.id!==id&&x.nome.toLowerCase()===nome.toLowerCase()))return modalErr('Já existe um item com esse nome.');
+    if(id){const old=S[arrKey].find(x=>x.id===id);if(old){const prev=old.nome;old.nome=nome;if(prev!==nome)(S.pservs||[]).forEach(p=>{if(p[kind]===prev)p[kind]=nome})}}
+    else S[arrKey].push({id:nid('gf'),nome});
+    return done('Item salvo.')}
   if(k==='ngtask'){const n=(S.negs||[]).find(x=>x.id===form.dataset.id),titulo=(fd.titulo||'').trim(),membros=[...form.querySelectorAll('input[name=resp]:checked')].map(x=>x.value);
     if(!n)return done();if(!titulo)return modalErr('Informe o assunto da tarefa.');if(!membros.length)return modalErr('Escolha ao menos um responsável.');if(!fd.prazo||!fd.hora)return modalErr('Informe a data e o horário.');
     const ed=form.dataset.tid&&S.tarefas.find(x=>x.id===form.dataset.tid);
