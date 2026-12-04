@@ -809,7 +809,8 @@ const profDiaFicha=()=>[...new Set([...profNames(),...(S.diaristas||[]).map(d=>d
 const tecVA=()=>[...new Set(S.contacts.filter(c=>nrm(c.role)==='tecnico vale animal').map(c=>c.name))].sort((a,b)=>a.localeCompare(b));
 const profFull=()=>(S.profs||[]).length?[...new Set(S.profs.map(p=>p.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')):[];
 const diaristasFull=()=>[...new Set((S.diaristas||[]).map(d=>d.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-const kmPrest=()=>profDiaFicha();
+const doisNomes=n=>{const p=String(n||'').trim().split(/\s+/);return p.slice(0,/^(d[aeo]s?|e)$/i.test(p[1]||'')?3:2).join(' ')};
+const kmPrest=()=>{const m=new Map();[...profFull(),...diaristasFull()].map(doisNomes).filter(Boolean).forEach(n=>{const k=nrm(n).split(/\s+/).sort().join(' ');if(!m.has(k))m.set(k,n)});return [...m.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'))};
 const isStandaloneApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}};
 let _pdfLibsP=null;
 function loadPdfLibs(){
