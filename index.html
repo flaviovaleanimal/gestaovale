@@ -1736,7 +1736,7 @@ function vFarmDet(f){
       ${c.role?`<div class="muted">${esc(c.role)}</div>`:''}
       <div class="ngd-ci">${c.phone?foneHtml(c.phone):'<span class="muted">Sem telefone</span>'}</div>
       <div class="ngd-ci">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'<span class="muted">Sem e-mail</span>'}</div></div>`).join('')||'<div class="muted" style="padding:6px 0">Nenhum contato vinculado.</div>'}
-    <button class="ngd-add" data-a="newContactFor" data-v="${f.id}">＋ Adicionar contato</button></details></div>
+    <button class="ngd-add" data-a="assocOpenFarm" data-v="${f.id}">＋ Adicionar contato</button></details></div>
    <div class="ngd-rr">
    <div class="ngd-tabs" role="tablist">
     <button type="button" class="${(!ui.frTab||ui.frTab==='neg')?'on':''}" data-a="frTab" data-v="neg">Negociações</button>
@@ -1796,7 +1796,7 @@ function vFornecedorDet(c){
       ${x.role?`<div class="muted">${esc(x.role)}</div>`:''}
       <div class="ngd-ci">${x.phone?foneHtml(x.phone):'<span class="muted">Sem telefone</span>'}</div>
       <div class="ngd-ci">${x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:'<span class="muted">Sem e-mail</span>'}</div></div>`).join('')||'<div class="muted" style="padding:6px 0">Nenhum contato vinculado.</div>'}
-    <button class="ngd-add" data-a="newContactForFornecedor" data-v="${c.id}">＋ Adicionar contato</button>
+    <button class="ngd-add" data-a="assocOpenFornecedor" data-v="${c.id}">＋ Adicionar contato</button>
    </div></div></div></div>`;
 }
 function vFornecedores(){
@@ -2425,6 +2425,12 @@ function modalHtml(){
     ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
     ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
     </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delContact" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
+  if(m.type==='assoc'){const d=m.data||{};
+    const free=(S.contacts||[]).filter(x=>!x.farm&&!x.fornecedor).sort((a,b)=>a.name.localeCompare(b.name));
+    body=`<div class="ng-h"><h3>Associar contato</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="assoc" data-kind="${d.kind}" data-id="${d.id}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Buscar contato para associar',`<select name="contactPick" required>${opts(free.map(x=>[x.id,x.name]),'',free.length?'Selecione…':'Nenhum contato disponível')}</select>`)}
+    </div><div class="ng-f"><button class="ng-ot" type="button" data-a="assocNovo">＋ Criar novo Contato</button><span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">Associar Contato</button></div></form>`}
   if(m.type==='neg'){const n=m.data||{};
     body=`<div class="ng-h"><h3>${n.id?'Editar Negociação':'Criar Negociação'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="neg" data-id="${n.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
@@ -2611,7 +2617,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -3695,6 +3701,12 @@ document.addEventListener('click',e=>{
    case 'newContact':ui.ngMenu=false;ui.modal={type:'contact',data:ui.cf.farm?{farm:ui.cf.farm,city:F(ui.cf.farm).city||'',state:F(ui.cf.farm).state||''}:{}};render();break;
    case 'newContactFor':ui.modal={type:'contact',data:{farm:v,city:F(v).city||'',state:F(v).state||''}};render();break;
    case 'newContactForFornecedor':{const fn=(S.fornecedores||[]).find(x=>x.id===v)||{};ui.modal={type:'contact',data:{fornecedor:v,city:fn.city||'',state:fn.state||''}};render();break}
+   case 'assocOpenFarm':ui.modal={type:'assoc',data:{kind:'farm',id:v}};render();break;
+   case 'assocOpenFornecedor':ui.modal={type:'assoc',data:{kind:'fornecedor',id:v}};render();break;
+   case 'assocNovo':{const d=(ui.modal&&ui.modal.data)||{};
+     if(d.kind==='fornecedor'){const fn=(S.fornecedores||[]).find(x=>x.id===d.id)||{};ui.modal={type:'contact',data:{fornecedor:d.id,city:fn.city||'',state:fn.state||''}}}
+     else ui.modal={type:'contact',data:{farm:d.id,city:F(d.id).city||'',state:F(d.id).state||''}};
+     render();break}
    case 'ctDm':ui.ctDm=ui.ctDm===v?null:v;render();break;
    case 'editContact':ui.ctDm=null;ui.modal={type:'contact',data:{...S.contacts.find(x=>x.id===v)}};render();break;
    case 'delContact':{const c=S.contacts.find(x=>x.id===v);ui.ctDm=null;ask(`Excluir o contato ${c.name}?`,()=>{S.contacts=S.contacts.filter(x=>x.id!==v);done('Contato excluído.')});break}
@@ -4161,6 +4173,13 @@ document.addEventListener('submit',e=>{
     const rec=viaFn?{name,farm:'',fornecedor:fd.fornecedorSel,email,phone:fmtFone(fd.phone),role:tc(fd.role)}:{name,farm:fd.company,fornecedor:'',email,phone:fmtFone(fd.phone),role:tc(fd.role)};
     if(id)Object.assign(S.contacts.find(x=>x.id===id),rec);else{const cid=nid('c');S.contacts.push({id:cid,...rec});const ln=ui.ngLink&&(S.negs||[]).find(x=>x.id===ui.ngLink);if(ln){if(!ln.contact)ln.contact=cid;else(ln.extra=ln.extra||[]).push(cid);negLog(ln,'adicionou o contato '+name)}}
     ui.ngLink=null;return done('Contato salvo.')}
+  if(k==='assoc'){
+    const kind=form.dataset.kind,id=form.dataset.id;
+    if(!fd.contactPick)return modalErr('Selecione um contato.');
+    const c=S.contacts.find(x=>x.id===fd.contactPick);
+    if(!c)return modalErr('Contato não encontrado.');
+    if(kind==='fornecedor'){c.farm='';c.fornecedor=id}else{c.fornecedor='';c.farm=id}
+    return done('Contato associado.')}
   if(k==='tank'){
     const name=(fd.name||'').trim(),id=form.dataset.id,max=Number(fd.max);
     if(!name||!fd.cap||!(max>0))return modalErr('Informe nome, capacidade e máximo de doses.');
