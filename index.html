@@ -561,7 +561,7 @@ function seed(){
       {id:'n4',tank:'t3',kind:'medicao',date:'2026-11-01',level:31,liters:0,total:0,note:''}]};
 }
 /* ---------- armazenamento: banco compartilhado (db) ou, sem ele, este navegador ---------- */
-const emptyS=()=>({farms:[],breeders:[],tanks:[],movs:[],meas:[],products:[],pmovs:[],lotes:[],fichas:[],estacoes:[],lancs:[],ordens:[],contacts:[],diarias:[],kms:[],eventos:[],eventos_lixo:[],diaristas:[],tarefas:[],tcols:[],recorrencias:[],agcores:[],profs:[],negs:[],pservs:[],fdl:[],notifs:[]});
+const emptyS=()=>({farms:[],breeders:[],tanks:[],movs:[],meas:[],products:[],pmovs:[],lotes:[],fichas:[],estacoes:[],lancs:[],ordens:[],contacts:[],diarias:[],kms:[],eventos:[],eventos_lixo:[],diaristas:[],tarefas:[],tcols:[],recorrencias:[],agcores:[],profs:[],negs:[],pservs:[],fdl:[],notifs:[],fornecedores:[]});
 let S=emptyS();
 let DB=null,dbState='conectando',slowT=null,busy=false,q=[],needRender=false;
 const synced={farms:{},breeders:{},tanks:{},movs:{},meas:{},products:{},pmovs:{},lotes:{},fichas:{},estacoes:{},lancs:{},ordens:{},contacts:{},diarias:{},kms:{},eventos:{},eventos_lixo:{},diaristas:{},tarefas:{},tcols:{},recorrencias:{},agcores:{},profs:{},negs:{},pservs:{},fdl:{},notifs:{}},lastSnap={},held={},got={};
@@ -651,7 +651,7 @@ const loteFmt=v=>String(v==null?'':v).replace(/[A-Za-zÀ-ÿ]+/g,w=>w.length>3&&w
 const loteTxt=v=>{const l=S.lotes.find(x=>x.id===v);return String(l?l.name:(v||'')).toUpperCase()};
 const newOs=()=>({id:'',date:'',farm:'',tech:'',city:'',svcs:[{}],trips:[{}],obs:''});
 const newFi=()=>({id:'',from:'',to:'',farm:'',tech:'',obs:'',rows:[{}],mats:[{}]});
-const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1'},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
+const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1'},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
   hist:{tank:'',farm:'',kind:''},hm:{from:'',to:'',type:'',farm:'',breeder:''},
   err:{},f:{entrada:{date:today()},saida:{date:today()},pentrada:{date:today()},psaida:{date:today()}}};
 
@@ -1777,6 +1777,20 @@ function vContatos(){
   </tbody></table>`:empty(S.contacts.length?'Nenhum contato com esses filtros.':'Nenhum contato cadastrado. Clique em Cadastrar contato.')}</div>
   ${pgBar('ct',n,pg,pgs,list.length,'contato','contatos')}</div>`;
 }
+function vFornecedores(){
+  const e=ui.fnf,q=nrm(ui.q.fn||''),all=S.fornecedores||[];
+  const base=all.filter(c=>!e.tipo||(e.tipo==='Ativo'?c.ativo!==false:c.ativo===false));
+  const list=(q?base.filter(c=>nrm([c.name,c.city,c.state,c.phone].join(' ')).includes(q)):base).sort((a,b)=>a.name.localeCompare(b.name));
+  const {n,pg,pgs}=pgSt('fn',list.length),L=list.slice((pg-1)*n,pg*n);
+  return `<div class="card"><div class="card-h"><h3>Fornecedores</h3><button class="btn pri" data-a="newFornecedor">Cadastrar fornecedor</button></div>
+  <div class="filters" style="margin-bottom:12px">${pqBox('fn')}${fldHtml('Situação',`<select data-fnf="tipo">${opts([['Ativo','Ativo'],['Inativo','Inativo']],e.tipo,'Todos')}</select>`)}</div>
+  <div class="tw">${L.length?`<table><thead><tr><th>Nome Fornecedor</th><th>Cidade</th><th>Estado</th><th>Telefone</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
+  ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.city||'—')}</td><td>${esc(c.state||'—')}</td><td>${foneHtml(c.phone)}</td>
+   <td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="fornecedorAtivo" data-v="${c.id}"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div></td>
+   <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="fnDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.fnDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editFornecedor" data-v="${c.id}">Editar</button><button type="button" data-a="delFornecedor" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
+  </tbody></table>`:empty(all.length?'Nenhum fornecedor com esses filtros.':'Nenhum fornecedor cadastrado. Clique em Cadastrar fornecedor.')}</div>
+  ${pgBar('fn',n,pg,pgs,list.length,'fornecedor','fornecedores')}</div>`;
+}
 
 function vEstoque(){
   if(!ui.farm){
@@ -2342,6 +2356,16 @@ function modalHtml(){
     ${fldHtml('Estado',`<select name="state"${CIDADES.includes(f.city)?' tabindex="-1" style="pointer-events:none;background:var(--navy-soft)"':''}>${opts(UFS.map(x=>[x,x]),CIDADES.includes(f.city)?'MT':f.state,'Selecione…')}</select>`)}
     ${fldHtml('Ativo',`<div class="sw-row"><label class="sw"><input type="checkbox" name="ativo"${f.id?(isAtivo(f)?' checked':''):' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${f.id&&!isAtivo(f)?'Inativo':'Ativo'}</span></div>`)}
     </div><div class="ng-f">${f.id?`<button class="ng-del" type="button" data-a="delFarm" data-v="${f.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${f.id?'Salvar':'Criar'}</button></div></form>`}
+  if(m.type==='fornecedor'){const c=m.data||{};
+    body=`<div class="ng-h"><h3>${c.id?'Editar Fornecedor':'Cadastrar Fornecedor'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="fornecedor" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Nome do fornecedor <span class="ng-req">*</span>',`<input name="name" value="${esc(c.name||'')}" required>`)}
+    ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
+    ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
+    ${fldHtml('Cidade',`<select name="city">${opts(cityOpts(c.city),c.city,'Selecione…')}</select>`)}
+    ${fldHtml('Estado',`<select name="state"${CIDADES.includes(c.city)?' tabindex="-1" style="pointer-events:none;background:var(--navy-soft)"':''}>${opts(UFS.map(x=>[x,x]),CIDADES.includes(c.city)?'MT':c.state,'Selecione…')}</select>`)}
+    ${fldHtml('Ativo',`<div class="sw-row"><label class="sw"><input type="checkbox" name="ativo"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div>`)}
+    </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delFornecedor" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='prof'){const c=m.data||{};
     body=`<div class="ng-h"><h3>${c.id?'Editar Profissional':'Cadastrar Profissional'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="prof" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
@@ -2563,8 +2587,8 @@ function modalHtml(){
     </tbody><tfoot><tr><td colspan="3">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(te-ts)}</td></tr></tfoot></table>`:'<p>Nenhum sêmen em estoque.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
-  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor';
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -2583,7 +2607,7 @@ const psg=m=>m.type==='entrada'?m.qty:-m.qty;
 const pBal=(farm,prod)=>r3(S.pmovs.filter(m=>m.farm===farm&&m.product===prod).reduce((a,m)=>a+psg(m),0));
 const pTotal=prod=>r3(S.pmovs.filter(m=>m.product===prod).reduce((a,m)=>a+psg(m),0));
 const ptitle=()=>({'p-painel':'Estoque › Produtos','p-cadastro':'Estoque › Produtos › Cadastro','p-estoque':'Estoque › Produtos › Estoque','p-movs':'Estoque › Produtos › Movimentações'}[ui.tab]);
-const modName=()=>ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='contatos'||ui.tab==='profissionais'||ui.tab==='diaristas')?'Contatos':ui.tab==='negociacoes'?'CRM':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
+const modName=()=>ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='fornecedores'||ui.tab==='contatos'||ui.tab==='profissionais'||ui.tab==='diaristas')?'Contatos':ui.tab==='negociacoes'?'CRM':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
 function pItems(fid,cat){
   const m={};
   S.pmovs.filter(x=>x.farm===fid).forEach(x=>{const o=m[x.product]||(m[x.product]={product:x.product,ent:0,sai:0});if(x.type==='entrada')o.ent+=x.qty;else o.sai+=x.qty});
@@ -2940,6 +2964,7 @@ const NAV=[
  {id:'ctt',label:'Contatos',icon:'user',kids:[
   {tab:'contatos',label:'Contatos',icon:'user'},
   {tab:'fazendas',label:'Fazendas',icon:'farm'},
+  {tab:'fornecedores',label:'Fornecedores',icon:'farm'},
   {tab:'profissionais',label:'Profissionais',icon:'user'},
   {tab:'diaristas',label:'Diaristas',icon:'list'}]},
  {id:'crm',label:'CRM',icon:'coin',kids:[
@@ -2999,6 +3024,7 @@ document.addEventListener('click',e=>{if(ui.fzDm&&!(e.target.closest&&e.target.c
 document.addEventListener('click',e=>{if(ui.ctDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ctDm]'))){ui.ctDm=null;render()}});
 document.addEventListener('click',e=>{if(ui.pfDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=pfDm]'))){ui.pfDm=null;render()}});
 document.addEventListener('click',e=>{if(ui.diDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=diDm]'))){ui.diDm=null;render()}});
+document.addEventListener('click',e=>{if(ui.fnDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=fnDm]'))){ui.fnDm=null;render()}});
 const PSCAT=[...PCAT,'Sêmen','Serviços'];
 const FDL_EXT={pdf:'PDF',xls:'XLSX',xlsx:'XLSX'};
 const fdlTipo=n=>FDL_EXT[(String(n||'').split('.').pop()||'').toLowerCase()]||'';
@@ -3263,8 +3289,8 @@ function render(){(S.negs||[]).forEach(x=>{if(x.st==='Proposta')x.st='Orçamento
   normData();
   {let s=document.getElementById('pg-land');const on=ui.modal&&['agpdf','orcpdf'].includes(ui.modal.type);if(on&&!s){s=document.createElement('style');s.id='pg-land';s.textContent='@media print{@page{size:A4 landscape;margin:10mm}}';document.head.appendChild(s)}else if(!on&&s)s.remove()}
   const _ap=document.getElementById('app'),_ov=document.querySelector('#modal-root .ov'),_sa=_ap?_ap.scrollTop:0,_so=_ov?_ov.scrollTop:0,_mk0=lastMK;if(_mk0==='tk'&&!(ui.modal&&ui.modal.type==='tk'))tkCommit();
-  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
-  const title=ui.tab==='tarefas'?'Tarefas':ui.tab==='hist'?'Estoque › Sêmen › Botijões › '+(ui.hist.kind==='abastecimento'?'Abastecimento':'Medição'):ui.tab.startsWith('i-')?ititle():ui.tab==='e-painel'?'Estoque › Painel':ui.tab==='e-cad'?'Estoque › Cadastro':ui.tab==='e-mov'?'Estoque › Movimentações':ui.tab==='e-est'?'Estoque › Por Fazenda':ui.tab.startsWith('p-')?ptitle():ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Serviços › Calendário':ui.tab.startsWith('f-')?'Financeiro › '+FTIT[ui.tab]:ui.tab.startsWith('cf-')?'Configurações › '+CFGTIT[ui.tab]:ui.tab==='fazendas'?'Contatos › Fazendas':ui.tab==='profissionais'?'Contatos › Profissionais':ui.tab==='diaristas'?'Contatos › Diaristas':ui.tab==='contatos'?'Contatos':ui.tab==='negociacoes'?'CRM › Negociações':'Estoque › '+(ui.tab==='painel'?'':'Sêmen › ')+LBL[ui.tab]+(ui.tab==='movs'&&ui.msub!=='hist'?' › '+SUBL[ui.msub]:'');
+  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,fornecedores:vFornecedores,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
+  const title=ui.tab==='tarefas'?'Tarefas':ui.tab==='hist'?'Estoque › Sêmen › Botijões › '+(ui.hist.kind==='abastecimento'?'Abastecimento':'Medição'):ui.tab.startsWith('i-')?ititle():ui.tab==='e-painel'?'Estoque › Painel':ui.tab==='e-cad'?'Estoque › Cadastro':ui.tab==='e-mov'?'Estoque › Movimentações':ui.tab==='e-est'?'Estoque › Por Fazenda':ui.tab.startsWith('p-')?ptitle():ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Serviços › Calendário':ui.tab.startsWith('f-')?'Financeiro › '+FTIT[ui.tab]:ui.tab.startsWith('cf-')?'Configurações › '+CFGTIT[ui.tab]:ui.tab==='fazendas'?'Contatos › Fazendas':ui.tab==='fornecedores'?'Contatos › Fornecedores':ui.tab==='profissionais'?'Contatos › Profissionais':ui.tab==='diaristas'?'Contatos › Diaristas':ui.tab==='contatos'?'Contatos':ui.tab==='negociacoes'?'CRM › Negociações':'Estoque › '+(ui.tab==='painel'?'':'Sêmen › ')+LBL[ui.tab]+(ui.tab==='movs'&&ui.msub!=='hist'?' › '+SUBL[ui.msub]:'');
   const mini=ui.mini&&!isMob();
   const sh=document.getElementById('shell');
   sh.className='app'+(ui.drawer?' drawer':'');
@@ -3464,6 +3490,11 @@ document.addEventListener('click',e=>{
        S.pmovs=rest;done('Movimentação excluída. Estoque atualizado.')});break;
    case 'wipe':ui.modal={type:'wipe'};render();break;
    case 'newFarm':ui.ngMenu=false;ui.modal={type:'farm'};render();break;
+   case 'newFornecedor':ui.modal={type:'fornecedor'};render();break;
+   case 'fnDm':ui.fnDm=ui.fnDm===v?null:v;render();break;
+   case 'fornecedorAtivo':{const c=(S.fornecedores||[]).find(x=>x.id===v);if(c){c.ativo=c.ativo===false?true:false;save();render()}break}
+   case 'editFornecedor':ui.fnDm=null;ui.modal={type:'fornecedor',data:{...(S.fornecedores||[]).find(x=>x.id===v)}};render();break;
+   case 'delFornecedor':{const c=(S.fornecedores||[]).find(x=>x.id===v);ui.fnDm=null;ask(`Excluir o fornecedor ${c.name}?`,()=>{S.fornecedores=(S.fornecedores||[]).filter(x=>x.id!==v);done('Fornecedor excluído.')});break}
    case 'frOpen':ui.frV=v;ui.frTab='neg';ui.relNew=false;ui.relEditId=null;ui.relOpen=null;render();break;
    case 'frTab':ui.frTab=v;render();break;
    case 'frBack':ui.frV='';ui.frTab='';ui.relNew=false;ui.relEditId=null;ui.relOpen=null;render();break;
@@ -3758,6 +3789,7 @@ document.addEventListener('change',e=>{
   if(d.lf){ui.lf[d.lf]=t.value;render()}
   if(d.cf){ui.cf[d.cf]=t.value;render()}
   if(d.ef){ui.ef[d.ef]=t.value;render()}
+  if(d.fnf){ui.fnf[d.fnf]=t.value;render()}
   if(d.agfarm!==undefined){ui.ag.f.farm=t.value;render()}
   if(d.agd){ui.ag[d.agd]=t.value;render()}
   if(d.ff){const [k,f]=d.ff.split('.');ui.ff[k][f]=t.value;render()}
@@ -3952,6 +3984,15 @@ document.addEventListener('submit',e=>{
     const rec={name,segment:tc(fd.segment),ativo,city,state:CIDADES.includes(city)?'MT':(fd.state||''),parent:'',nolote:false};
     if(id)Object.assign(F(id),rec);else S.farms.push({id:nid('f'),...rec});
     return done('Fazenda salva.')}
+  if(k==='fornecedor'){
+    const name=(fd.name||'').trim(),id=form.dataset.id,ativo=!!fd.ativo;
+    if(!name)return modalErr('Informe o nome do fornecedor.');
+    S.fornecedores=S.fornecedores||[];
+    if(S.fornecedores.some(c=>c.id!==id&&c.name.toLowerCase()===name.toLowerCase()))return modalErr('Já existe um fornecedor com esse nome.');
+    const city=(fd.city||'').trim();
+    const rec={name,email:fd.email||'',phone:fmtFone(fd.phone),city,state:CIDADES.includes(city)?'MT':(fd.state||''),ativo};
+    if(id){const c=S.fornecedores.find(x=>x.id===id);Object.assign(c,rec)}else S.fornecedores.push({id:nid('fn'),...rec});
+    return done('Fornecedor salvo.')}
   if(k==='ev'){
     const id=form.dataset.id,tecs=(fd.title||'').trim()==='Entourar'?[]:[...form.querySelectorAll('input[name=tecs]:checked')].map(x=>x.value),err=m=>{ui.modal.data={...fd,tecs,id:id||undefined};ui.modal.err=m;render()};
     const title=(fd.title||'').trim(),per=PERIODOS.includes(fd.periodo)?fd.periodo:'Dia Inteiro',all=per==='Dia Inteiro';
