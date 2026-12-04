@@ -1301,6 +1301,13 @@ document.addEventListener('pointermove',e=>{const r=anxPD;if(!r)return;e.prevent
 function anxDrop(){const r=anxPD;if(!r)return;anxPD=null;r.classList.remove('tk-anmv');if(!r.isConnected)return;const ordem=anxRows(r).map(x=>+x.dataset.anxr);if(ordem.every((v,i)=>v===i))return;const tk=r.dataset.anxk==='tkanxren',c=tk?tkCur():anxOwner();if(!c||!c.anexos||c.anexos.length!==ordem.length){render();return}c.anexos=ordem.map(i=>c.anexos[i]);if(tk)tkU().anxEd=null;else ui.anxEd=null;const u=tkU();if(!(tk&&u.draft&&u.draft.id===c.id))save();render()}
 document.addEventListener('pointerup',anxDrop);
 document.addEventListener('pointercancel',anxDrop);
+/* rascunho de comentário: guarda no aparelho o que foi digitado e ainda não foi salvo */
+let rascM=null;
+function rascAll(){if(!rascM){try{rascM=JSON.parse(localStorage.getItem('rascCom'))||{}}catch(e){rascM={}}}return rascM}
+const rascGet=k=>rascAll()[k]||'';
+function rascSet(k,v){const m=rascAll();if(String(v).trim())m[k]=v;else delete m[k];try{localStorage.setItem('rascCom',JSON.stringify(m))}catch(e){}}
+document.addEventListener('input',e=>{const t=e.target,f=t.name==='t'&&t.form;if(f&&f.dataset.rasc)rascSet(f.dataset.rasc,t.value)},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset&&f.dataset.rasc&&f.elements.t.value.trim())rascSet(f.dataset.rasc,'')},true);
 function tkCard(t){
   const ck=t.check||[],cd=ck.filter(x=>x.ok).length;
   return `<div class="tk-c${tkLate(t)?' late':''}${tkNaArq(t)?' conc':''}" draggable="true" data-tkc="${t.id}" data-tk="open" data-v="${t.id}">
@@ -1412,7 +1419,7 @@ function tkModal(){
    
   </div><div class="tk-chat">
    <h4 class="tk-h" style="margin-top:0">${ico('<path d="M4 5h16v11H9l-5 4z"/>')}Comentários e atividade</h4>
-   ${u.cOpen?`<form data-tkform="msg" class="tk-send"><div class="tk-ed"><div class="tk-tbar"><button type="button" data-tk="fmt" data-v="b" title="Negrito" aria-label="Negrito"><b>B</b></button><button type="button" data-tk="fmt" data-v="i" title="Itálico" aria-label="Itálico"><i>I</i></button><button type="button" data-tk="fmt" data-v="dash" title="Lista com traço" aria-label="Lista com traço">–≡</button><button type="button" data-tk="fmt" data-v="dot" title="Lista com bolinha" aria-label="Lista com bolinha">•≡</button><label class="tk-clip" title="Anexar arquivo" aria-label="Anexar arquivo">${tkIc('clip')}<input type="file" data-tkf="file" multiple hidden></label></div><textarea name="t" rows="2" placeholder="Escrever um comentário…" autocomplete="off"></textarea></div><div class="tk-sendbar"><button class="btn pri" type="submit" disabled>Salvar</button></div></form>`:`<div class="tk-cph" data-tk="cOpen" role="button" tabindex="0">Escrever um comentário…</div>`}
+   ${u.cOpen||rascGet('tk:'+t.id)?`<form data-tkform="msg" data-rasc="tk:${t.id}" class="tk-send"><div class="tk-ed"><div class="tk-tbar"><button type="button" data-tk="fmt" data-v="b" title="Negrito" aria-label="Negrito"><b>B</b></button><button type="button" data-tk="fmt" data-v="i" title="Itálico" aria-label="Itálico"><i>I</i></button><button type="button" data-tk="fmt" data-v="dash" title="Lista com traço" aria-label="Lista com traço">–≡</button><button type="button" data-tk="fmt" data-v="dot" title="Lista com bolinha" aria-label="Lista com bolinha">•≡</button><label class="tk-clip" title="Anexar arquivo" aria-label="Anexar arquivo">${tkIc('clip')}<input type="file" data-tkf="file" multiple hidden></label></div><textarea name="t" rows="2" placeholder="Escrever um comentário…" autocomplete="off">${esc(rascGet('tk:'+t.id))}</textarea></div><div class="tk-sendbar"><button class="btn pri" type="submit"${rascGet('tk:'+t.id).trim()?'':' disabled'}>Salvar</button></div></form>`:`<div class="tk-cph" data-tk="cOpen" role="button" tabindex="0">Escrever um comentário…</div>`}
    <div class="tk-msgs">${feed.map(m=>`<div class="tk-ev">${tkAv(m.a)}<div><b>${esc(m.a)}</b> ${m.c?`<small class="muted">${tkHora(m.h)}${m.ed?' · editado':''}</small>${u.editMsg===m.i?`<form data-tkform="msgedit" class="tk-edit"><textarea name="t" rows="2">${esc(m.t)}</textarea><button class="btn sm pri" type="submit">Salvar</button><button class="btn sm" type="button" data-tk="msgCancel">Cancelar</button></form>`:`<div class="tk-msg">${tkMen(m.t)}</div>`}${m.a===tkMe()&&u.editMsg!==m.i?(u.delMsg===m.i?`<div class="tk-act">Excluir este comentário? <button type="button" data-tk="msgDelYes" data-v="${m.i}">Sim</button> · <button type="button" data-tk="msgDelNo">Não</button></div>`:`<div class="tk-act"><button type="button" data-tk="msgEdit" data-v="${m.i}">Editar</button> · <button type="button" data-tk="msgDel" data-v="${m.i}">Excluir</button></div>`):''}`:`${esc(m.t)}<div><small class="muted">${tkHora(m.h)}</small></div>`}</div></div>`).join('')||'<p class="muted" style="margin:0">Nenhuma atividade ainda.</p>'}</div>
   </div></div></div></div>`}
 function tkAuto1(t){t.style.height='auto';t.style.height=Math.max(t.classList.contains('tk-desc')?44:60,t.scrollHeight+2)+'px'}
@@ -3265,7 +3272,7 @@ function vFatCard(c){const cols=S.tcols.filter(x=>x.area==='fat').sort((a,b)=>(a
     <div class="ngd-rr">${itens?negFatHtml(c,true):c.cobLivre?'':`<div class="ngd-sec"><div class="ngd-sh"><h3>O que será cobrado?</h3></div><p class="muted" style="margin:0 0 10px">Escolha o tipo. Serviço já realizado no campo e sêmen usam os itens do cadastro de Produtos.</p><div class="acts"><button class="btn pri" data-a="fatTipo" data-v="servico">Serviço</button><button class="btn pri" data-a="fatTipo" data-v="semen">Sêmen</button><button class="btn" data-a="fatTipo" data-v="livre">Outro (só valor e descrição)</button></div></div>`}<div class="ngd-sec"><div class="ngd-sh"><h3>Descrição</h3></div><textarea data-fatc="desc" rows="6" style="width:100%;box-sizing:border-box" placeholder="O que será faturado: itens, quantidades, condições de pagamento…">${esc(c.desc||'')}</textarea></div>
      ${negFatAnx(c)}
      <div class="ngd-sec"><div class="ngd-sh"><h3>Comentários</h3></div>
-      <form class="ngd-nota" data-fatmsg="${c.id}"><input name="t" placeholder="Escreva uma anotação…" autocomplete="off" aria-label="Anotação"><button class="btn pri" type="submit">Adicionar</button></form>
+      <form class="ngd-nota" data-fatmsg="${c.id}" data-rasc="fat:${c.id}"><input name="t" value="${esc(rascGet('fat:'+c.id))}" placeholder="Escreva uma anotação…" autocomplete="off" aria-label="Anotação"><button class="btn pri" type="submit">Adicionar</button></form>
       ${hist.length?hist.map(cmRow).join(''):'<div class="muted" style="padding:8px 0">Sem comentários ainda.</div>'}</div></div></div></div>`}
 function vNegFatPg(){const c=S.tarefas.find(x=>x.id===ui.fatV);if(c&&c.fatNova)return ui.fatOrc?vNegOrc(c):vFatCard(c);const n=c&&(S.negs||[]).find(x=>x.id===c.fatNeg);if(!n){ui.fatV='';return vTarefas()}if(ui.fatOrc)return vNegOrc(n);return vNegDet(n,c)}
 function vNegDet(n,fc){
@@ -3299,7 +3306,7 @@ function vNegDet(n,fc){
      ${ab.length?ab.map(tk).join(''):empty('Nenhuma tarefa aberta nesta negociação.')}
      ${ok.length?`<h4 class="ngd-h4">Concluídas (${ok.length})</h4>${ok.map(tk).join('')}`:''}</div>
     <div class="ngd-sec"><div class="ngd-sh"><h3>Comentários</h3></div>
-     <form class="ngd-nota" ${fc?`data-fatmsg="${fc.id}"`:`data-ngnota="${n.id}"`}><input name="t" placeholder="Escreva uma anotação…" autocomplete="off" aria-label="Anotação"><button class="btn pri" type="submit">Adicionar</button></form>
+     <form class="ngd-nota" ${fc?`data-fatmsg="${fc.id}" data-rasc="fat:${fc.id}"`:`data-ngnota="${n.id}" data-rasc="ng:${n.id}"`}><input name="t" value="${esc(rascGet(fc?'fat:'+fc.id:'ng:'+n.id))}" placeholder="Escreva uma anotação…" autocomplete="off" aria-label="Anotação"><button class="btn pri" type="submit">Adicionar</button></form>
      ${hist.length?hist.map(cmRow).join(''):'<div class="muted" style="padding:8px 0">Sem comentários ainda.</div>'}</div></div></div></div>`}
 function vNegPg(){
   const pg=ui.ngPg,back=`<button class="ngd-back" data-a="ngPg" data-v="" aria-label="Voltar" title="Voltar">←</button>`;
