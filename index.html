@@ -2343,26 +2343,22 @@ function modalHtml(){
     ${fldHtml('Ativo',`<div class="sw-row"><label class="sw"><input type="checkbox" name="ativo"${f.id?(isAtivo(f)?' checked':''):' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${f.id&&!isAtivo(f)?'Inativo':'Ativo'}</span></div>`)}
     </div><div class="ng-f">${f.id?`<button class="ng-del" type="button" data-a="delFarm" data-v="${f.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${f.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='prof'){const c=m.data||{};
-    body=`<form data-form="prof" data-id="${c.id||''}" class="drf" novalidate>
-    <div class="drh"><h3>${c.id?'EDITAR PROFISSIONAL':'NOVO PROFISSIONAL'}</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
-    <div class="drb">${err}
-    ${fldHtml('Nome do contato',`<input name="name" value="${esc(c.name||'')}" required>`)}
-    <div style="margin-top:10px">${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}</div>
-    <div style="margin-top:10px">${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}</div>
-    <div style="margin-top:10px">${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}</div>
-    </div>
-    <div class="mf">${c.id?`<button class="btn dng" type="button" data-a="delProf" data-v="${c.id}" style="margin-right:auto">Excluir</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
+    body=`<div class="ng-h"><h3>${c.id?'Editar Profissional':'Cadastrar Profissional'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="prof" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Nome do contato <span class="ng-req">*</span>',`<input name="name" value="${esc(c.name||'')}" required>`)}
+    ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
+    ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
+    ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
+    </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delProf" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='dia'){const c=m.data||{};
-    body=`<form data-form="dia" data-id="${c.id||''}" class="drf" novalidate>
-    <div class="drh"><h3>${c.id?'EDITAR DIARISTA':'NOVO DIARISTA'}</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
-    <div class="drb">${err}
-    ${fldHtml('Nome do contato',`<input name="name" value="${esc(c.name||'')}" required>`)}
-    <div style="margin-top:10px">${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}</div>
-    <div style="margin-top:10px">${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}</div>
-    <div style="margin-top:10px">${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}</div>
-    <div style="margin-top:10px">${fldHtml('Valor da diária',`<input name="valor" inputmode="decimal" value="${c.valor!=null?String(c.valor).replace('.',','):''}" placeholder="0,00">`)}</div>
-    </div>
-    <div class="mf">${c.id?`<button class="btn dng" type="button" data-a="delDia" data-v="${c.id}" style="margin-right:auto">Excluir</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
+    body=`<div class="ng-h"><h3>${c.id?'Editar Diarista':'Cadastrar Diarista'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    <form data-form="dia" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
+    ${fldHtml('Nome do contato <span class="ng-req">*</span>',`<input name="name" value="${esc(c.name||'')}" required>`)}
+    ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
+    ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
+    ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
+    ${fldHtml('Valor da diária',`<input name="valor" inputmode="decimal" value="${c.valor!=null?String(c.valor).replace('.',','):''}" placeholder="0,00">`)}
+    </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delDia" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='proc'){const c=m.data||{};
     body=`<form data-form="proc" data-id="${c.id||''}" class="drf" novalidate>
     <div class="drh"><h3>${c.id?'EDITAR PROCEDIMENTO':'NOVO PROCEDIMENTO'}</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
@@ -2565,8 +2561,8 @@ function modalHtml(){
     </tbody><tfoot><tr><td colspan="3">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(te-ts)}</td></tr></tfoot></table>`:'<p>Nenhum sêmen em estoque.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
-  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact';
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -2938,10 +2934,10 @@ const NAV=[
  {tab:'inicio',label:'Início',icon:'grid'},
  {tab:'tarefas',label:'Tarefas',icon:'list'},
  {id:'ctt',label:'Contatos',icon:'user',kids:[
+  {tab:'contatos',label:'Contatos',icon:'user'},
   {tab:'fazendas',label:'Fazendas',icon:'farm'},
   {tab:'profissionais',label:'Profissionais',icon:'user'},
-  {tab:'diaristas',label:'Diaristas',icon:'list'},
-  {tab:'contatos',label:'Contatos',icon:'user'}]},
+  {tab:'diaristas',label:'Diaristas',icon:'list'}]},
  {id:'crm',label:'CRM',icon:'coin',kids:[
   {tab:'negociacoes',label:'Negociações',icon:'coin'}]},
  {id:'iatf',label:'Serviços',icon:'cal',home:'i-painel',kids:[
