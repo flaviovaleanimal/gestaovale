@@ -2426,10 +2426,11 @@ function modalHtml(){
     ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
     </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delContact" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='assoc'){const d=m.data||{};
-    const free=(S.contacts||[]).filter(x=>!x.farm&&!x.fornecedor).sort((a,b)=>a.name.localeCompare(b.name));
+    const all=(S.contacts||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+    const lbl=x=>x.name+(x.farm?' · '+(farmShort(x.farm)||F(x.farm).name):x.fornecedor?' · '+((S.fornecedores||[]).find(y=>y.id===x.fornecedor)||{}).name:'');
     body=`<div class="ng-h"><h3>Associar contato</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="assoc" data-kind="${d.kind}" data-id="${d.id}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
-    ${fldHtml('Buscar contato para associar',`<select name="contactPick" required>${opts(free.map(x=>[x.id,x.name]),'',free.length?'Selecione…':'Nenhum contato disponível')}</select>`)}
+    ${fldHtml('Buscar contato para associar',`<select name="contactPick" required>${opts(all.map(x=>[x.id,lbl(x)]),'',all.length?'Selecione…':'Nenhum contato cadastrado')}</select>`)}
     </div><div class="ng-f"><button class="ng-ot" type="button" data-a="assocNovo">＋ Criar novo Contato</button><span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">Associar Contato</button></div></form>`}
   if(m.type==='neg'){const n=m.data||{};
     body=`<div class="ng-h"><h3>${n.id?'Editar Negociação':'Criar Negociação'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
