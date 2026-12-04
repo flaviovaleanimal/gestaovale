@@ -2876,8 +2876,8 @@ function vCfgProf(){
   const list=S.profs.slice().sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="card"><div class="card-h"><h3>Profissionais</h3><button class="btn pri" data-a="newProf">Cadastrar profissional</button></div>
   <p class="muted" style="margin:0 0 12px">Quem constar nesta lista aparece na Agenda Profissional do Calendário e nos filtros do sistema.</p>
-  <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
-  ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email||'—')}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
+  <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>Telefone</th><th>Cargo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
+  ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
    <td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="profAtivo" data-v="${c.id}"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div></td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="pfDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.pfDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editProf" data-v="${c.id}">Editar</button><button type="button" data-a="delProf" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum profissional cadastrado. Clique em Cadastrar profissional.')}</div></div>`}
@@ -2885,8 +2885,8 @@ function vCfgDiaristas(){
   const list=(S.diaristas||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="card"><div class="card-h"><h3>Técnicos (Diaristas)</h3><button class="btn pri" data-a="newDia">Cadastrar diarista</button></div>
   <p class="muted" style="margin:0 0 12px">Quem constar nesta lista aparece na opção “Vai junto” do Técnico, no evento do Calendário.</p>
-  <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Valor da diária</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
-  ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email||'—')}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td><td>${brl(c.valor)}</td>
+  <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>Telefone</th><th>Cargo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
+  ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
    <td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="diaAtivo" data-v="${c.id}"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div></td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="diDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.diDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editDia" data-v="${c.id}">Editar</button><button type="button" data-a="delDia" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum diarista cadastrado. Clique em Cadastrar diarista.')}</div></div>`}
