@@ -1404,7 +1404,7 @@ function tkPrintHtml(){
   const u=tkU(),pt={hoje:'Hoje',semana:'Esta semana',mes:'Este mês','7':'Últimos 7 dias','14':'Últimos 14 dias','30':'Últimos 30 dias','180':'Últimos 6 meses',custom:'Período personalizado'},rows=S.tarefas.filter(inA).filter(t=>!t.feito).filter(tkOk).sort((a,b)=>(a.prazo||'9999').localeCompare(b.prazo||'9999'));
   const flt=[u.resp!=='Todos'?'Responsável: '+u.resp:'',u.per!=='todos'?'Período: '+(pt[u.per]||u.per):'',u.st!=='todos'?'Status: '+u.st:'',u.q?'Busca: '+u.q:'',u.semResp?'Sem responsável':'',u.anx?'Com anexos':''].filter(Boolean).join(' · ')||'Todas as tarefas';
   return `<div class="ov"><div class="modal xl" role="dialog" aria-modal="true"><h3>Lista de tarefas</h3>
-   <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Lista de Tarefas</span></div><span>Emitido em ${new Date().toLocaleDateString('pt-BR')}</span></div>
+   <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Lista de Tarefas</span></div><span>Emitido em ${new Date().toLocaleDateString('pt-BR')}</span></div>
    <div class="paper-b"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)} &nbsp; <b>Total:</b> ${rows.length}</p>
    ${rows.length?`<table><thead><tr>${tkA()?'':'<th>Prazo</th>'}<th>Tarefa</th><th>Coluna</th><th>Responsáveis</th><th>Situação</th></tr></thead><tbody>${rows.map(t=>{const c=S.tcols.find(x=>x.id===t.col),ck=t.check||[];return `<tr>${tkA()?'':`<td>${t.prazo?dt(t.prazo):'—'}</td>`}<td>${esc(t.titulo)}</td><td>${esc(c?c.nome:'')}</td><td>${esc((t.membros||[]).join(', ')||'—')}</td><td>${tkSt(t)[0]}</td></tr>`}).join('')}</tbody></table>`:'<p>Nenhuma tarefa com esses filtros.</p>'}</div></div>
    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-tk="tkprintgo">Imprimir / Salvar como PDF</button></div></div></div>`}
@@ -2145,7 +2145,7 @@ function modalHtml(){
       cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div ${hd()}>${WDS[Dt(x).getDay()]} ${dt(x).slice(0,5)}</div>`}).join('')}
       ${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div style="min-height:300px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd}">${evOn(x).map(e=>pc(e,true)).join('')}</div>`}).join('')}</div>`}
     body=`<h3>Calendário</h3>
-    <div class="paper land"><div class="paper-h"><div><b>Vale Animal</b><br><span>${esc(per)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(per)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?`<table><thead><tr><th>Data</th><th>Procedimento</th><th>Lote</th><th class="num">Total</th><th>Categoria</th><th>Fazenda</th></tr></thead><tbody>
     ${rows.map(([x,e])=>`<tr><td>${dt(x).slice(0,5)} ${WDS[Dt(x).getDay()]}</td><td>${esc(svn(e.title))}</td><td>${esc(loteFmt(e.lote)||'—')}</td><td class="num">${e.total===''||e.total===undefined?'—':fmt(e.total)}</td><td>${esc(e.cat||'—')}</td><td>${esc(evFarm(e)||'—')}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="6">${rows.length} ${rows.length===1?'evento':'eventos'}</td></tr></tfoot></table>`:'<p>Nenhum evento neste período.</p>'):''}</div></div>
@@ -2191,7 +2191,7 @@ function modalHtml(){
     const isK=k==='kms';
     const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Profissional: '+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
     body=`<h3>${c.title}</h3>
-    <div class="paper land"><div class="paper-h"><div><b>Vale Animal</b><br><span>${isK?'Relatório de Km Rodado · '+kmMesAno(f,list)[0]+' de '+kmMesAno(f,list)[1]:'Financeiro · '+c.title}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${isK?'Relatório de Km Rodado · '+kmMesAno(f,list)[0]+' de '+kmMesAno(f,list)[1]:'Financeiro · '+c.title}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b" style="font-size:12px"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)}</p>
     ${list.length?`<table><thead><tr><th>${c.dl}</th>${arq?'<th>Data Pagamento</th>':''}<th>Profissional</th>${isK?'<th>Origem</th><th>Destino</th>':'<th>Fazenda</th>'}<th class="num">${c.ql}</th><th class="num">Valor Unitário</th><th class="num">Valor Total</th></tr></thead><tbody>
     ${list.map(r=>`<tr><td>${dt(r.date)}</td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num">${brl(finTot(r))}</td></tr>`).join('')}
@@ -2219,7 +2219,7 @@ function modalHtml(){
     const f=ui.lf,list=lotesFilt(),flt=[f.status&&'Status: '+f.status,f.farm&&'Fazenda: '+F(f.farm).name].filter(Boolean).join(' · ')||'Sem filtros';
     const tot=list.reduce((a,l)=>a+(Number(l.total)||0),0);
     body=`<h3>Agendamentos</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Agendamentos</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Agendamentos</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)} &nbsp; <b>Lotes:</b> ${list.length}</p>
     ${list.length?`<table><thead><tr><th>Fazenda</th><th>Lote</th><th class="num">Total</th><th>Categoria</th><th>Carimbo</th><th>Início Parição</th><th>Final Parição</th><th>Status</th></tr></thead><tbody>${list.map(l=>`<tr><td>${esc(F(l.farm).name)}</td><td>${esc(l.name)}</td><td class="num">${fmt(l.total)}</td><td>${esc(l.category||'—')}</td><td>${esc(l.carimbo||'—')}</td><td>${dt(l.start)||'—'}</td><td>${dt(l.end)||'—'}</td><td>${esc(l.status)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total de animais</td><td class="num">${fmt(tot)}</td><td colspan="5"></td></tr></tfoot></table>`:'<p>Nenhum lote encontrado.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão, respeitando os filtros escolhidos.</p>
@@ -2228,7 +2228,7 @@ function modalHtml(){
     const e=ui.ef,list=farmsFilt().filter(f=>!ui.q.fz||nrm(farmTxt(f)).includes(nrm(ui.q.fz)));
     const flt=[e.seg&&'Segmento: '+e.seg,e.city&&'Cidade: '+e.city,e.tipo&&'Tipo: '+e.tipo,ui.q.fz&&'Pesquisa: '+ui.q.fz].filter(Boolean).join(' · ')||'Sem filtros';
     body=`<h3>Fazendas</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Fazendas</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Fazendas</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)} &nbsp; <b>Total:</b> ${list.length}</p>
     ${list.length?`<table><thead><tr><th>Nome Fazenda</th><th>Segmento</th><th>Cidade</th><th>Estado</th><th>Ativo</th></tr></thead><tbody>${list.map(f=>`<tr><td>${esc(f.name)}</td><td>${esc(segTxt(f)||'—')}</td><td>${esc(f.city||'—')}</td><td>${esc((CIDADES.includes(f.city)?'MT':f.state)||'—')}</td><td>${isAtivo(f)?'Ativo':'Inativo'}</td></tr>`).join('')}</tbody></table>`:'<p>Nenhuma fazenda encontrada.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
@@ -2237,7 +2237,7 @@ function modalHtml(){
     const o=m.data||ui.os,farm=o.farm?F(o.farm).name:'—';
     const sv=o.svcs.filter(r=>r.qty||r.desc||r.lote),tr=o.trips.filter(r=>r.qty||r.from||r.to);
     body=`<h3>Ordem de Serviço</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Ordem de Serviço</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Ordem de Serviço</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b">
      <table><tbody><tr><td><b>Data do procedimento:</b> ${o.date?dt(o.date):'—'}</td><td><b>Fazenda:</b> ${esc(farm)}</td></tr>
      <tr><td><b>Profissional Responsável:</b> ${esc(o.tech||'—')}</td><td><b>Cidade:</b> ${esc((o.farm&&F(o.farm).city)||o.city||'—')}</td></tr></tbody></table>
@@ -2259,7 +2259,7 @@ function modalHtml(){
     const soma=k=>tots.reduce((a,t)=>a+(t[k]||0),0);
     const totMz=soma('mz'),totIns=soma('ins'),totDiag=soma('diag'),totPren=soma('pren'),totConc=totDiag?pct(totPren,totDiag):'—';
     body=`<h3>Estação de Monta${ttl?' '+ttl:''}</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estação de Monta${ttl?' '+ttl:''}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Estação de Monta${ttl?' '+ttl:''}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Fazenda</th><th>Início EM</th><th>Final EM</th><th class="num">Matrizes</th><th class="num">Inseminações</th><th class="num">Diagnóstico</th><th class="num">Prenhas</th><th class="num">Concepção IATF</th></tr></thead><tbody>
     ${list.map((e,i)=>{const t=tots[i],conc=(t.diag&&t.pren!==undefined)?pct(t.pren,t.diag):'—';return `<tr><td>${esc(F(e.farm).name)}</td><td>${dt(e.start)}</td><td>${dt(e.end)}</td><td class="num">${n(t.mz)}</td><td class="num">${n(t.ins)}</td><td class="num">${n(t.diag)}</td><td class="num">${n(t.pren)}</td><td class="num"><b>${conc}</b></td></tr>`}).join('')}
     </tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${fmt(totMz)}</b></td><td class="num"><b>${fmt(totIns)}</b></td><td class="num"><b>${fmt(totDiag)}</b></td><td class="num"><b>${fmt(totPren)}</b></td><td class="num"><b>${totConc}</b></td></tr></tfoot></table>`:'<p>Nenhuma estação criada.</p>'}</div></div>
@@ -2286,7 +2286,7 @@ function modalHtml(){
     }
     const ttl='Relatório '+(tab==='G'?'GERAL IATF':'IATF '+tab);
     body=`<h3>Estação de Monta · ${ttl}</h3>
-    <div class="paper land"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estação de Monta · ${ttl}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Estação de Monta · ${ttl}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b" style="font-size:12px"><p style="margin:0 0 12px"><b>Fazenda:</b> ${esc(F(e.farm).name)}${e.city?' · '+esc(e.city):''} &nbsp; <b>EM:</b> ${dt(e.start)} a ${dt(e.end)}</p>${tbl}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão (folha na horizontal).</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
@@ -2454,7 +2454,7 @@ function modalHtml(){
     </div><div class="ng-f">${n.id?`<button class="ng-del" type="button" data-a="ngDel" data-v="${n.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button>${n.id?'':'<button class="ng-ot" type="button" data-a="ngAgain">Salvar e criar outra</button>'}<button class="ng-ok" type="submit">${n.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='orcpdf'){const n=(S.negs||[]).find(x=>x.id===m.id)||S.tarefas.find(x=>x.id===m.id)||{},f=n.farm?F(n.farm):null,ct=S.contacts.find(c=>c.id===n.contact),L=(n.orc||[]).filter(l=>l.nome||+l.vu);
     body=`<h3>Orçamento de ${negTipoL(n)}</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span style="font-size:15px;font-weight:700;text-transform:uppercase">Orçamento de ${negTipoL(n)}</span></div><span>Emitido em ${dt(n.orcData||today())}${n.orcVal?' · Válido até '+dt(n.orcVal):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span style="font-size:15px;font-weight:700;text-transform:uppercase">Orçamento de ${negTipoL(n)}</span></div><span>Emitido em ${dt(n.orcData||today())}${n.orcVal?' · Válido até '+dt(n.orcVal):''}</span></div>
     <div class="paper-b">
      <table><tbody><tr><td><b>Cliente:</b> ${esc(ct?negNm(ct.name):'—')}</td><td><b>Fazenda:</b> ${esc(f?negNm(f.name):'—')}</td><td><b>Cidade:</b> ${esc((f&&f.city)||'—')}</td></tr>
      <tr><td><b>Data do orçamento:</b> ${dt(n.orcData||today())}</td><td><b>Validade do orçamento:</b> ${n.orcVal?dt(n.orcVal):'—'}</td><td><b>Responsável:</b> ${esc(n.orcResp||n.resp||(n.membros||[])[0]||tkMe()||'—')}</td></tr></tbody></table>
@@ -2467,7 +2467,7 @@ function modalHtml(){
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='relpdf'){const f=F(ui.frV),r=(f.relatorios||[]).find(x=>x.id===m.id)||{};
     body=`<h3>${esc(r.titulo||'Relatório')}</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span style="font-size:15px;font-weight:700;text-transform:uppercase">${esc(r.titulo||'Relatório')}</span></div><span>${esc(f.name)}${r.criadoEm?' · '+dt(new Date(r.criadoEm).toISOString().slice(0,10)):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span style="font-size:15px;font-weight:700;text-transform:uppercase">${esc(r.titulo||'Relatório')}</span></div><span>${esc(f.name)}${r.criadoEm?' · '+dt(new Date(r.criadoEm).toISOString().slice(0,10)):''}</span></div>
     <div class="paper-b">${r.html||'<p>Sem conteúdo.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
@@ -2558,7 +2558,7 @@ function modalHtml(){
     const rows=f.rows.filter(r=>r.date||r.proc||r.lote||r.etapa||r.total).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     const mats=ficMats(f.mats).filter(x=>x.label);
     body=`<h3>Ficha de Saída de Produtos e Sêmen</h3>
-    <div class="paper"><div class="paper-h plain"><div><b>Vale Animal</b><br><span>Ficha de Saída de Produtos e Sêmen</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper"><div class="paper-h plain"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Ficha de Saída de Produtos e Sêmen</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b">
      <table><tbody><tr><td><b>Data inicial:</b> ${f.from?dt(f.from):'—'}</td><td><b>Data final:</b> ${f.to?dt(f.to):'—'}</td></tr>
      <tr><td><b>Fazenda:</b> ${esc(farm)}</td><td><b>Profissional Responsável:</b> ${esc(f.tech||'—')}</td></tr></tbody></table>
@@ -2576,7 +2576,7 @@ function modalHtml(){
     const f=F(ui.pfarm),sit=ui.estSit||'',list=pItems(ui.pfarm,ui.pcat,true).filter(o=>!sit||(sit==='zerado'?o.bal<=0:o.bal>0)).sort((a,b)=>(a.bal>0?0:1)-(b.bal>0?0:1)||pRank(a.p.name)-pRank(b.p.name)||a.p.name.localeCompare(b.p.name,'pt-BR',{sensitivity:'base'}));
     const te=r3(list.reduce((a,o)=>a+o.ent,0)),ts=r3(list.reduce((a,o)=>a+o.sai,0));
     body=`<h3>Relatório de estoque de produtos</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estoque de produtos · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${ui.pcat?'<br>Categoria: '+esc(ui.pcat):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Estoque de produtos · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${ui.pcat?'<br>Categoria: '+esc(ui.pcat):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Produto</th><th>Categoria</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
     ${list.map(o=>`<tr><td>${esc(o.p.name)}${o.bal<=0?' (zerado)':''}</td><td>${esc(o.p.category)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="2">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(r3(te-ts))}</td></tr></tfoot></table>`:'<p>Nenhum produto em estoque.</p>'}</div></div>
@@ -2587,7 +2587,7 @@ function modalHtml(){
     const flt=[h.from&&'De '+dt(h.from),h.to&&'Até '+dt(h.to),h.type&&'Tipo: '+(h.type==='entrada'?'Entrada':'Saída'),h.farm&&'Fazenda: '+F(h.farm).name,h.product&&'Produto: '+PR(h.product).name].filter(Boolean).join(' · ');
     const te=r3(list.filter(x=>x.type==='entrada').reduce((a,x)=>a+x.qty,0)),ts=r3(list.filter(x=>x.type==='saida').reduce((a,x)=>a+x.qty,0));
     body=`<h3>Relatório de movimentações de produtos</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Movimentações de Produtos</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Movimentações de Produtos</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Data</th><th>Produto</th><th>Fazenda</th><th>Tipo</th><th class="num">Quantidade</th></tr></thead><tbody>
     ${list.map(x=>`<tr><td>${dt(x.date)}</td><td>${esc(PR(x.product).name)}</td><td>${esc(F(x.farm).name)}</td><td>${x.type==='entrada'?'Entrada':'Saída'}</td><td class="num">${x.type==='entrada'?'+':'−'}${fmt(x.qty)}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="3">Totais</td><td colspan="2" class="num">Entradas ${fmt(te)} · Saídas ${fmt(ts)} · Saldo ${fmt(r3(te-ts))}</td></tr></tfoot></table>`:'<p>Nenhuma movimentação encontrada.</p>'}</div></div>
@@ -2598,7 +2598,7 @@ function modalHtml(){
     const flt=[h.from&&'De '+dt(h.from),h.to&&'Até '+dt(h.to),h.type&&'Tipo: '+(h.type==='entrada'?'Entrada':'Saída'),h.farm&&'Fazenda: '+F(h.farm).name,h.breeder&&'Reprodutor: '+B(h.breeder).name].filter(Boolean).join(' · ');
     const te=list.filter(x=>x.type==='entrada').reduce((a,x)=>a+x.qty,0),ts=list.filter(x=>x.type==='saida').reduce((a,x)=>a+x.qty,0);
     body=`<h3>Relatório de histórico de movimentações</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Histórico de Movimentações</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Histórico de Movimentações</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Data</th><th>Reprodutor</th><th>Fazenda</th><th>Botijão</th><th>Tipo</th><th class="num">Doses</th></tr></thead><tbody>
     ${list.map(x=>`<tr><td>${dt(x.date)}</td><td>${esc(B(x.b).name)}</td><td>${esc(F(x.farm).name)}</td><td>${esc(T(x.tank).name)}</td><td>${x.type==='entrada'?'Entrada':'Saída'}</td><td class="num">${x.type==='entrada'?'+':'−'}${fmt(x.qty)}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="4">Totais</td><td colspan="2" class="num">Entradas ${fmt(te)} · Saídas ${fmt(ts)} · Saldo ${fmt(te-ts)}</td></tr></tfoot></table>`:'<p>Nenhuma movimentação encontrada.</p>'}</div></div>
@@ -2610,7 +2610,7 @@ function modalHtml(){
     const flt=[!ab&&h.tank&&'Botijão: '+T(h.tank).name,h.farm&&'Fazenda: '+F(h.farm).name].filter(Boolean).join(' · ');
     const tL=list.reduce((a,x)=>a+x.liters,0),tV=list.reduce((a,x)=>a+x.total,0);
     body=`<h3>Relatório de ${tl}</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>${tl}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${tl}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Data</th>${ab?'<th>Fazenda</th><th class="num">Litros</th><th class="num">Valor do litro</th><th class="num">Valor total</th>':'<th>Botijão</th><th class="num">Nível</th>'}<th>Observação</th></tr></thead><tbody>
     ${list.map(x=>ab?`<tr><td>${dt(x.date)}</td><td>${esc(F(x.farm).name)}</td><td class="num">${fmt(x.liters)} L</td><td class="num">${money(x.vlitro)}</td><td class="num">${money(x.total)}</td><td>${esc(x.note)}</td></tr>`:`<tr><td>${dt(x.date)}</td><td>${esc(T(x.tank).name)}</td><td class="num">${x.level} cm</td><td>${esc(x.note)}</td></tr>`).join('')}
     </tbody>${ab?`<tfoot><tr><td colspan="3">Totais</td><td class="num">${money(tV)}</td><td></td></tr></tfoot>`:''}</table>`:'<p>Nenhum registro encontrado.</p>'}</div></div>
@@ -2621,7 +2621,7 @@ function modalHtml(){
     const te=list.reduce((a,o)=>a+o.ent,0), ts=list.reduce((a,o)=>a+o.sai,0);
     const flt=[ui.fBreed&&'Raça: '+ui.fBreed,ui.fInd&&'Indicação: '+ui.fInd].filter(Boolean).join(' · ');
     body=`<h3>Relatório de estoque de sêmen</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal</b><br><span>Estoque de sêmen · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Estoque de sêmen · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Reprodutor</th><th>Raça</th><th>Indicação</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
     ${list.map(o=>`<tr><td>${esc(o.name)}${o.bal<=0?' (zerado)':''}</td>
     <td>${esc(o.breed)}</td><td>${esc(o.ind)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
