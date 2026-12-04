@@ -574,12 +574,14 @@ function bannerTxt(){return {ok:'Conectado à nuvem: tudo o que for lançado fic
   erro:'O banco de dados recusou o acesso. Saia e entre de novo.',local:'Sem conexão com a nuvem: os dados ficam salvos só neste navegador. Confira o arquivo config.js.'}[dbState]}
 // Lista de diaristas (opção "Vai junto" da Equipe do evento). As diárias são lançadas à mão.
 // Importar do calendário: propõe 1 diária por diarista por dia (eventos com o nome dele na Equipe, exceto Entourar)
+// Nomes pelos quais o diarista pode aparecer na Equipe: o primeiro e o segundo (ex.: José Danilo = "Danilo"), sem pegar o primeiro nome de outra pessoa
+function diaNomes(d){const p=x=>nrm(String(x||'').trim()).split(/\s+/),[a,b]=p(d.name);const outros=[...(S.diaristas||[]),...(S.profs||[])].filter(o=>p(o.name).sort().join(' ')!==p(d.name).sort().join(' ')).map(o=>p(o.name)[0]);return [a,...(b&&!outros.includes(b)?[b]:[])].filter(Boolean)}
 function diaProp(from,to,tec){
   if(!tec)return [];
   const m={};
   [...S.eventos].filter(e=>e.date&&e.date>=from&&e.date<=to&&e.title!=='Entourar').sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id)).forEach(e=>{
     const nomes=evTeamNames(e.team);
-    (S.diaristas||[]).filter(d=>d.id===tec).forEach(d=>{const n=nrm(String(d.name||'').trim().split(/\s+/)[0]);if(!n||!nomes.includes(n))return;
+    (S.diaristas||[]).filter(d=>d.id===tec).forEach(d=>{if(!diaNomes(d).some(n=>nomes.includes(n)))return;
       const key=d.id+'|'+e.date;if(!m[key])m[key]={key,date:e.date,prest:d.name,farms:[],unit:Number(d.valor)||0};if(e.farm&&!m[key].farms.includes(e.farm))m[key].farms.push(e.farm)})});
   return Object.values(m).map(x=>({...x,exists:S.diarias.some(r=>nrm(r.prest)===nrm(x.prest)&&r.date===x.date)})).sort((a,b)=>a.date.localeCompare(b.date)||a.prest.localeCompare(b.prest))}
 const monthRange=()=>{const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),pad=n=>String(n).padStart(2,'0'),last=new Date(y,mo+1,0).getDate();return [y+'-'+pad(mo+1)+'-01',y+'-'+pad(mo+1)+'-'+pad(last)]};
