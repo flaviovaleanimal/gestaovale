@@ -835,7 +835,8 @@ function frQuillAfter(){
       const host=document.querySelector(`.frq-wrap[data-frq="${id}"]`);
       if(!host||!window.Quill)return;
       const q=new Quill(host,{theme:'snow',placeholder:'Escreva um relatório sobre a fazenda…'});
-      const f=F(id);if(f&&f.relatorio)q.root.innerHTML=f.relatorio;
+      const init=host.dataset.init?decodeURIComponent(host.dataset.init):'';
+      if(init)q.root.innerHTML=init;
       frQuills[id]=q;
     }).catch(()=>{toast('Não foi possível carregar o editor. Verifique sua conexão.')});
   });
