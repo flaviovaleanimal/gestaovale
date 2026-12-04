@@ -2349,6 +2349,7 @@ function modalHtml(){
     ${fldHtml('E-mail',`<input name="email" type="email" value="${esc(c.email||'')}" autocomplete="off">`)}
     ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
     ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
+    ${fldHtml('Ativo',`<div class="sw-row"><label class="sw"><input type="checkbox" name="ativo"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div>`)}
     </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delProf" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='dia'){const c=m.data||{};
     body=`<div class="ng-h"><h3>${c.id?'Editar Diarista':'Cadastrar Diarista'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
@@ -2358,6 +2359,7 @@ function modalHtml(){
     ${fldHtml('Telefone',`<input name="phone" type="tel" value="${esc(c.phone||'')}" inputmode="tel" placeholder="(66) 99999-9999">`)}
     ${fldHtml('Cargo',`<input name="role" value="${esc(c.role||'')}">`)}
     ${fldHtml('Valor da diária',`<input name="valor" inputmode="decimal" value="${c.valor!=null?String(c.valor).replace('.',','):''}" placeholder="0,00">`)}
+    ${fldHtml('Ativo',`<div class="sw-row"><label class="sw"><input type="checkbox" name="ativo"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div>`)}
     </div><div class="ng-f">${c.id?`<button class="ng-del" type="button" data-a="delDia" data-v="${c.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button><button class="ng-ok" type="submit">${c.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='proc'){const c=m.data||{};
     body=`<form data-form="proc" data-id="${c.id||''}" class="drf" novalidate>
@@ -2850,17 +2852,19 @@ function vCfgProf(){
   const list=S.profs.slice().sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="card"><div class="card-h"><h3>Profissionais</h3><button class="btn pri" data-a="newProf">Cadastrar profissional</button></div>
   <p class="muted" style="margin:0 0 12px">Quem constar nesta lista aparece na Agenda Profissional do Calendário e nos filtros do sistema.</p>
-  <div class="tw">${list.length?`<table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Ações</th></tr></thead><tbody>
+  <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
   ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email||'—')}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
-   <td><div class="acts"><button class="btn sm" data-a="editProf" data-v="${c.id}">Editar</button><button class="btn sm dng" data-a="delProf" data-v="${c.id}">Excluir</button></div></td></tr>`).join('')}
+   <td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="profAtivo" data-v="${c.id}"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div></td>
+   <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="pfDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.pfDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editProf" data-v="${c.id}">Editar</button><button type="button" data-a="delProf" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum profissional cadastrado. Clique em Cadastrar profissional.')}</div></div>`}
 function vCfgDiaristas(){
   const list=(S.diaristas||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="card"><div class="card-h"><h3>Técnicos (Diaristas)</h3><button class="btn pri" data-a="newDia">Cadastrar diarista</button></div>
   <p class="muted" style="margin:0 0 12px">Quem constar nesta lista aparece na opção “Vai junto” do Técnico, no evento do Calendário.</p>
-  <div class="tw">${list.length?`<table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Valor da diária</th><th>Ações</th></tr></thead><tbody>
+  <div class="tw">${list.length?`<table><thead><tr><th>Nome Contato</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Valor da diária</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
   ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email||'—')}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td><td>${brl(c.valor)}</td>
-   <td><div class="acts"><button class="btn sm" data-a="editDia" data-v="${c.id}">Editar</button><button class="btn sm dng" data-a="delDia" data-v="${c.id}">Excluir</button></div></td></tr>`).join('')}
+   <td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="diaAtivo" data-v="${c.id}"${c.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${c.ativo===false?'Inativo':'Ativo'}</span></div></td>
+   <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="diDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.diDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editDia" data-v="${c.id}">Editar</button><button type="button" data-a="delDia" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum diarista cadastrado. Clique em Cadastrar diarista.')}</div></div>`}
 function vCfgProc(){
   const list=procDefs().slice().sort((a,b)=>{const o=EVTIT();return o.indexOf(a.sigla)-o.indexOf(b.sigla)});
@@ -2993,6 +2997,8 @@ document.addEventListener('click',e=>{if(ui.ngSn&&!(e.target.closest&&e.target.c
 document.addEventListener('click',e=>{if(ui.ngMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngMenu]'))){ui.ngMenu=false;render()}});
 document.addEventListener('click',e=>{if(ui.fzDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=fzDm]'))){ui.fzDm=null;render()}});
 document.addEventListener('click',e=>{if(ui.ctDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ctDm]'))){ui.ctDm=null;render()}});
+document.addEventListener('click',e=>{if(ui.pfDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=pfDm]'))){ui.pfDm=null;render()}});
+document.addEventListener('click',e=>{if(ui.diDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=diDm]'))){ui.diDm=null;render()}});
 const PSCAT=[...PCAT,'Sêmen','Serviços'];
 const FDL_EXT={pdf:'PDF',xls:'XLSX',xlsx:'XLSX'};
 const fdlTipo=n=>FDL_EXT[(String(n||'').split('.').pop()||'').toLowerCase()]||'';
@@ -3514,11 +3520,15 @@ document.addEventListener('click',e=>{
    case 'diaAdd':{const r=diaRead();r.push({name:'',valor:''});ui.modal.rows=r;render();break}
    case 'diaDel':{const r=diaRead();r.splice(+v,1);ui.modal.rows=r;render();break}
    case 'newProf':ui.modal={type:'prof',data:{}};render();break
-   case 'editProf':ui.modal={type:'prof',data:{...S.profs.find(x=>x.id===v)}};render();break
-   case 'delProf':{const c=S.profs.find(x=>x.id===v);ask(`Excluir o profissional ${c.name}?`,()=>{S.profs=S.profs.filter(x=>x.id!==v);done('Profissional excluído.')});break}
+   case 'pfDm':ui.pfDm=ui.pfDm===v?null:v;render();break
+   case 'profAtivo':{const c=S.profs.find(x=>x.id===v);if(c){c.ativo=c.ativo===false?true:false;save();render()}break}
+   case 'editProf':ui.pfDm=null;ui.modal={type:'prof',data:{...S.profs.find(x=>x.id===v)}};render();break
+   case 'delProf':{const c=S.profs.find(x=>x.id===v);ui.pfDm=null;ask(`Excluir o profissional ${c.name}?`,()=>{S.profs=S.profs.filter(x=>x.id!==v);done('Profissional excluído.')});break}
    case 'newDia':ui.modal={type:'dia',data:{}};render();break
-   case 'editDia':ui.modal={type:'dia',data:{...S.diaristas.find(x=>x.id===v)}};render();break
-   case 'delDia':{const c=S.diaristas.find(x=>x.id===v);ask(`Excluir o diarista ${c.name}?`,()=>{S.diaristas=S.diaristas.filter(x=>x.id!==v);done('Diarista excluído.')});break}
+   case 'diDm':ui.diDm=ui.diDm===v?null:v;render();break
+   case 'diaAtivo':{const c=S.diaristas.find(x=>x.id===v);if(c){c.ativo=c.ativo===false?true:false;save();render()}break}
+   case 'editDia':ui.diDm=null;ui.modal={type:'dia',data:{...S.diaristas.find(x=>x.id===v)}};render();break
+   case 'delDia':{const c=S.diaristas.find(x=>x.id===v);ui.diDm=null;ask(`Excluir o diarista ${c.name}?`,()=>{S.diaristas=S.diaristas.filter(x=>x.id!==v);done('Diarista excluído.')});break}
    case 'newProc':ui.modal={type:'proc',data:{}};render();break
    case 'editProc':ui.modal={type:'proc',data:{...procDefs().find(x=>x.id===v)}};render();break
    case 'delProc':{const c=procDefs().find(x=>x.id===v);ask(`Excluir o procedimento ${c.name}?`,()=>{S.procs=S.procs.filter(x=>x.id!==v);done('Procedimento excluído.')});break}
@@ -3998,10 +4008,10 @@ document.addEventListener('submit',e=>{
   if(k==='prof'){
     const name=tc(String(fd.name||'').trim());
     if(!name)return modalErr('Informe o nome do profissional.');
-    const id=form.dataset.id;
-    if(id){const r=S.profs.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||''})}
+    const id=form.dataset.id,ativo=!!fd.ativo;
+    if(id){const r=S.profs.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',ativo})}
     else{
-      S.profs.push({id:nid('pf'),name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||''});
+      S.profs.push({id:nid('pf'),name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',ativo});
       const fn=firstName(name);
       if(!TECCOL[fn]&&!(S.agcores||[]).some(x=>x.id===fn)){
         const usadas=new Set([...Object.values(TECCOL),...(S.agcores||[]).map(x=>x.cor)]);
@@ -4014,9 +4024,9 @@ document.addEventListener('submit',e=>{
     const name=tc(String(fd.name||'').trim()),valor=Number(String(fd.valor||'').replace(',','.'));
     if(!name)return modalErr('Informe o nome do diarista.');
     if(!(valor>=0))return modalErr('Informe o valor da diária.');
-    const id=form.dataset.id;
-    if(id){const r=S.diaristas.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',valor})}
-    else S.diaristas.push({id:nid('di'),name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',valor});
+    const id=form.dataset.id,ativo=!!fd.ativo;
+    if(id){const r=S.diaristas.find(x=>x.id===id);Object.assign(r,{name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',valor,ativo})}
+    else S.diaristas.push({id:nid('di'),name,email:fd.email||'',phone:fmtFone(fd.phone),role:fd.role||'',valor,ativo});
     return done(id?'Diarista atualizado.':'Diarista cadastrado.')}
   if(k==='proc'){
     const name=tc(String(fd.name||'').trim()),sigla=String(fd.sigla||'').trim();
