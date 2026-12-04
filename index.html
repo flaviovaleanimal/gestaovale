@@ -1724,8 +1724,7 @@ function vFarmDet(f){
   const faturado=fatOk.reduce((a,c)=>a+fatVal(c),0);
   const row=(l,c)=>`<div class="ngd-r"><span>${l}</span><div>${c}</div></div>`;
   return `<div class="card ngd"><div class="ngd-top"><button class="ngd-back" data-a="frBack" aria-label="Voltar" title="Voltar">←</button>
-   <div class="ngd-tt" style="flex:1;min-width:0"><h2>${esc(f.name)}</h2><span class="ngd-tag">${esc(tipoOf(f))}</span></div>
-   <div class="acts"><button class="btn" data-a="editFarm" data-v="${f.id}">Editar</button><button class="btn dng" data-a="delFarm" data-v="${f.id}">Excluir</button></div></div>
+   <div class="ngd-tt" style="flex:1;min-width:0"><h2>${esc(f.name)}</h2><span class="ngd-tag">${esc(tipoOf(f))}</span></div></div>
   <div class="ngd-g"><div class="ngd-l"><details open><summary>Fazenda</summary>
     ${row('Segmento','<span class="ngd-ro">'+esc(segTxt(f)||'—')+'</span>')}
     ${row('Cidade','<span class="ngd-ro">'+esc(f.city||'—')+'</span>')}
@@ -1760,7 +1759,7 @@ function vFazendas(){
   const list=base.sort((a,b)=>_ky(a).localeCompare(_ky(b)));
   const {n,pg,pgs}=pgSt('fz',list.length),L=list.slice((pg-1)*n,pg*n);
   const rows=L.map(f=>`<tr><td><button type="button" class="ngd-lk" data-a="frOpen" data-v="${f.id}"><b>${esc(f.parent?farmLbl(f):f.name)}</b></button></td><td>${esc(segTxt(f)||'—')}</td><td>${esc(f.city||'—')}</td><td>${esc((CIDADES.includes(f.city)?'MT':f.state)||'—')}</td><td>${tipoPill(tipoOf(f))}</td>
-   <td><div class="acts"><button class="btn sm" data-a="empContacts" data-v="${f.id}">Contatos (${nC(f.id)})</button><button class="btn sm" data-a="editFarm" data-v="${f.id}">Editar</button><button class="btn sm dng" data-a="delFarm" data-v="${f.id}">Excluir</button></div></td></tr>`).join('');
+   <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="fzDm" data-v="${f.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.fzDm===f.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editFarm" data-v="${f.id}">Editar</button><button type="button" data-a="delFarm" data-v="${f.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('');
   return `<div class="card"><div class="card-h"><h3>Fazendas</h3><div class="acts"><button class="btn" data-a="printFarms">Imprimir</button><button class="btn pri" data-a="newFarm">Cadastrar fazenda</button></div></div>
   ${S.farms.length?`<div class="filters" style="margin-bottom:12px">${pqBox('fz')}${fldHtml('Segmento',`<select data-ef="seg">${opts(segs.map(x=>[x,x]),ui.ef.seg,'Todos')}</select>`)}${fldHtml('Cidade',`<select data-ef="city">${opts(cids.map(x=>[x,x]),ui.ef.city,'Todas')}</select>`)}${fldHtml('Tipo de Fazenda',`<select data-ef="tipo">${opts(TIPOS.map(x=>[x,x]),ui.ef.tipo,'Todos')}</select>`)}</div>`:''}
   <div class="tw">${S.farms.length?`<table><thead><tr><th>Nome Fazenda</th><th>Segmento</th><th>Cidade</th><th>Estado</th><th>Tipo de Fazenda</th><th>Ações</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nenhuma fazenda com esses filtros.</td></tr>'}</tbody></table>`:empty('Nenhuma fazenda cadastrada.')}</div>
@@ -3007,6 +3006,7 @@ function cfgNavHtml(){
      <div class="kids ${open?'o':''}"><div class="kin">${g.kids.map(k=>k.soon?`<div class="ni dis" title="${k.label} (em breve)">${ic(k.icon)}<span class="lbl">${k.label}</span><em class="lbl">em breve</em></div>`:`<button class="ni ${curTab()===k.tab?'cur':''}" style="--d:1" data-a="go" data-v="${k.tab}" title="${k.label}">${ic(k.icon)}<span class="lbl">${k.label}</span></button>`).join('')}</div></div></div>`}).join('')}`}
 document.addEventListener('click',e=>{if(ui.ngSn&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngSn]'))){ui.ngSn=null;render()}});
 document.addEventListener('click',e=>{if(ui.ngMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngMenu]'))){ui.ngMenu=false;render()}});
+document.addEventListener('click',e=>{if(ui.fzDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=fzDm]'))){ui.fzDm=null;render()}});
 const PSCAT=[...PCAT,'Sêmen','Serviços'];
 const FDL_EXT={pdf:'PDF',xls:'XLSX',xlsx:'XLSX'};
 const fdlTipo=n=>FDL_EXT[(String(n||'').split('.').pop()||'').toLowerCase()]||'';
@@ -3646,8 +3646,10 @@ document.addEventListener('click',e=>{
    case 'editContact':ui.modal={type:'contact',data:{...S.contacts.find(x=>x.id===v)}};render();break;
    case 'delContact':{const c=S.contacts.find(x=>x.id===v);ask(`Excluir o contato ${c.name}?`,()=>{S.contacts=S.contacts.filter(x=>x.id!==v);done('Contato excluído.')});break}
    case 'empContacts':ui.modal={type:'empcontacts',farm:v};render();break;
-   case 'editFarm':ui.modal={type:'farm',data:{...F(v)}};render();break;
+   case 'fzDm':ui.fzDm=ui.fzDm===v?null:v;render();break;
+   case 'editFarm':ui.fzDm=null;ui.modal={type:'farm',data:{...F(v)}};render();break;
    case 'delFarm':{
+     ui.fzDm=null;
      const n=S.movs.filter(m=>m.farm===v).length,nc=S.contacts.filter(c=>c.farm===v).length,nf=S.diarias.filter(c=>c.farm===v).length+S.kms.filter(c=>c.farm===v).length;
      ask(n||nc||nf?`${F(v).name} possui ${[n?n+' movimentação(ões) de sêmen':'',nc?nc+' contato(s)':'',nf?nf+' lançamento(s) financeiro(s)':''].filter(Boolean).join(', ')}. Excluir a fazenda também apaga esses registros${n?' e atualiza o estoque':''}. Deseja continuar?`:`Excluir a fazenda ${F(v).name}?`,
        ()=>{S.movs=S.movs.filter(m=>m.farm!==v);S.contacts=S.contacts.filter(c=>c.farm!==v);S.diarias=S.diarias.filter(c=>c.farm!==v);S.kms=S.kms.filter(c=>c.farm!==v);S.eventos.forEach(e=>{if(e.farm===v)e.farm=''});S.farms=S.farms.filter(x=>x.id!==v);done('Fazenda excluída.')},{title:n||nc||nf?'Atenção':'Confirmar'});break}
