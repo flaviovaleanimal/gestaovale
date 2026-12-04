@@ -1755,7 +1755,7 @@ function vFazendas(){
   const segs=[...new Set(S.farms.map(f=>segTxt(f)).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),cids=[...new Set(S.farms.map(f=>f.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const _fl=farmsFilt(),_ky=f=>{const pr=f.parent?S.farms.find(x=>x.id===f.parent):null;return (pr?pr.name:f.name)+(pr?'~1':'~0')+f.name};
   const q=nrm(ui.q.fz||''),base=q?_fl.filter(f=>nrm(farmTxt(f)).includes(q)):_fl.filter(f=>!f.parent);
-  const list=base.sort((a,b)=>_ky(a).localeCompare(_ky(b)));
+  const list=base.sort((a,b)=>(isAtivo(a)===isAtivo(b)?0:isAtivo(a)?-1:1)||_ky(a).localeCompare(_ky(b)));
   const {n,pg,pgs}=pgSt('fz',list.length),L=list.slice((pg-1)*n,pg*n);
   const rows=L.map(f=>`<tr><td><button type="button" class="ngd-lk" data-a="frOpen" data-v="${f.id}"><b>${esc(f.parent?farmLbl(f):f.name)}</b></button></td><td>${esc(segTxt(f)||'—')}</td><td>${esc(f.city||'—')}</td><td>${esc((CIDADES.includes(f.city)?'MT':f.state)||'—')}</td><td><div class="sw-row"><label class="sw"><input type="checkbox" data-a="farmAtivo" data-v="${f.id}"${isAtivo(f)?' checked':''}><span class="sw-tr"></span></label><span class="sw-lbl">${isAtivo(f)?'Ativo':'Inativo'}</span></div></td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="fzDm" data-v="${f.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.fzDm===f.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editFarm" data-v="${f.id}">Editar</button><button type="button" data-a="delFarm" data-v="${f.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('');
