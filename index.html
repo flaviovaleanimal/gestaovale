@@ -1770,7 +1770,7 @@ function vContatos(){
   const f=ui.cf,q=nrm(ui.q.ct||''),all=S.contacts.filter(c=>!f.farm||c.farm===f.farm),list=(q?all.filter(c=>nrm([c.name,F(c.farm).name,c.email,c.phone,c.role].join(' ')).includes(q)):all).sort((a,b)=>a.name.localeCompare(b.name));
   const {n,pg,pgs}=pgSt('ct',list.length),L=list.slice((pg-1)*n,pg*n);
   return `<div class="card"><div class="card-h"><h3>Contatos</h3><button class="btn pri" data-a="newContact">Cadastrar contato</button></div>
-  <div class="filters" style="margin-bottom:12px">${pqBox('ct')}</div>
+  <div class="filters" style="margin-bottom:12px">${pqBox('ct')}${fldHtml('Fazenda',`<select data-cf="farm">${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),f.farm,'Todas')}</select>`)}</div>
   <div class="tw">${L.length?`<table><thead><tr><th>Nome Contato</th><th>Fazenda</th><th>Telefone</th><th>Cargo</th><th>Ações</th></tr></thead><tbody>
   ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(F(c.farm).name)}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="ctDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.ctDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editContact" data-v="${c.id}">Editar</button><button type="button" data-a="delContact" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
