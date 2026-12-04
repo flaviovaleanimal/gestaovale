@@ -1771,9 +1771,9 @@ function vContatos(){
   const {n,pg,pgs}=pgSt('ct',list.length),L=list.slice((pg-1)*n,pg*n);
   return `<div class="card"><div class="card-h"><h3>Contatos</h3><button class="btn pri" data-a="newContact">Cadastrar contato</button></div>
   <div class="filters" style="margin-bottom:12px">${pqBox('ct')}</div>
-  <div class="tw">${L.length?`<table><thead><tr><th>Nome Contato</th><th>Fazenda</th><th>E-mail</th><th>Telefone</th><th>Cargo</th><th>Ações</th></tr></thead><tbody>
-  ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(F(c.farm).name)}</td><td>${esc(c.email||'—')}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
-   <td><div class="acts"><button class="btn sm" data-a="editContact" data-v="${c.id}">Editar</button><button class="btn sm dng" data-a="delContact" data-v="${c.id}">Excluir</button></div></td></tr>`).join('')}
+  <div class="tw">${L.length?`<table><thead><tr><th>Nome Contato</th><th>Fazenda</th><th>Telefone</th><th>Cargo</th><th>Ações</th></tr></thead><tbody>
+  ${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(F(c.farm).name)}</td><td>${foneHtml(c.phone)}</td><td>${esc(c.role||'—')}</td>
+   <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="ctDm" data-v="${c.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.ctDm===c.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editContact" data-v="${c.id}">Editar</button><button type="button" data-a="delContact" data-v="${c.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
   </tbody></table>`:empty(S.contacts.length?'Nenhum contato com esses filtros.':'Nenhum contato cadastrado. Clique em Cadastrar contato.')}</div>
   ${pgBar('ct',n,pg,pgs,list.length,'contato','contatos')}</div>`;
 }
@@ -2992,6 +2992,7 @@ function cfgNavHtml(){
 document.addEventListener('click',e=>{if(ui.ngSn&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngSn]'))){ui.ngSn=null;render()}});
 document.addEventListener('click',e=>{if(ui.ngMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngMenu]'))){ui.ngMenu=false;render()}});
 document.addEventListener('click',e=>{if(ui.fzDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=fzDm]'))){ui.fzDm=null;render()}});
+document.addEventListener('click',e=>{if(ui.ctDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ctDm]'))){ui.ctDm=null;render()}});
 const PSCAT=[...PCAT,'Sêmen','Serviços'];
 const FDL_EXT={pdf:'PDF',xls:'XLSX',xlsx:'XLSX'};
 const fdlTipo=n=>FDL_EXT[(String(n||'').split('.').pop()||'').toLowerCase()]||'';
@@ -3627,8 +3628,9 @@ document.addEventListener('click',e=>{
    case 'ngDel':{const n=(S.negs||[]).find(x=>x.id===v);ask(`Excluir a negociação "${n?n.titulo:''}"?`,()=>{ui.ngV=null;ui.ngDm=false;S.negs=S.negs.filter(x=>x.id!==v);done('Negociação excluída.')});break}
    case 'newContact':ui.ngMenu=false;ui.modal={type:'contact',data:ui.cf.farm?{farm:ui.cf.farm,city:F(ui.cf.farm).city||'',state:F(ui.cf.farm).state||''}:{}};render();break;
    case 'newContactFor':ui.modal={type:'contact',data:{farm:v,city:F(v).city||'',state:F(v).state||''}};render();break;
-   case 'editContact':ui.modal={type:'contact',data:{...S.contacts.find(x=>x.id===v)}};render();break;
-   case 'delContact':{const c=S.contacts.find(x=>x.id===v);ask(`Excluir o contato ${c.name}?`,()=>{S.contacts=S.contacts.filter(x=>x.id!==v);done('Contato excluído.')});break}
+   case 'ctDm':ui.ctDm=ui.ctDm===v?null:v;render();break;
+   case 'editContact':ui.ctDm=null;ui.modal={type:'contact',data:{...S.contacts.find(x=>x.id===v)}};render();break;
+   case 'delContact':{const c=S.contacts.find(x=>x.id===v);ui.ctDm=null;ask(`Excluir o contato ${c.name}?`,()=>{S.contacts=S.contacts.filter(x=>x.id!==v);done('Contato excluído.')});break}
    case 'empContacts':ui.modal={type:'empcontacts',farm:v};render();break;
    case 'fzDm':ui.fzDm=ui.fzDm===v?null:v;render();break;
    case 'farmAtivo':{const f=F(v);f.ativo=!isAtivo(f);save();render();break}
