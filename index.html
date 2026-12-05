@@ -564,10 +564,10 @@ function seed(){
       {id:'n4',tank:'t3',kind:'medicao',date:'2026-11-01',level:31,liters:0,total:0,note:''}]};
 }
 /* ---------- armazenamento: banco compartilhado (db) ou, sem ele, este navegador ---------- */
-const emptyS=()=>({farms:[],breeders:[],tanks:[],movs:[],meas:[],products:[],pmovs:[],lotes:[],fichas:[],estacoes:[],lancs:[],ordens:[],contacts:[],diarias:[],kms:[],eventos:[],eventos_lixo:[],diaristas:[],tarefas:[],tcols:[],recorrencias:[],agcores:[],profs:[],negs:[],pservs:[],fdl:[],notifs:[],fornecedores:[],grupos:[],familias:[]});
+const emptyS=()=>({farms:[],breeders:[],tanks:[],movs:[],meas:[],products:[],pmovs:[],lotes:[],fichas:[],estacoes:[],lancs:[],ordens:[],contacts:[],diarias:[],kms:[],comis:[],eventos:[],eventos_lixo:[],diaristas:[],tarefas:[],tcols:[],recorrencias:[],agcores:[],profs:[],negs:[],pservs:[],fdl:[],notifs:[],fornecedores:[],grupos:[],familias:[]});
 let S=emptyS();
 let DB=null,dbState='conectando',slowT=null,busy=false,q=[],needRender=false;
-const synced={farms:{},breeders:{},tanks:{},movs:{},meas:{},products:{},pmovs:{},lotes:{},fichas:{},estacoes:{},lancs:{},ordens:{},contacts:{},diarias:{},kms:{},eventos:{},eventos_lixo:{},diaristas:{},tarefas:{},tcols:{},recorrencias:{},agcores:{},profs:{},negs:{},pservs:{},fdl:{},notifs:{},fornecedores:{},grupos:{},familias:{}},lastSnap={},held={},got={};
+const synced={farms:{},breeders:{},tanks:{},movs:{},meas:{},products:{},pmovs:{},lotes:{},fichas:{},estacoes:{},lancs:{},ordens:{},contacts:{},diarias:{},kms:{},comis:{},eventos:{},eventos_lixo:{},diaristas:{},tarefas:{},tcols:{},recorrencias:{},agcores:{},profs:{},negs:{},pservs:{},fdl:{},notifs:{},fornecedores:{},grupos:{},familias:{}},lastSnap={},held={},got={};
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const loadLocal=()=>{try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}};
 function bannerTxt(){return {ok:'Conectado à nuvem: tudo o que for lançado fica salvo e aparece para todos os usuários.',
@@ -656,7 +656,7 @@ const loteFmt=v=>String(v==null?'':v).replace(/[A-Za-zÀ-ÿ]+/g,w=>w.length>3&&w
 const loteTxt=v=>{const l=S.lotes.find(x=>x.id===v);return String(l?l.name:(v||'')).toUpperCase()};
 const newOs=()=>({id:'',date:'',farm:'',tech:'',city:'',svcs:[{}],trips:[{}],obs:''});
 const newFi=()=>({id:'',from:'',to:'',farm:'',tech:'',obs:'',rows:[{}],mats:[{}]});
-const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1'},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
+const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a',comis:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''},comis:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1'},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
   hist:{tank:'',farm:'',kind:''},hm:{from:'',to:'',type:'',farm:'',breeder:''},
   err:{},f:{entrada:{date:today()},saida:{date:today()},pentrada:{date:today()},psaida:{date:today()}}};
 
@@ -798,8 +798,9 @@ const foneHtml=v=>{if(!v)return'—';let d=String(v).replace(/\D/g,'');if(d.leng
 const farmsFilt=()=>{const e=ui.ef;return [...S.farms].filter(f=>(!e.seg||nrm(segTxt(f))===nrm(e.seg))&&(!e.city||f.city===e.city)&&(!e.tipo||(e.tipo==='Ativo'?isAtivo(f):!isAtivo(f)))).sort((a,b)=>a.name.localeCompare(b.name))};
 const farmTxt=f=>[f.name,segTxt(f),f.city,CIDADES.includes(f.city)?'MT':f.state,isAtivo(f)?'Ativo':'Inativo'].join(' ');
 const FIN={diarias:{col:'diarias',title:'Diárias Técnicas',dl:'Data Serviço',ql:'Quantidade',btn:'Lançar diária',one:'diária técnica',pre:'d'},
-  kms:{col:'kms',title:'Km Rodado',dl:'Data Viagem',ql:'Total Km',btn:'Lançar km rodado',one:'km rodado',pre:'k'}};
-const FTIT={'f-fatur':'Faturamento','f-diarias':'Diárias Técnicas','f-kms':'Km Rodado','f-comis':'Comissões Vendedores'};
+  kms:{col:'kms',title:'Km Rodado',dl:'Data Viagem',ql:'Total Km',btn:'Lançar km rodado',one:'km rodado',pre:'k'},
+  comis:{col:'comis',title:'Comissões',dl:'Data Venda',ql:'Quantidade',btn:'Lançar comissão',one:'comissão',pre:'c'}};
+const FTIT={'f-fatur':'Faturamento','f-diarias':'Diárias Técnicas','f-kms':'Km Rodado','f-comis':'Comissões'};
 const CFGTIT={'cf-users':'Usuários','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos','cf-prod-grupo':'Produtos · Categoria','cf-prod-familia':'Produtos · Subcategoria'};
 const SITS=['Aberta','Paga'];
 const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -888,7 +889,7 @@ function finRead(form){const fd=new FormData(form),n=form.querySelectorAll('[nam
 function finCollect(){const f=document.querySelector('form[data-form=fin]');if(f&&ui.modal&&ui.modal.rows)ui.modal.rows=finRead(f).map((r,i)=>({...ui.modal.rows[i],...r}))}
 function finList(k){const f=ui.ff[k],q=nrm(f.q);
   return S[FIN[k].col].filter(r=>((r.sit==='Paga')===(ui.fa[k]==='p'))&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.prest||r.prest===f.prest)&&(!f.farm||r.farm===f.farm)
-    &&(!q||nrm([dt(r.date),r.sit,r.prest,k==='kms'?[r.orig,r.dest].filter(Boolean).join(' '):F(r.farm).name,fnum(r.qty),brl(r.unit),brl(finTot(r))].join(' ')).includes(q)))
+    &&(!q||nrm([dt(r.date),r.sit,r.prest,k==='kms'?[r.orig,r.dest].filter(Boolean).join(' '):k==='comis'?(r.desc||''):F(r.farm).name,fnum(r.qty),brl(r.unit),brl(finTot(r))].join(' ')).includes(q)))
     .sort((a,b)=>(a.date||'').localeCompare(b.date||''))}
 const finSel=k=>(ui.fs&&ui.fs[k])||[];
 const finSelSet=(k,a)=>{if(!ui.fs)ui.fs={};ui.fs[k]=a};
@@ -924,7 +925,42 @@ function vFin(k){
    <div class="fld"><label>&nbsp;</label><button class="btn" data-a="finClear" data-v="${k}">Limpar filtros</button></div>
   </div>
   <div id="fin-tbl">${finTable(k)}</div></div>`}
-function vComis(){return `<div class="card"><div class="card-h"><h3>Comissões Vendedores</h3></div>${empty('Esta tela ainda será criada. Em breve.')}</div>`}
+const comisLiquido=r=>r2((Number(r.bruto)||0)-(Number(r.imposto)||0)-(Number(r.despesas)||0));
+const comisValVend=r=>r2(comisLiquido(r)*(Number(r.pctVend)||0)/100);
+const comisPctEmp=r=>r2(100-(Number(r.pctVend)||0));
+const comisValEmp=r=>r2(comisLiquido(r)-comisValVend(r));
+function comisRead(form){const fd=new FormData(form),n=form.querySelectorAll('[name^="date."]').length,rows=[];
+  for(let i=0;i<n;i++)rows.push({date:fd.get('date.'+i)||'',sit:fd.get('sit.'+i)||'Aberta',prest:fd.get('prest.'+i)||'',desc:fd.get('desc.'+i)||'',qty:fd.get('qty.'+i)??'',unit:fd.get('unit.'+i)??'',bruto:fd.get('bruto.'+i)??'',imposto:fd.get('imposto.'+i)??'',despesas:fd.get('despesas.'+i)??'',pctVend:fd.get('pctVend.'+i)??''});
+  return rows}
+function comisCollect(){const f=document.querySelector('form[data-form=comis]');if(f&&ui.modal&&ui.modal.rows)ui.modal.rows=comisRead(f).map((r,i)=>({...ui.modal.rows[i],...r}))}
+function cTable(){
+  const c=FIN.comis,arq=ui.fa.comis==='p',list=finList('comis'),tot=r2(list.reduce((s,r)=>s+comisValVend(r),0));
+  const sum=`<p style="margin:0 0 10px"><b>${list.length}</b> ${list.length===1?'lançamento':'lançamentos'} · ${arq?'Total pago':'Total a receber'} <b class="${arq?'in-t':'out-t'}">${brl(tot)}</b></p>`;
+  if(!list.length)return sum+empty(S.comis.some(r=>(r.sit==='Paga')===arq)?'Nenhum lançamento com esses filtros.':(arq?'Nenhuma comissão arquivada ainda. Ao marcar como paga, ela vem para cá.':'Nenhuma comissão em aberto. Clique em '+c.btn+'.'));
+  const ids=list.map(r=>r.id),sel=finSel('comis').filter(id=>ids.includes(id)),all=sel.length===ids.length;
+  const selTot=r2(list.filter(r=>sel.includes(r.id)).reduce((s,r)=>s+comisValVend(r),0));
+  const pgk='fincomis',{n,pg,pgs}=pgSt(pgk,list.length),L=list.slice((pg-1)*n,pg*n);
+  const bulk=sel.length?`<div class="tk-bulk" style="margin:0 0 12px"><b>${sel.length} ${sel.length===1?'selecionado':'selecionados'}</b><span class="muted">· ${brl(selTot)}</span><span style="flex:1"></span>
+   <button class="btn sm ${arq?'':'pri'}" data-a="finBulkPay" data-v="comis">${arq?'Voltar para em aberto':sel.length===1?'Marcar como paga':'Marcar como pagas'}</button>
+   <button class="btn sm dng" data-a="finBulkDel" data-v="comis">Excluir</button>
+   <button class="btn sm" data-a="finSelClr" data-v="comis">Limpar seleção</button></div>`:'';
+  return bulk+sum+`<div class="tw"><table><thead><tr><th class="fin-ck" data-a="finSelAll" data-v="comis"><input type="checkbox"${all?' checked':''} tabindex="-1" aria-label="Selecionar todos"></th><th>Data Venda</th><th>Data Pagamento</th><th>Profissional</th><th>Descrição Produto/Serviço</th><th class="num">Valor Vendedor</th><th>Ações</th></tr></thead><tbody>
+  ${L.map(r=>`<tr${sel.includes(r.id)?' class="fin-sel"':''}><td class="fin-ck" data-a="finSelOne" data-v="comis:${r.id}"><input type="checkbox"${sel.includes(r.id)?' checked':''} tabindex="-1" aria-label="Selecionar lançamento"></td><td>${dt(r.date)}</td><td>${r.paidAt?dt(r.paidAt):'—'}</td><td>${esc(r.prest||'—')}</td><td>${esc(r.desc||'—')}</td><td class="num"><b>${brl(comisValVend(r))}</b></td>
+   <td style="width:48px;text-align:center"><button type="button" class="ngd-ib" data-a="finMn" data-v="comis:${r.id}" aria-label="Mais opções" aria-expanded="${ui.finMenu&&ui.finMenu.id==='comis:'+r.id?'true':'false'}">⋮</button>${ui.finMenu&&ui.finMenu.id==='comis:'+r.id?`<div class="ng-menu" role="menu" style="position:fixed;right:${ui.finMenu.right}px;${ui.finMenu.pos};z-index:60"><button type="button" data-a="finPay" data-v="comis:${r.id}">${r.sit==='Paga'?'Reabrir':'Marcar paga'}</button><button type="button" data-a="comisEdit" data-v="${r.id}">Editar</button><button type="button" data-a="finDel" data-v="comis:${r.id}" style="color:#b42318">Excluir</button></div>`:''}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="5">Total</td><td class="num">${brl(tot)}</td><td></td></tr></tfoot></table></div>${pgBar(pgk,n,pg,pgs,list.length,'lançamento','lançamentos')}`}
+function vComis(){
+  const f=ui.ff.comis,recs=S.comis;
+  const prests=[...new Set(recs.map(r=>r.prest).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const nA=recs.filter(r=>r.sit!=='Paga').length,nP=recs.length-nA,tabs=`<div class="acts" style="margin-bottom:12px"><button class="btn ${ui.fa.comis==='a'?'pri':''}" data-a="finTab" data-v="comis:a">Em aberto (${nA})</button><button class="btn ${ui.fa.comis==='p'?'pri':''}" data-a="finTab" data-v="comis:p">Arquivadas (${nP})</button></div>`;
+  return `<div class="card"><div class="card-h"><h3>Comissões</h3><div class="acts"><button class="btn" data-a="finPrint" data-v="comis">Imprimir</button><button class="btn pri" data-a="comisNew">Lançar comissão</button></div></div>
+  ${tabs}<div class="filters" style="margin-bottom:12px">
+   <div class="fld" style="max-width:300px;flex:1 1 220px"><label>Pesquisar</label><input type="search" data-fq="comis" value="${esc(f.q)}" placeholder="Digite para pesquisar…" autocomplete="off"></div>
+   ${fldHtml('Data Inicial',`<input type="date" data-ff="comis.from" value="${esc(f.from)}">`)}
+   ${fldHtml('Data Final',`<input type="date" data-ff="comis.to" value="${esc(f.to)}">`)}
+   ${fldHtml('Profissional',`<select data-ff="comis.prest">${opts(prests.map(x=>[x,x]),f.prest,'Todos')}</select>`)}
+   <div class="fld"><label>&nbsp;</label><button class="btn" data-a="finClear" data-v="comis">Limpar filtros</button></div>
+  </div>
+  <div id="fin-tbl">${cTable()}</div></div>`}
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const WDS=['dom','seg','ter','qua','qui','sex','sáb'],WDL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const TECCOL={'Flávio':'#1f2328','Hiago':'#6b4fbb','Erikson':'#7d8790','Joaquim':'#e8730c','Célio':'#b5367a'},ENTCOL='#17348a';
@@ -2213,9 +2249,22 @@ function modalHtml(){
     </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm)}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Agora não</button><button class="btn pri" type="submit">Criar eventos</button></div></form>`}
   if(m.type==='finpdf'){
-    const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),tot=r2(list.reduce((a,r)=>a+finTot(r),0));
+    const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),arq=ui.fa[k]==='p',isC=k==='comis';
+    if(isC){
+      const tot=r2(list.reduce((a,r)=>a+comisValVend(r),0));
+      const flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Profissional: '+f.prest,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
+      body=`<h3>${c.title}</h3>
+      <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Relatório de Comissões · Mês de ${kmMesAno(f,list)[0]} de ${kmMesAno(f,list)[1]}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+      <div class="paper-b" style="font-size:12px"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)}</p>
+      ${list.length?`<table><thead><tr><th>Data Venda</th><th>Data Pagamento</th><th>Profissional</th><th>Descrição Produto/Serviço</th><th class="num">Valor Vendedor</th></tr></thead><tbody>
+      ${list.map(r=>`<tr><td>${dt(r.date)}</td><td>${r.paidAt?dt(r.paidAt):'—'}</td><td>${esc(r.prest||'—')}</td><td>${esc(r.desc||'—')}</td><td class="num">${brl(comisValVend(r))}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td colspan="4">${arq?'Total pago':'Total a receber'} (${list.length} ${list.length===1?'lançamento':'lançamentos'})</td><td class="num">${brl(tot)}</td></tr></tfoot></table>`:'<p>Nenhum lançamento encontrado.</p>'}</div></div>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão (folha na horizontal), respeitando os filtros.</p>
+      <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`
+    }else{
+    const tot=r2(list.reduce((a,r)=>a+finTot(r),0));
     const isK=k==='kms';
-    const arq=ui.fa[k]==='p',flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Profissional: '+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
+    const flt=['Aba: '+(arq?'Arquivadas (pagas)':'Em aberto'),f.from&&'De '+dt(f.from),f.to&&'até '+dt(f.to),f.prest&&'Profissional: '+f.prest,!isK&&f.farm&&'Fazenda: '+F(f.farm).name,f.q&&'Pesquisa: '+f.q].filter(Boolean).join(' · ')||'';
     body=`<h3>${c.title}</h3>
     <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${'Relatório de '+(isK?'Km Rodado':'Diária Técnica')+' · Mês de '+kmMesAno(f,list)[0]+' de '+kmMesAno(f,list)[1]}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b" style="font-size:12px"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)}</p>
@@ -2223,7 +2272,30 @@ function modalHtml(){
     ${list.map(r=>`<tr><td>${dt(r.date)}</td>${arq?`<td>${r.paidAt?dt(r.paidAt):'—'}</td>`:''}<td>${esc(r.prest||'—')}</td>${isK?`<td>${esc(r.orig||'—')}</td><td>${esc(r.dest||'—')}</td>`:`<td>${esc(F(r.farm).name)}</td>`}<td class="num">${fnum(r.qty)}</td><td class="num">${brl(r.unit)}</td><td class="num">${brl(finTot(r))}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="${(arq?4:3)+(isK?1:0)}">${arq?'Total pago':'Total a pagar'} (${list.length} ${list.length===1?'lançamento':'lançamentos'})</td><td class="num">${finQtd(k,list)}</td><td></td><td class="num">${brl(tot)}</td></tr></tfoot></table>`:'<p>Nenhum lançamento encontrado.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia do relatório para impressão (folha na horizontal), respeitando os filtros.</p>
-    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
+    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`
+    }}
+  if(m.type==='comis'){const rows=m.rows||[{}],edit=!!m.editId,profs=kmPrest();
+    const lines=rows.map((r,i)=>{
+      const tecs=[...profs,...(r.prest&&!profs.includes(r.prest)?[r.prest]:[])];
+      const total=finTot(r),liquido=comisLiquido(r),valVend=comisValVend(r),pctEmp=comisPctEmp(r),valEmp=comisValEmp(r);
+      return `<div class="line"><div class="line-h"><b>${edit?'Comissão':'Comissão '+(i+1)}</b>${rows.length>1?`<button type="button" class="btn sm dng" data-a="comisDelRow" data-v="${i}">Remover</button>`:''}</div><div class="form">
+      ${fldHtml('Data Venda',`<input name="date.${i}" type="date" value="${esc(r.date||today())}" required>`)}
+      ${fldHtml('Situação',`<select name="sit.${i}">${opts(SITS.map(x=>[x,x]),r.sit||'Aberta')}</select>`)}
+      ${fldHtml('Profissional',`<select name="prest.${i}" required>${opts(tecs.map(x=>[x,x]),r.prest,tecs.length?'Selecione…':'Nenhum profissional cadastrado')}</select>`)}
+      ${fldHtml('Descrição Produto/Serviço',`<input name="desc.${i}" type="text" value="${esc(r.desc||'')}" placeholder="O que foi vendido" autocomplete="off" required>`,'wide')}
+      ${fldHtml('Quantidade',`<input name="qty.${i}" type="number" min="0" step="any" inputmode="decimal" value="${r.qty??''}" required>`)}
+      ${fldHtml('Valor Unitário (R$)',`<input name="unit.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.unit??''}" required>`)}
+      ${fldHtml('Valor da Venda',`<input id="comis-total-${i}" readonly tabindex="-1" value="${brl(total)}" style="background:var(--navy-soft);font-weight:700">`)}
+      ${fldHtml('Comissão Bruta (R$)',`<input name="bruto.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.bruto??''}" required>`)}
+      ${fldHtml('Imposto (R$)',`<input name="imposto.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.imposto??'0'}">`)}
+      ${fldHtml('Despesas (R$)',`<input name="despesas.${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${r.despesas??'0'}">`)}
+      ${fldHtml('Comissão Líquida',`<input id="comis-liq-${i}" readonly tabindex="-1" value="${brl(liquido)}" style="background:var(--navy-soft);font-weight:700">`,'wide')}
+      ${fldHtml('% Vendedor',`<input name="pctVend.${i}" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${r.pctVend??'50'}" required>`)}
+      ${fldHtml('Valor Vendedor',`<input id="comis-vv-${i}" readonly tabindex="-1" value="${brl(valVend)}" style="background:var(--navy-soft);font-weight:700">`)}
+      ${fldHtml('% Empresa',`<input id="comis-pe-${i}" readonly tabindex="-1" value="${fnum(pctEmp)}">`)}
+      ${fldHtml('Valor Empresa',`<input id="comis-ve-${i}" readonly tabindex="-1" value="${brl(valEmp)}" style="background:var(--navy-soft);font-weight:700">`)}
+      </div>${edit?'':`<button type="button" class="btn sm" data-a="comisAddRow" data-v="${i}" style="margin-top:12px">+ Adicionar comissão</button>`}</div>`}).join('');
+    body=`<h3>${edit?'Editar':'Lançar'} comissão</h3>${err}<form data-form="comis" data-id="${m.editId||''}" novalidate>${lines}${foot(rows.length>1?'Salvar '+rows.length+' lançamentos':'Salvar')}</form>`}
   if(m.type==='fin'){const k=m.kind,c=FIN[k],rows=m.rows||[{}],isD=k==='diarias',isK=k==='kms',edit=!!m.editId;
     const tv=isK?kmPrest():diaristasFull();
     const lines=rows.map((r,i)=>{
@@ -2655,7 +2727,7 @@ function modalHtml(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor';
-  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'||m.type==='gf'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+  return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'||m.type==='comis'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'||m.type==='gf'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
 /* ---------- produtos ---------- */
@@ -3052,7 +3124,7 @@ const NAV=[
   {tab:'f-fatur',label:'Faturamento',icon:'coin'},
   {tab:'f-diarias',label:'Diárias Técnicas',icon:'list'},
   {tab:'f-kms',label:'Km Rodado',icon:'list'},
-  {tab:'f-comis',label:'Comissões Vendedores',icon:'list'}]},
+  {tab:'f-comis',label:'Comissões',icon:'list'}]},
  {id:'cfg',label:'Configurações',icon:'gear',panel:true,kids:[
   {grp:'Cadastro',icon:'gear',kids:[
    {tab:'cf-users',label:'Usuários',icon:'user',soon:true},
@@ -3660,6 +3732,10 @@ document.addEventListener('click',e=>{
    case 'agPurge':{const x=S.eventos_lixo.find(q=>q.id===v);if(!x)break;ask(`Excluir definitivamente o evento "${x.title}"? Não dá para desfazer.`,()=>{S.eventos_lixo=S.eventos_lixo.filter(q=>q.id!==v);done('Evento excluído definitivamente.')},{title:'Excluir definitivamente',ok:'Excluir definitivamente'});break}
    case 'finNew':ui.modal={type:'fin',kind:v,rows:[{date:today(),sit:'Aberta',qty:v==='diarias'?1:''}]};render();break;
    case 'finEdit':{ui.finMenu=null;const [k,id]=v.split(':');ui.modal={type:'fin',kind:k,editId:id,rows:[{...S[FIN[k].col].find(x=>x.id===id)}]};render();break}
+   case 'comisNew':ui.modal={type:'comis',rows:[{date:today(),sit:'Aberta',pctVend:'50',imposto:'0',despesas:'0'}]};render();break;
+   case 'comisEdit':{ui.finMenu=null;const id=v;ui.modal={type:'comis',editId:id,rows:[{...S.comis.find(x=>x.id===id)}]};render();break}
+   case 'comisAddRow':{comisCollect();const rs=ui.modal.rows,i=+v,p=rs[i]||{};rs.splice(i+1,0,{date:p.date||today(),sit:p.sit||'Aberta',pctVend:p.pctVend||'50',imposto:'0',despesas:'0'});render();goNew('#modal-root .line',i+1);break}
+   case 'comisDelRow':{comisCollect();ui.modal.rows.splice(+v,1);render();break}
    case 'loteAddRow':{const c=document.getElementById('lrows');c.insertAdjacentHTML('beforeend',loteRowHtml({},true));const rs=c.querySelectorAll('.lrow');const n=rs[rs.length-1].querySelector('[name=name]');if(n)n.focus();break}
    case 'loteDelRow':{const rw=b.closest('.lrow');if(rw)rw.remove();break}
    case 'finAddRow':{finCollect();const rs=ui.modal.rows,i=+v,p=rs[i]||{};rs.splice(i+1,0,{date:p.date||today(),sit:p.sit||'Aberta',prest:p.prest,farm:p.farm,unit:ui.modal.kind==='diarias'?p.unit:undefined,qty:ui.modal.kind==='diarias'?1:''});render();goNew('#modal-root .line',i+1);break}
@@ -3809,8 +3885,14 @@ document.addEventListener('input',e=>{
   if(t.closest&&t.closest('form[data-form=ev]')){const en=t.closest('form').elements.end;if(t.name==='end')t.dataset.touched='1';if(t.name==='date'&&en&&(!en.dataset.touched||en.value<t.value))en.value=t.value}
   if(t.dataset.agfs!==undefined){ui.ag.fs=t.value;const b=document.getElementById('ag-farmlist');if(b)b.innerHTML=agFarmList();return}
   if(t.dataset.agq){ui.ag.f.q=t.value;const b=document.getElementById('ag-list');if(b){b.innerHTML=agList();return}clearTimeout(window._agqT);window._agqT=setTimeout(()=>{render();const i=document.querySelector('[data-agq]');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}},300);return}
-  if(t.dataset.fq){const k=t.dataset.fq;ui.ff[k].q=t.value;const b=document.getElementById('fin-tbl');if(b)b.innerHTML=finTable(k);return}
+  if(t.dataset.fq){const k=t.dataset.fq;ui.ff[k].q=t.value;const b=document.getElementById('fin-tbl');if(b)b.innerHTML=(k==='comis'?cTable():finTable(k));return}
   if(t.name&&/^(qty|unit)\.\d+$/.test(t.name)&&t.closest&&t.closest('form[data-form=fin]')){const i=t.name.split('.')[1],f=t.closest('form').elements,o=document.getElementById('fin-total-'+i);if(o)o.value=brl(r2(Number(f['qty.'+i].value||0)*Number(f['unit.'+i].value||0)))}
+  if(t.name&&/^(qty|unit|bruto|imposto|despesas|pctVend)\.\d+$/.test(t.name)&&t.closest&&t.closest('form[data-form=comis]')){const i=t.name.split('.')[1],f=t.closest('form').elements,g=nm=>Number((f[nm+'.'+i]&&f[nm+'.'+i].value)||0),r={qty:g('qty'),unit:g('unit'),bruto:g('bruto'),imposto:g('imposto'),despesas:g('despesas'),pctVend:g('pctVend')};
+   const tEl=document.getElementById('comis-total-'+i);if(tEl)tEl.value=brl(finTot(r));
+   const lEl=document.getElementById('comis-liq-'+i);if(lEl)lEl.value=brl(comisLiquido(r));
+   const vEl=document.getElementById('comis-vv-'+i);if(vEl)vEl.value=brl(comisValVend(r));
+   const peEl=document.getElementById('comis-pe-'+i);if(peEl)peEl.value=fnum(comisPctEmp(r));
+   const veEl=document.getElementById('comis-ve-'+i);if(veEl)veEl.value=brl(comisValEmp(r))}
   if(t.dataset.q){ui.q[t.dataset.q]=t.value;const c=t.closest('.card');if(c){c.querySelectorAll('tbody tr').forEach(r=>{r.style.display=!t.value||nrm(r.textContent).includes(nrm(t.value))?'':'none'});const ft=c.querySelector('tfoot[data-ltot]');if(ft){let n=0,tt=0;c.querySelectorAll('tbody tr').forEach(r=>{if(r.style.display!=='none'){n++;tt+=+r.dataset.tot||0}});ft.querySelector('[data-n]').textContent=fmt(n);ft.querySelector('[data-w]').textContent=n===1?'lote':'lotes';ft.querySelector('[data-t]').textContent=fmt(tt)}}return}
   if(t.dataset.f){const [f,n]=t.dataset.f.split('.');ui.f[f][n]=t.value}
   if(t.dataset.pf){const [kd,i,k]=t.dataset.pf.split('.');ui.f['p'+kd].rows[+i][k]=t.value}
@@ -4195,6 +4277,21 @@ document.addEventListener('submit',e=>{
     rows.forEach(r=>{const qty=Number(r.qty),unit=Number(r.unit),rec={date:r.date,sit:r.sit==='Paga'?'Paga':'Aberta',prest:tc(r.prest),qty,unit,total:r2(qty*unit),...(isK?{orig:r.orig,dest:r.dest,farm:''}:{farm:r.farm})},old=id?arr.find(x=>x.id===id):null;
       if(rec.sit==='Paga')rec.paidAt=(old&&old.paidAt)||today();
       if(old){if(rec.sit!=='Paga')delete old.paidAt;Object.assign(old,rec)}else arr.push({id:nid(c.pre),...rec})});
+    return done(rows.length>1?rows.length+' lançamentos salvos.':'Lançamento salvo.')}
+  if(k==='comis'){
+    const id=form.dataset.id,rows=comisRead(form);
+    ui.modal.rows=rows;
+    for(let i=0;i<rows.length;i++){const r=rows[i],w=rows.length>1?'Comissão '+(i+1)+': ':'';
+      if(!r.date||!r.prest.trim()||!r.desc.trim())return modalErr(w+'informe a data, o profissional e a descrição.');
+      if(r.qty===''||!(Number(r.qty)>0))return modalErr(w+'informe a quantidade.');
+      if(r.unit===''||!(Number(r.unit)>=0))return modalErr(w+'informe o valor unitário.');
+      if(r.bruto===''||!(Number(r.bruto)>=0))return modalErr(w+'informe a comissão bruta.');
+      if(!(Number(r.pctVend)>=0)||Number(r.pctVend)>100)return modalErr(w+'informe o % do vendedor (0 a 100).')}
+    const arr=S.comis;
+    rows.forEach(r=>{const qty=Number(r.qty),unit=Number(r.unit),bruto=Number(r.bruto),imposto=Number(r.imposto)||0,despesas=Number(r.despesas)||0,pctVend=Number(r.pctVend),
+      rec={date:r.date,sit:r.sit==='Paga'?'Paga':'Aberta',prest:tc(r.prest),desc:r.desc.trim(),qty,unit,total:r2(qty*unit),bruto:r2(bruto),imposto:r2(imposto),despesas:r2(despesas),pctVend:r2(pctVend)},old=id?arr.find(x=>x.id===id):null;
+      if(rec.sit==='Paga')rec.paidAt=(old&&old.paidAt)||today();
+      if(old){if(rec.sit!=='Paga')delete old.paidAt;Object.assign(old,rec)}else arr.push({id:nid('c'),...rec})});
     return done(rows.length>1?rows.length+' lançamentos salvos.':'Lançamento salvo.')}
   if(k==='ngpick'){const n=(S.negs||[]).find(x=>x.id===form.dataset.id),id=fd.contact;if(!n)return done();if(!id||!S.contacts.some(c=>c.id===id))return modalErr('Selecione um contato do cadastro.');
     if(!n.contact)n.contact=id;else if(n.contact!==id&&!(n.extra||[]).includes(id))n.extra=[...(n.extra||[]),id];
