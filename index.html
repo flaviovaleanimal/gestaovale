@@ -1468,7 +1468,7 @@ document.addEventListener('click',e=>{if(tkU().colMenu&&!(e.target.closest&&e.ta
  switch(a){
   case 'modo':u.modo=v;u.selArq=[];break;
   case 'arqOpen':u.arqOpen=true;break;
-  case 'arqClose':u.arqOpen=false;u.selArq=[];u.bmemb=false;break;
+  case 'arqClose':u.arqOpen=false;u.selArq=[];u.bmemb=false;u.aq='';u.ade='';u.aate='';u.arqPg=0;break;
   case 'arqclrf':u.aq='';u.ade='';u.aate='';u.arqPg=0;break;
   case 'reabrir':{const t=S.tarefas.find(x=>x.id===v);t.feito=false;t.concluidaEm='';save();toast('Tarefa reaberta.');break}
   case 'novo':{if(!tkCols().length){toast('Crie uma coluna primeiro.');break}if(tkA()==='fat'){fatNovoCard();break}u.cOpen=false;u.editDesc=false;const id=nid('t');u.draft={id,...(tkA()?{area:tkA()}:{}),col:tkCols()[0].id,titulo:'',desc:'',membros:[],prazo:'',hora:'',rec:'',lemb:'',check:[],anexos:[],msgs:[]};u.sel=id;u.pop='';u.showChk=false;ui.modal={type:'tk'};break}
@@ -4294,7 +4294,7 @@ document.addEventListener('submit',e=>{
     S.movs=upd;return done('Movimentação atualizada. Estoque recalculado.')}
 });
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ui.modal&&!ui.confirm){const K=(typeof tkA==='function'&&tkA())?'fk':'tk',u=ui[K];if(u&&u.arqOpen){u.arqOpen=false;u.selArq=[];render();return}}if(e.key==='Escape'&&(ui.modal||ui.confirm)){ui.modal=null;ui.confirm=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ui.modal&&!ui.confirm){const K=(typeof tkA==='function'&&tkA())?'fk':'tk',u=ui[K];if(u&&u.arqOpen){u.arqOpen=false;u.selArq=[];u.bmemb=false;u.aq='';u.ade='';u.aate='';u.arqPg=0;render();return}}if(e.key==='Escape'&&(ui.modal||ui.confirm)){ui.modal=null;ui.confirm=null;render()}});
 matchMedia('(max-width:820px)').addEventListener('change',()=>{ui.drawer=false;render()});
 const NAVKEY='gv_nav';
 try{const n=JSON.parse(sessionStorage.getItem(NAVKEY)||'null');if(n&&typeof n.tab==='string'&&n.tab){const t0=ui.tab;ui.tab=n.tab;if(n.tk){tkU().modo=n.tk}if(n.fk){const t1=ui.tab;ui.tab='f-fatur';tkU().modo=n.fk;ui.tab=t1}try{render()}catch(e){ui.tab=t0;if(ui.tk)ui.tk.modo='quadro'}}}catch(e){}
