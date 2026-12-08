@@ -2675,7 +2675,7 @@ function modalHtml(){
     const f=F(ui.pfarm),sit=ui.estSit||'',list=pItems(ui.pfarm,ui.pcat,true).filter(o=>!sit||(sit==='zerado'?o.bal<=0:o.bal>0)).sort((a,b)=>(a.bal>0?0:1)-(b.bal>0?0:1)||pRank(a.p.name)-pRank(b.p.name)||a.p.name.localeCompare(b.p.name,'pt-BR',{sensitivity:'base'}));
     const te=r3(list.reduce((a,o)=>a+o.ent,0)),ts=r3(list.reduce((a,o)=>a+o.sai,0));
     body=`<h3>Relatório de estoque de produtos</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Estoque de produtos · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${ui.pcat?'<br>Categoria: '+esc(ui.pcat):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(f.name)} - Estoque de Produtos</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${ui.pcat?'<br>Categoria: '+esc(ui.pcat):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Produto</th><th>Categoria</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
     ${list.map(o=>`<tr><td>${esc(o.p.name)}${o.bal<=0?' (zerado)':''}</td><td>${esc(o.p.category)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="2">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(r3(te-ts))}</td></tr></tfoot></table>`:'<p>Nenhum produto em estoque.</p>'}</div></div>
@@ -2720,7 +2720,7 @@ function modalHtml(){
     const te=list.reduce((a,o)=>a+o.ent,0), ts=list.reduce((a,o)=>a+o.sai,0);
     const flt=[ui.fBreed&&'Raça: '+ui.fBreed,ui.fInd&&'Indicação: '+ui.fInd].filter(Boolean).join(' · ');
     body=`<h3>Relatório de estoque de sêmen</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Estoque de sêmen · ${esc(f.name)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(f.name)} - Estoque de Sêmen</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}${flt?'<br>'+esc(flt):''}</span></div>
     <div class="paper-b">${list.length?`<table><thead><tr><th>Reprodutor</th><th>Raça</th><th>Indicação</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
     ${list.map(o=>`<tr><td>${esc(o.name)}${o.bal<=0?' (zerado)':''}</td>
     <td>${esc(o.breed)}</td><td>${esc(o.ind)}</td><td class="num">${fmt(o.ent)}</td><td class="num">${fmt(o.sai)}</td><td class="num"><b>${fmt(o.bal)}</b></td></tr>`).join('')}
