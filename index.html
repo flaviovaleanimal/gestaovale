@@ -4328,9 +4328,10 @@ document.addEventListener('submit',e=>{
     const titulo=(fd.titulo||'').trim(),id=form.dataset.id;
     if(!titulo)return modalErr('Informe o título da negociação.');
     const rec={titulo,st:fd.st||NEG_ST[0],farm:fd.farm||'',contact:fd.contact||'',valor:tkParseV(fd.valor)||0,resp:fd.resp===undefined?tkMe():(fd.resp||''),retorno:fd.retorno||'',obs:(fd.obs||'').trim()};
-    S.negs=S.negs||[];const old=id&&S.negs.find(x=>x.id===id);
-    if(old){if(old.st!==rec.st){rec.ord=Date.now();negLog(old,'moveu de "'+old.st+'" para "'+rec.st+'"')}Object.assign(old,rec)}else S.negs.push({id:nid('ng'),ord:Date.now(),criado:today(),hist:[{h:Date.now(),a:tkMe(),t:'criou a negociação em "'+rec.st+'"'}],...rec});
+    S.negs=S.negs||[];const old=id&&S.negs.find(x=>x.id===id);let newId='';
+    if(old){if(old.st!==rec.st){rec.ord=Date.now();negLog(old,'moveu de "'+old.st+'" para "'+rec.st+'"')}Object.assign(old,rec)}else{newId=nid('ng');S.negs.push({id:newId,ord:Date.now(),criado:today(),hist:[{h:Date.now(),a:tkMe(),t:'criou a negociação em "'+rec.st+'"'}],...rec})}
     if(ui.ngAgain&&!old){ui.ngAgain=false;save();ui.modal={type:'neg',data:{st:rec.st}};render();return toast('Negociação criada.')}
+    if(newId){ui.tab='negociacoes';ui.ngV=newId;ui.ngOrc=false;ui.ngDm=false}
     return done('Negociação salva.')}
   if(k==='contact'){
     const name=(fd.name||'').trim(),id=form.dataset.id,email=(fd.email||'').trim(),viaFn=fd.vinculo==='fornecedor';
