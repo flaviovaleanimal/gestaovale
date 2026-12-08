@@ -2727,7 +2727,7 @@ function modalHtml(){
     </tbody><tfoot><tr><td colspan="3">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(te-ts)}</td></tr></tfoot></table>`:'<p>Nenhum sêmen em estoque.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
-  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor';
+  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor'||m.type==='neg';
   return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'||m.type==='comis'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'||m.type==='gf'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
