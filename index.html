@@ -2083,7 +2083,7 @@ function vEMov(){
   const h=ui.hm,t=ui.emT||'',it=ui.emItem||'',list=emList();
   const {n,pg,pgs}=pgSt('em',list.length),L=list.slice((pg-1)*n,pg*n);
   const seg=(v,l)=>`<button class="btn sm${t===v?' pri':''}" data-a="emT" data-v="${v}" aria-pressed="${t===v}">${l}</button>`;
-  const items=[...(t==='p'?[]:S.breeders.map(b=>['s:'+b.id,b.name+' (sêmen)'])),...(t==='s'?[]:S.products.map(x=>['p:'+x.id,x.name]))].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR',{sensitivity:'base'}));
+  const items=[...(t==='p'?[]:S.breeders.filter(b=>!h.farm||S.movs.some(m=>m.farm===h.farm&&m.b===b.id)).map(b=>['s:'+b.id,b.name+' (sêmen)'])),...(t==='s'?[]:S.products.filter(x=>!h.farm||S.pmovs.some(m=>m.farm===h.farm&&m.product===x.id)).map(x=>['p:'+x.id,x.name]))].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR',{sensitivity:'base'}));
   const pill=m=>`<span class="pill ${m.type==='entrada'?'in':'out'}">${m.type==='entrada'?'Entrada':'Saída'}</span>`;
   const rows=L.map(o=>{const m=o.m,s=o.k==='s',e=m.type==='entrada';
     return `<tr><td>${dt(m.date)}</td><td><b>${esc(s?B(m.b).name:PR(m.product).name)}</b></td><td>${esc(F(m.farm).name)}</td><td>${s?esc(T(m.tank).name):(m.loc?esc(m.loc.toUpperCase()):'<span class="muted">—</span>')}</td><td>${s?'Sêmen':'Produto'}</td><td>${pill(m)}</td><td class="num ${e?'in-t':'out-t'}">${e?'+':'−'}${fmt(m.qty)}${s?' doses':''}</td>
@@ -2111,7 +2111,7 @@ function vMovs(){
    ${fldHtml('Data final',`<input type="date" data-m="to" value="${h.to}">`)}
    ${sub==='hist'?fldHtml('Tipo',`<select data-m="type">${opts([['entrada','Entrada'],['saida','Saída']],h.type,'Todos')}</select>`):''}
    ${fldHtml('Fazenda',`<select data-m="farm">${opts(FZ().map(x=>[x.id,x.name]),h.farm,'Todas')}</select>`)}
-   ${fldHtml('Reprodutor',`<select data-m="breeder">${opts(az(S.breeders.map(x=>[x.id,x.name])),h.breeder,'Todos')}</select>`)}
+   ${fldHtml('Reprodutor',`<select data-m="breeder">${opts(az(S.breeders.filter(x=>!h.farm||S.movs.some(m=>m.farm===h.farm&&m.b===x.id)).map(x=>[x.id,x.name])),h.breeder,'Todos')}</select>`)}
   </div><div class="tw">${movTable(list,true)}</div></div>`;
 }
 
@@ -2853,7 +2853,7 @@ function vPMovs(){
    ${fldHtml('Data final',`<input type="date" data-pm="to" value="${h.to}">`)}
    ${fldHtml('Tipo',`<select data-pm="type">${opts([['entrada','Entrada'],['saida','Saída']],h.type,'Todos')}</select>`)}
    ${fldHtml('Fazenda',`<select data-pm="farm">${opts(FZ().map(x=>[x.id,x.name]),h.farm,'Todas')}</select>`)}
-   ${fldHtml('Produto',`<select data-pm="product">${opts(az(S.products.map(x=>[x.id,x.name])),h.product,'Todos')}</select>`)}
+   ${fldHtml('Produto',`<select data-pm="product">${opts(az(S.products.filter(x=>!h.farm||S.pmovs.some(m=>m.farm===h.farm&&m.product===x.id)).map(x=>[x.id,x.name])),h.product,'Todos')}</select>`)}
   </div><div class="tw">${pmovTable(pmList(),true)}</div></div>`;
 }
 function pEntradaFields(){
@@ -3967,9 +3967,9 @@ document.addEventListener('change',e=>{
     const li=+r.liters||0,vl=+r.vlitro||0;r.total=li&&vl?r2(li*vl):0;render()}
   if(d.s){ui[d.s]=t.value;render()}
   if(d.h){ui.hist[d.h]=t.value;render()}
-  if(d.m){ui.hm[d.m]=t.value;render()}
-  if(d.pm){ui.pm[d.pm]=t.value;render()}
-  if(d.em){const k=d.em;if(k==='item')ui.emItem=t.value;else{ui.hm[k]=t.value;ui.pm[k]=t.value}render()}
+  if(d.m){ui.hm[d.m]=t.value;if(d.m==='farm')ui.hm.breeder='';render()}
+  if(d.pm){ui.pm[d.pm]=t.value;if(d.pm==='farm')ui.pm.product='';render()}
+  if(d.em){const k=d.em;if(k==='item')ui.emItem=t.value;else{ui.hm[k]=t.value;ui.pm[k]=t.value;if(k==='farm')ui.emItem=''}render()}
   if(d.impfile&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{const ta=document.querySelector('textarea[name=json]');if(ta)ta.value=String(r.result)};r.readAsText(t.files[0])}
   if(d.lf){ui.lf[d.lf]=t.value;render()}
   if(d.cf){ui.cf[d.cf]=t.value;render()}
