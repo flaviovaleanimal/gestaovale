@@ -3235,9 +3235,7 @@ const negTipoL=n=>negTipo(n)==='semen'?'Sêmen':'Serviço';
 const negSemOpts=()=>(S.breeders||[]).filter(b=>!b.inativo).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'}));
 const negFatCard=n=>n.fat?S.tarefas.find(x=>x.id===n.fat):null;
 function negFatSend(n){const cols=S.tcols.filter(x=>x.area==='fat').sort((a,b)=>(a.ord||0)-(b.ord||0));if(!cols.length){toast('Crie uma coluna no Faturamento primeiro.');return false}
-  const L=(n.orc||[]).filter(l=>l.nome||+l.vu),f=n.farm?F(n.farm):null,ct=S.contacts.find(c=>c.id===n.contact),tp=negTipoL(n);
-  const desc=['PROPOSTA DE '+tp.toUpperCase()+' — origem: negociação "'+n.titulo+'"','Cliente: '+(ct?ct.name:'—')+' · Fazenda: '+(f?f.name:'—'),'Responsável: '+(n.orcResp||n.resp||'—'),'','Itens:',...L.map(l=>'• '+nomeFmt(l.nome)+(l.desc?' ('+l.desc+')':'')+' — '+(+l.qtd||0)+' × '+brl(negTipo(n)==='semen'&&+l.vo>0?l.vo:l.vu)+' = '+brl(negLn(n,l))),'','Total: '+brl(negTotOf(n)),'Condições de pagamento: '+(n.orcPag||'—')].join('\n');
-  const c={id:nid('t'),area:'fat',col:cols[0].id,titulo:n.titulo,desc,membros:[],anexos:(n.anexos||[]).map(a=>({...a})),valor:negTotOf(n),prazo:'',hora:'',rec:'',lemb:'',check:[],msgs:[],fatNeg:n.id,movEm:Date.now()};
+  const c={id:nid('t'),area:'fat',col:cols[0].id,titulo:n.titulo,desc:'',membros:[],anexos:(n.anexos||[]).map(a=>({...a})),valor:negTotOf(n),prazo:'',hora:'',rec:'',lemb:'',check:[],msgs:[],fatNeg:n.id,movEm:Date.now()};
   tkLog(c,'criou este cartão a partir da negociação "'+n.titulo+'"');S.tarefas.push(c);n.fat=c.id;n.fatEm=today();negLog(n,'enviou o orçamento para o faturamento');save();return true}
 const negTotOrc=n=>(n.orc||[]).reduce((a,l)=>a+(+l.qtd||0)*(+l.vu||0),0);
 const negLOf=l=>(+l.qtd||0)*((+l.vo>0)?+l.vo:(+l.vu||0));
