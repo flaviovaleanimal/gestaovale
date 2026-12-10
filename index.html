@@ -288,7 +288,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .tk-chat .tk-send{display:block}.tk-ed{position:relative;border:2px solid var(--navy);border-radius:8px;background:var(--surface)}.tk-tbar{display:flex;align-items:center;gap:2px;padding:4px 6px;border-bottom:1px solid var(--line)}.tk-tbar button,.tk-clip{min-width:34px;min-height:34px;border:0;background:transparent;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit;display:inline-flex;align-items:center;justify-content:center}.tk-tbar button:hover,.tk-clip:hover{background:var(--bg)}.tk-clip{margin-left:auto}
 .tk-ed textarea{display:block;width:100%;box-sizing:border-box;border:0;outline:0;resize:none;min-height:60px;padding:10px;background:transparent;color:var(--ink);font:inherit;overflow:hidden}.tk-sendbar{margin:8px 0 2px}.tk-sendbar .btn[disabled]{opacity:.5;cursor:not-allowed}
 .tk-msg ul{margin:4px 0;padding-left:18px}.tk-edit textarea{flex:1 1 100%;min-width:0;box-sizing:border-box;border:1px solid var(--navy);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink);font:inherit;resize:vertical}
-.modal.tk-m{position:relative}.tk-close{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}.tk-close:hover{background:var(--line)}
+.modal.tk-m{position:relative}.modal.tk-m.tk-filedrag:after{content:'Solte para anexar';position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--navy) 10%,transparent);border:2px dashed var(--navy);border-radius:12px;font-weight:700;font-size:18px;color:var(--navy);pointer-events:none}.tk-close{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}.tk-close:hover{background:var(--line)}
 .modal.tk-m .tk-mg{min-height:calc(100vh - 100px)}.tk-dph,.tk-cph{box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);padding:10px;cursor:text}.tk-dph{min-height:56px}.tk-cph{min-height:40px;padding:9px 12px;box-shadow:0 1px 2px rgba(20,33,61,.1)}.tk-dph:hover,.tk-cph:hover{border-color:var(--navy)}.tk-ed textarea{min-height:60px}.tk-chat .tk-msg{display:block;width:100%;box-sizing:border-box;padding:10px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-radius:8px}.tk-chat .tk-ev>div{flex:1;min-width:0}.tk-ed{background:var(--surface)}
 .tk-edd{margin-bottom:0}.tk-edd .tk-desc{border:0;border-radius:0;min-height:44px}.tk-dview{padding:8px 10px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.tk-dview:hover{background:var(--bg)}.tk-ul{margin:4px 0;padding-left:20px}.tk-ul.dash{list-style:'– '}.tk-ul.bol{list-style:disc}
 .tk-de{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tk-dbox{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.tk-dbox:hover{border-color:var(--navy)}.tk-st{font-style:normal;font-weight:700;font-size:12px;padding:2px 8px;border-radius:4px;color:#fff}.tk-st.late{background:#c0392b}.tk-st.done{background:#1d8a5b}.tk-st.em{background:#2f5fc4}.tk-b.tkst-late{background:#fbe9e1;border-color:#f0c8b8;color:#a4401f}.tk-b.tkst-em{background:#e3ecfb;border-color:#c3d3f1;color:#1f4aa8}.tk-b.tkst-done{background:#e2f3ea;border-color:#bfe0cf;color:#1d6b4a}.tk-chv{color:var(--muted)}
@@ -1575,8 +1575,19 @@ document.addEventListener('click',e=>{if(tkU().colMenu&&!(e.target.closest&&e.ta
   case 'delCard':{u.menu=false;const t=tkCur();if(u.draft&&u.draft.id===t.id){u.draft=null;u.sel=null;ui.modal=null;break}return ask(`Remover a tarefa "${t.titulo||'sem nome'}"?`,()=>{{const ps=(t.anexos||[]).filter(a=>a.p).map(a=>a.p);if(ps.length&&window.GS_CLOUD&&GS_CLOUD.remove)GS_CLOUD.remove(ps).catch(()=>{})}S.tarefas=S.tarefas.filter(x=>x.id!==t.id);u.sel=null;done('Tarefa removida.')},{ok:'Remover'})}
   default:return}
  render()});
+function tkAddFiles(c,fs,doSave){fs=fs.filter(Boolean);if(!fs.length)return;const cloud=!!(DB&&window.GS_CLOUD&&GS_CLOUD.upload),lim=cloud?10485760:1572864;let n=fs.length;const res=[];
+ const fin=()=>{if(!--n){res.filter(Boolean).forEach(x=>(c.anexos=c.anexos||[]).push(x));if(doSave)save();render()}};
+ fs.forEach((f,fi)=>{if(f.size>lim){toast('"'+f.name+'" passa de '+(cloud?'10':'1,5')+' MB.');fin();return}
+  if(cloud){toast('Enviando "'+f.name+'"…');const path=c.id+'/'+Date.now().toString(36)+'-'+f.name.replace(/[^\w.\-]+/g,'_');
+   GS_CLOUD.upload(path,f).then(()=>{res[fi]={n:f.name,s:f.size,p:path,m:f.lastModified||Date.now()};toast('Anexo enviado.')}).catch(()=>toast('Não foi possível enviar "'+f.name+'".')).finally(fin)}
+  else{const r=new FileReader();r.onload=()=>{res[fi]={n:f.name,s:f.size,d:r.result,m:f.lastModified||Date.now()};fin()};r.onerror=fin;r.readAsDataURL(f)}})}
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tkf==='colname'&&e.key==='Enter'){e.preventDefault();t.blur()}});
 document.addEventListener('click',e=>{const u=tkU();if(u.calOpen&&!(e.target.closest&&e.target.closest('.tk-calw'))){u.calOpen=false;render()}});
+/* arrastar arquivos do computador para dentro do cartão (anexo) */
+const tkIsFileDrag=e=>e.dataTransfer&&[...e.dataTransfer.types||[]].includes('Files');
+document.addEventListener('dragover',e=>{const m=e.target.closest&&e.target.closest('.tk-m');if(!m||!tkIsFileDrag(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';m.classList.add('tk-filedrag')});
+document.addEventListener('dragleave',e=>{const m=e.target.closest&&e.target.closest('.tk-m');if(!m)return;if(m.contains(e.relatedTarget))return;m.classList.remove('tk-filedrag')});
+document.addEventListener('drop',e=>{const m=e.target.closest&&e.target.closest('.tk-m');if(!m||!tkIsFileDrag(e))return;e.preventDefault();m.classList.remove('tk-filedrag');const c=tkCur();if(!c)return;const u=tkU();tkAddFiles(c,[...e.dataTransfer.files],!(u.draft&&u.draft.id===c.id))});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.tkf;if(!k)return;if(k==='fqtop')return;const u=tkU(),c=tkCur();
  if(k==='fresp')u.resp=t.value;else if(k==='fper')u.per=t.value;else if(k==='fst')u.st=t.value;else if(k==='fde')u.de=t.value;else if(k==='fcol')u.col=t.value;else if(k==='fsem')u.semResp=t.checked;else if(k==='fanx')u.anx=t.checked;else if(k==='fq')u.q=t.value.trim();else if(k==='fate')u.ate=t.value;
  else if(k==='colname'){const col=S.tcols.find(x=>x.id===t.dataset.v);const n=t.value.trim();if(col&&n){col.nome=n;save()}else if(col)t.value=col.nome;return render()}
@@ -1592,12 +1603,7 @@ document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.t
   if(!(u.draft&&u.draft.id===c.id))save();if(t.checked){ui.modal=null;u.sel=null;toast('Tarefa concluída e arquivada.')}return render()}
   else if(k==='desc'){c.desc=t.value;if(!(u.draft&&u.draft.id===c.id))save();return}
   else if(k==='chk'){c.check[+t.dataset.v].ok=t.checked}
-  else if(k==='file'){const fs=[...t.files];t.value='';if(!fs.length)return;const cloud=!!(DB&&window.GS_CLOUD&&GS_CLOUD.upload),lim=cloud?10485760:1572864;let n=fs.length;const res=[];
-   const fin=()=>{if(!--n){res.filter(Boolean).forEach(x=>(c.anexos=c.anexos||[]).push(x));if(!(u.draft&&u.draft.id===c.id))save();render()}};
-   fs.forEach((f,fi)=>{if(f.size>lim){toast('"'+f.name+'" passa de '+(cloud?'10':'1,5')+' MB.');fin();return}
-    if(cloud){toast('Enviando "'+f.name+'"…');const path=c.id+'/'+Date.now().toString(36)+'-'+f.name.replace(/[^\w.\-]+/g,'_');
-     GS_CLOUD.upload(path,f).then(()=>{res[fi]={n:f.name,s:f.size,p:path,m:f.lastModified||Date.now()};toast('Anexo enviado.')}).catch(()=>toast('Não foi possível enviar "'+f.name+'".')).finally(fin)}
-    else{const r=new FileReader();r.onload=()=>{res[fi]={n:f.name,s:f.size,d:r.result,m:f.lastModified||Date.now()};fin()};r.onerror=fin;r.readAsDataURL(f)}});return}
+  else if(k==='file'){const fs=[...t.files];t.value='';tkAddFiles(c,fs,!(u.draft&&u.draft.id===c.id));return}
   if(!(u.draft&&u.draft.id===c.id))save()}
  render()});
 function recSync(){const f=document.querySelector('form[data-form=rec]');if(!f||!ui.rv)return null;const r=ui.rv.r||(ui.rv.r={});
