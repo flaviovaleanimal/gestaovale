@@ -650,7 +650,7 @@ const ATIVS=['IMPLANTADAS','RETIRADAS','INSEMINADAS','DIAGNÓSTICO DA IATF','DIA
 const SIGLAS=['IATF','CIDR','PGF','ECG','GNRH','FSH','BVD','IBR','PCR','DNA','FIV','TIAI','TE','FIV'];
 const nomeFmt=v=>{const peq=['da','de','di','do','du','das','dos','e'];let k=0;return String(v||'').trim().replace(/\s+/g,' ').split(' ').map(t=>{const first=k++===0;if(/\d/.test(t))return /^\d+([.,]\d+)?[A-Za-z]{1,3}$/.test(t)?t.toLowerCase():t;return t.split(/([-\/()])/).map(w=>{if(!/[A-Za-zÀ-ÿ]/.test(w))return w;const l=w.toLowerCase();if(!first&&peq.includes(l))return l;if(w===w.toUpperCase()&&!peq.includes(l)&&(w.length===2||SIGLAS.includes(w)))return w;return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()}).join('')}).join(' ')};
 const tc=v=>String(v||'').trim().toLowerCase().replace(/(^|[\s\-\/])([^\s\-\/])/g,(m,a,b)=>a+b.toUpperCase());
-const CIDADES=['ÁGUA BOA','BARRA DO GARÇAS','NOVA XAVANTINA','NOVA NAZARÉ','COCALINHO','RIBEIRÃO CASCALHEIRA','CANARANA','CAMPINÁPOLIS','NOVO SÃO JOAQUIM','PARANATINGA','ARAGUAIANA','SÃO JOSÉ XINGU'].map(tc).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const CIDADES=['ÁGUA BOA','BARRA DO GARÇAS','NOVA XAVANTINA','NOVA NAZARÉ','COCALINHO','RIBEIRÃO CASCALHEIRA','CANARANA','CAMPINÁPOLIS','NOVO SÃO JOAQUIM','PARANATINGA','ARAGUAIANA','SÃO JOSÉ XINGU','VILA RICA'].map(tc).sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const cityOpts=cur=>[...CIDADES,...(cur&&!CIDADES.includes(cur)?[cur]:[])].map(x=>[x,x]);
 const loteFmt=v=>String(v==null?'':v).replace(/[A-Za-zÀ-ÿ]+/g,w=>w.length>3&&w===w.toUpperCase()?w.charAt(0)+w.slice(1).toLowerCase():w);
 const loteTxt=v=>{const l=S.lotes.find(x=>x.id===v);return String(l?l.name:(v||'')).toUpperCase()};
