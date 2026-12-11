@@ -1896,10 +1896,11 @@ function vEstoque(){
   }
   const f=F(ui.farm), flt={breed:ui.fBreed,ind:ui.fInd}, list=items(ui.farm,flt);
   const te=list.reduce((a,o)=>a+o.ent,0), ts=list.reduce((a,o)=>a+o.sai,0);
+  const racasFz=[...new Set(S.movs.filter(m=>m.farm===ui.farm&&m.type==='entrada').map(m=>B(m.b).breed))].filter(Boolean);
   return `<div class="card"><div class="card-h"><div><button class="btn sm" data-a="back">← Voltar às fazendas</button><h2 style="margin-top:10px">${esc(f.name)}</h2></div>
     <button class="btn pri" data-a="pdf">Imprimir PDF</button></div>
     <div class="filters" style="margin-bottom:12px">
-      ${fldHtml('Raça',`<select data-s="fBreed">${opts(BREEDS.map(x=>[x,x]),ui.fBreed,'Todas')}</select>`)}
+      ${fldHtml('Raça',`<select data-s="fBreed">${opts(az(racasFz.map(x=>[x,x])),ui.fBreed,'Todas')}</select>`)}
       ${fldHtml('Indicação',`<select data-s="fInd">${opts(INDS.map(x=>[x,x]),ui.fInd,'Todas')}</select>`)}
     </div>
     <div class="tw">${list.length?`<table><thead><tr><th>Reprodutor</th><th>Raça</th><th>Indicação</th><th>Unidade</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th></tr></thead><tbody>
