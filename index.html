@@ -1467,7 +1467,7 @@ function tkPrintHtml(){
   return `<div class="ov"><div class="modal xl" role="dialog" aria-modal="true"><h3>Lista de tarefas</h3>
    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Lista de Tarefas</span></div><span>Emitido em ${new Date().toLocaleDateString('pt-BR')}</span></div>
    <div class="paper-b"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)} &nbsp; <b>Total:</b> ${rows.length}</p>
-   ${rows.length?`<table><thead><tr>${tkA()?'':'<th>Prazo</th>'}<th>Tarefa</th><th>Coluna</th><th>Responsáveis</th><th>Situação</th></tr></thead><tbody>${rows.map(t=>{const c=S.tcols.find(x=>x.id===t.col),ck=t.check||[];return `<tr>${tkA()?'':`<td>${t.prazo?dt(t.prazo):'—'}</td>`}<td>${esc(t.titulo)}</td><td>${esc(c?c.nome:'')}</td><td>${esc((t.membros||[]).join(', ')||'—')}</td><td>${tkSt(t)[0]}</td></tr>`}).join('')}</tbody></table>`:'<p>Nenhuma tarefa com esses filtros.</p>'}</div></div>
+   ${rows.length?`<table><thead><tr>${tkA()?'':'<th>Prazo</th>'}<th>Tarefa</th><th>Responsáveis</th><th>Situação</th></tr></thead><tbody>${rows.map(t=>{return `<tr>${tkA()?'':`<td>${t.prazo?dt(t.prazo):'—'}</td>`}<td>${esc(t.titulo)}</td><td>${esc((t.membros||[]).join(', ')||'—')}</td><td>${tkSt(t)[0]}</td></tr>`}).join('')}</tbody></table>`:'<p>Nenhuma tarefa com esses filtros.</p>'}</div></div>
    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-tk="tkprintgo">Imprimir / Salvar como PDF</button></div></div></div>`}
 function tkPatch(){
   const old=document.querySelector('#app .card');if(!old||ui.tab!=='tarefas'){render();return}
@@ -1511,7 +1511,7 @@ document.addEventListener('click',e=>{if(tkU().colMenu&&!(e.target.closest&&e.ta
   case 'reabrir':{const t=S.tarefas.find(x=>x.id===v);t.feito=false;t.concluidaEm='';save();toast('Tarefa reaberta.');break}
   case 'novo':{if(!tkCols().length){toast('Crie uma coluna primeiro.');break}if(tkA()==='fat'){fatNovoCard();break}u.cOpen=false;u.editDesc=false;const id=nid('t');u.draft={id,...(tkA()?{area:tkA()}:{}),col:tkCols()[0].id,titulo:'',desc:'',membros:[],prazo:'',hora:'',rec:'',lemb:'',check:[],anexos:[],msgs:[]};u.sel=id;u.pop='';u.showChk=false;ui.modal={type:'tk'};break}
   case 'tkprint':ui.modal={type:'tkprint'};render();return
-  case 'tkprintgo':{const o=document.title;document.title='Lista de Tarefas';window.print();document.title=o;return}
+  case 'tkprintgo':{const o=document.title;document.title=(u.resp!=='Todos'?u.resp:tkMe())+' - Lista de Tarefas '+today().split('-').reverse().join('.');window.print();document.title=o;return}
   case 'busca':{const i=document.querySelector('[data-tkf=fqtop]');if(i)i.focus();return}
   case 'buscaX':u.q='';u.focusQ=true;break;
   case 'pdatas':u.pop=u.pop==='datas'?'':'datas';u.calM='';u.calOpen=false;break;
