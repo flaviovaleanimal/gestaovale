@@ -1467,7 +1467,7 @@ function tkPrintHtml(){
   return `<div class="ov"><div class="modal xl" role="dialog" aria-modal="true"><h3>Lista de tarefas</h3>
    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Lista de Tarefas</span></div><span>Emitido em ${new Date().toLocaleDateString('pt-BR')}</span></div>
    <div class="paper-b"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)} &nbsp; <b>Total:</b> ${rows.length}</p>
-   ${rows.length?`<table><thead><tr>${tkA()?'':'<th>Prazo</th>'}<th>Tarefa</th><th>Responsáveis</th><th>Situação</th></tr></thead><tbody>${rows.map(t=>{return `<tr>${tkA()?'':`<td>${t.prazo?dt(t.prazo):'—'}</td>`}<td>${esc(t.titulo)}</td><td>${esc((t.membros||[]).join(', ')||'—')}</td><td>${tkSt(t)[0]}</td></tr>`}).join('')}</tbody></table>`:'<p>Nenhuma tarefa com esses filtros.</p>'}</div></div>
+   ${rows.length?`<table><thead><tr>${tkA()?'':'<th>Prazo</th>'}<th>Tarefa</th></tr></thead><tbody>${rows.map(t=>{return `<tr>${tkA()?'':`<td>${t.prazo?dt(t.prazo):'—'}</td>`}<td>${esc(t.titulo)}</td></tr>`}).join('')}</tbody></table>`:'<p>Nenhuma tarefa com esses filtros.</p>'}</div></div>
    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-tk="tkprintgo">Imprimir / Salvar como PDF</button></div></div></div>`}
 function tkPatch(){
   const old=document.querySelector('#app .card');if(!old||ui.tab!=='tarefas'){render();return}
