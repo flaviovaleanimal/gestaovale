@@ -32,8 +32,6 @@ Esqueceu a senha? Em **Authentication > Users** clique no usuário e crie uma no
 3. **Settings > Pages > Build and deployment**: *Source* = **Deploy from a branch**, *Branch* = **main** e pasta **/(root)** > **Save**.
 4. Em 1 a 2 minutos o endereço aparece no topo da página (ex.: `https://seu-usuario.github.io/gestao-vale-animal/`). Esse é o link da equipe.
 
-(Se preferir Netlify: **Deploy manually** e arraste a pasta. Os passos 1 e 2 são iguais.)
-
 ## Primeiro teste (faça antes de passar o link)
 1. Abra o link: deve aparecer **somente a tela de login**.
 2. Entre com um usuário criado no Passo 2.
