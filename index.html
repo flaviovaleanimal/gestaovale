@@ -3051,13 +3051,20 @@ function vCfgProc(){
    <td><div class="acts"><button class="btn sm" data-a="editProc" data-v="${c.id}">Editar</button><button class="btn sm dng" data-a="delProc" data-v="${c.id}">Excluir</button></div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum procedimento cadastrado. Clique em Cadastrar procedimento.')}</div></div>`}
 function vCfgAgendas(){
-  const list=profNames();
-  return `<div class="card"><div class="card-h"><h3>Agendas</h3></div>
-  <p class="muted" style="margin:0 0 12px">Cor de cada Agenda Profissional usada no Calendário. Para adicionar, renomear ou remover alguém da lista, use Contatos › Profissionais.</p>
-  <div class="tw">${list.length?`<table><thead><tr><th>Agenda (Profissional)</th><th>Cor</th><th>Ações</th></tr></thead><tbody>
-  ${list.map(t=>`<tr><td><b>${esc(t)}</b></td><td><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:4px;background:${esc(tecCol(t))};display:inline-block;border:1px solid rgba(0,0,0,.15)"></i>${esc(tecCol(t))}</span></td>
-   <td><button type="button" class="btn sm" data-a="agCorMenu" data-v="${esc(t)}">Editar cor</button></td></tr>`).join('')}
-  </tbody></table>`:empty('Nenhum profissional cadastrado. Cadastre em Contatos › Profissionais.')}</div></div>${agCorPop()}${agCorDlg()}`}
+  const f=ui.agf||(ui.agf={tipo:''});
+  const base=(S.profs&&S.profs.length)?S.profs:AGTEC_DEF.map(n=>({id:'_df_'+n,name:n,ativo:true}));
+  const all=base.filter(p=>firstName(p.name));
+  const flt=all.filter(p=>!f.tipo||(f.tipo==='Ativo'?p.ativo!==false:p.ativo===false));
+  const list=flt.slice().sort((a,b)=>((a.ativo===false)===(b.ativo===false)?0:a.ativo===false?1:-1)||firstName(a.name).localeCompare(firstName(b.name),'pt-BR',{sensitivity:'base'}));
+  return `<div class="card"><div class="card-h"><h3>Agendas</h3><button class="btn pri" data-a="newProf">Cadastrar agenda</button></div>
+  <p class="muted" style="margin:0 0 12px">Cada agenda é um profissional do Calendário. A mesma lista aparece em Contatos › Profissionais.</p>
+  ${all.length?`<div class="filters" style="margin-bottom:12px">${fldHtml('Situação',`<select data-agf="tipo">${opts([['Ativo','Ativo'],['Inativo','Inativo']],f.tipo,'Todos')}</select>`)}</div>`:''}
+  <div class="tw">${list.length?`<table><thead><tr><th>Agenda (Profissional)</th><th>Cor</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
+  ${list.map(p=>{const t=firstName(p.name),df=String(p.id).startsWith('_df_');
+   return `<tr><td><b>${esc(t)}</b></td><td><button type="button" class="ngd-lk" data-a="agCorMenu" data-v="${esc(t)}" title="Trocar cor"><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:4px;background:${esc(tecCol(t))};display:inline-block;border:1px solid rgba(0,0,0,.15)"></i>${esc(tecCol(t))}</span></button></td>
+   <td>${df?`<span class="muted" style="font-size:13px">—</span>`:`<div class="sw-row"><label class="sw"><input type="checkbox" data-a="profAtivo" data-v="${p.id}"${p.ativo===false?'':' checked'}><span class="sw-tr"></span></label><span class="sw-lbl">${p.ativo===false?'Inativo':'Ativo'}</span></div>`}</td>
+   <td>${df?'':`<div style="position:relative"><button type="button" class="ngd-dots" data-a="pfDm" data-v="${p.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.pfDm===p.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editProf" data-v="${p.id}">Editar</button><button type="button" data-a="delProf" data-v="${p.id}" style="color:#b42318">Excluir</button></div>`:''}</div>`}</td></tr>`}).join('')}
+  </tbody></table>`:empty(f.tipo?'Nenhuma agenda com esse filtro.':'Nenhum profissional cadastrado. Cadastre em Contatos › Profissionais.')}</div></div>${agCorPop()}${agCorDlg()}`}
 function vCfgUsers(){
   return `<div class="card"><div class="card-h"><h3>Gerenciar usuários</h3></div>
   <p class="muted" style="margin:0">Em breve. Hoje o sistema não tem login: qualquer pessoa com o link acessa o Gestão de Serviços.</p></div>`}
@@ -3997,6 +4004,7 @@ document.addEventListener('change',e=>{
   if(d.cf){ui.cf[d.cf]=t.value;render()}
   if(d.ef){ui.ef[d.ef]=t.value;render()}
   if(d.fnf){ui.fnf[d.fnf]=t.value;render()}
+  if(d.agf){(ui.agf||(ui.agf={tipo:''}))[d.agf]=t.value;render()}
   if(d.agfarm!==undefined){ui.ag.f.farm=t.value;render()}
   if(d.agd){ui.ag[d.agd]=t.value;render()}
   if(d.ff){const [k,f]=d.ff.split('.');ui.ff[k][f]=t.value;render()}
