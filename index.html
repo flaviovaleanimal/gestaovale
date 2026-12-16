@@ -801,7 +801,7 @@ const FIN={diarias:{col:'diarias',title:'Diárias Técnicas',dl:'Data Serviço',
   kms:{col:'kms',title:'Km Rodado',dl:'Data Viagem',ql:'Total Km',btn:'Lançar km rodado',one:'km rodado',pre:'k'},
   comis:{col:'comis',title:'Comissões',dl:'Data Venda',ql:'Quantidade',btn:'Lançar comissão',one:'comissão',pre:'c'}};
 const FTIT={'f-fatur':'Faturamento','f-diarias':'Diárias Técnicas','f-kms':'Km Rodado','f-comis':'Comissões'};
-const CFGTIT={'cf-users':'Usuários','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos','cf-prod-grupo':'Produtos · Categoria','cf-prod-familia':'Produtos · Subcategoria'};
+const CFGTIT={'cf-users':'Usuários','cf-agendas':'Agendas','cf-proc':'Procedimentos','cf-serv':'Serviços','cf-semen':'Sêmen','cf-prod':'Produtos','cf-prod-grupo':'Produtos · Categoria','cf-prod-familia':'Produtos · Subcategoria'};
 const SITS=['Aberta','Paga'];
 const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const r2=n=>Math.round((Number(n)||0)*100)/100;
@@ -2526,6 +2526,16 @@ function modalHtml(){
     <div style="margin-top:10px">${fldHtml('Sigla (aparece na Semana e na impressão)',`<input name="sigla" value="${esc(c.sigla||'')}" maxlength="10" style="max-width:160px" required>`)}</div>
     </div>
     <div class="mf">${c.id?`<button class="btn dng" type="button" data-a="delProc" data-v="${c.id}" style="margin-right:auto">Excluir</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
+  if(m.type==='agenda'){const c=m.data||{},cor=c.cor||AGPAL[0];
+    body=`<form data-form="agenda" data-id="${c.id||''}" class="drf" novalidate>
+    <div class="drh"><h3>${c.id?'EDITAR AGENDA':'NOVA AGENDA'}</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
+    <div class="drb">${err}
+    ${fldHtml('Nome da agenda',`<input name="name" value="${esc(c.name||'')}" required>`)}
+    <div style="margin-top:10px"><label style="display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:var(--ink)">Cor</label>
+    <div class="ag-pal" style="border-top:0;margin-top:0;padding:0">${AGPAL.map(x=>`<button type="button" class="ag-sw${x.toLowerCase()===String(cor).toLowerCase()?' on':''}" style="background:${x}" data-a="agdaCor" data-v="${x}" aria-label="Cor ${x}"></button>`).join('')}</div>
+    <input type="hidden" name="cor" value="${esc(cor)}"></div>
+    </div>
+    <div class="mf">${c.id?`<button class="btn dng" type="button" data-a="delAgenda" data-v="${c.id}" style="margin-right:auto">Excluir</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
   if(m.type==='contact'){const c=m.data||{};
     body=`<div class="ng-h"><h3>${c.id?'Editar Contato':'Cadastrar Contato'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="contact" data-id="${c.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
@@ -2736,7 +2746,7 @@ function modalHtml(){
     </tbody><tfoot><tr><td colspan="3">Total de entradas · saídas · em estoque</td><td class="num">${fmt(te)}</td><td class="num">${fmt(ts)}</td><td class="num">${fmt(te-ts)}</td></tr></tfoot></table>`:'<p>Nenhum sêmen em estoque.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Clique em Imprimir e, na janela do navegador, escolha Salvar como PDF. O relatório respeita a fazenda e os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
-  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor'||m.type==='neg';
+  const DRW=m.type==='ev'||m.type==='prof'||m.type==='dia'||m.type==='proc'||m.type==='agenda'||m.type==='farm'||m.type==='contact'||m.type==='fornecedor'||m.type==='neg';
   return `<div class="ov${DRW?' drw':''}"><div class="modal${DRW?' drw':''}${['lanc','gpdf','pdf','pdfhist','pdfmov','ppdf','ppdfmov','fpdf','lpdf','opdf','epdf','finpdf','agmovm','estpdf','estacao','relpdf'].includes(m.type)?' big':''}${m.type==='agpdf'?' xl':''}${['entrada','saida','pentrada','psaida','lanc','diaimp'].includes(m.type)||m.type==='lote'||m.type==='comis'?' xl':''}${m.type==='refill'?' rf-m':''}${m.type==='neg'||m.type==='ngtask'||m.type==='pserv'||m.type==='farm'||m.type==='contact'||m.type==='prof'||m.type==='dia'||m.type==='fornecedor'||m.type==='assoc'||m.type==='gf'?' ng-m':''}${m.type==='orcpdf'?' big':''}${m.type==='fin'&&m.kind==='kms'?' km-m':''}${m.type==='fin'&&m.kind==='diarias'?' dia-m':''}" role="dialog" aria-modal="true">${body}</div></div>`;
 }
 
@@ -3050,6 +3060,16 @@ function vCfgProc(){
   ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.sigla)}</td>
    <td><div class="acts"><button class="btn sm" data-a="editProc" data-v="${c.id}">Editar</button><button class="btn sm dng" data-a="delProc" data-v="${c.id}">Excluir</button></div></td></tr>`).join('')}
   </tbody></table>`:empty('Nenhum procedimento cadastrado. Clique em Cadastrar procedimento.')}</div></div>`}
+function vCfgAgendas(){
+  const oc=!!ui.agOcult,all=S.agendas||[],nO=all.filter(a=>a.oculto).length;
+  const list=all.filter(a=>!!a.oculto===oc).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'}));
+  return `<div class="card"><div class="card-h"><h3>${oc?'Agendas ocultas':'Agendas'}</h3><button class="btn pri" data-a="newAgenda">Cadastrar agenda</button></div>
+  <p class="muted" style="margin:0 0 12px">Essas agendas ficam disponíveis para usar no sistema.</p>
+  ${all.length?`<div class="filters" style="margin-bottom:12px;align-items:flex-end"><button class="btn" data-a="agdaOcultV">${oc?'← Voltar às agendas':'Ver ocultas ('+nO+')'}</button></div>`:''}
+  <div class="tw">${list.length?`<table><thead><tr><th>Nome da Agenda</th><th>Cor</th><th>Ações</th></tr></thead><tbody>
+  ${list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:4px;background:${esc(a.cor||'#1f2328')};display:inline-block;border:1px solid rgba(0,0,0,.15)"></i>${esc(a.cor||'#1f2328')}</span></td>
+   <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="agdaDm" data-v="${a.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.agdaDm===a.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editAgenda" data-v="${a.id}">Editar</button><button type="button" data-a="agdaOcultT" data-v="${a.id}">${a.oculto?'Mostrar':'Ocultar'}</button><button type="button" data-a="delAgenda" data-v="${a.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`).join('')}
+  </tbody></table>`:empty(oc?'Nenhuma agenda oculta.':(all.length?'Nenhuma agenda visível.':'Nenhuma agenda cadastrada. Clique em Cadastrar agenda.'))}</div></div>`}
 function vCfgUsers(){
   return `<div class="card"><div class="card-h"><h3>Gerenciar usuários</h3></div>
   <p class="muted" style="margin:0">Em breve. Hoje o sistema não tem login: qualquer pessoa com o link acessa o Gestão de Serviços.</p></div>`}
@@ -3141,6 +3161,7 @@ const NAV=[
  {id:'cfg',label:'Configurações',icon:'gear',panel:true,kids:[
   {grp:'Cadastro',icon:'gear',kids:[
    {tab:'cf-users',label:'Usuários',icon:'user',soon:true},
+   {tab:'cf-agendas',label:'Agendas',icon:'cal'},
    {tab:'cf-proc',label:'Procedimentos',icon:'list'},
    {tab:'cf-serv',label:'Serviços',icon:'list'},
    {tab:'cf-semen',label:'Sêmen',icon:'drop'},
@@ -3186,6 +3207,7 @@ document.addEventListener('click',e=>{if(ui.fzDm&&!(e.target.closest&&e.target.c
 document.addEventListener('click',e=>{if(ui.ctDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ctDm]'))){ui.ctDm=null;render()}});
 document.addEventListener('click',e=>{if(ui.pfDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=pfDm]'))){ui.pfDm=null;render()}});
 document.addEventListener('click',e=>{if(ui.diDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=diDm]'))){ui.diDm=null;render()}});
+document.addEventListener('click',e=>{if(ui.agdaDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=agdaDm]'))){ui.agdaDm=null;render()}});
 document.addEventListener('click',e=>{if(ui.fnDm&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=fnDm]'))){ui.fnDm=null;render()}});
 const PSCAT=[...PCAT,'Sêmen','Serviços'];
 const FDL_EXT={pdf:'PDF',xls:'XLSX',xlsx:'XLSX'};
@@ -3455,7 +3477,7 @@ function render(){(S.negs||[]).forEach(x=>{if(x.st==='Proposta')x.st='Orçamento
   normData();
   {let s=document.getElementById('pg-land');const on=ui.modal&&['agpdf','orcpdf'].includes(ui.modal.type);if(on&&!s){s=document.createElement('style');s.id='pg-land';s.textContent='@media print{@page{size:A4 landscape;margin:10mm}}';document.head.appendChild(s)}else if(!on&&s)s.remove()}
   const _ap=document.getElementById('app'),_ov=document.querySelector('#modal-root .ov'),_sa=_ap?_ap.scrollTop:0,_so=_ov?_ov.scrollTop:0,_mk0=lastMK;if(_mk0==='tk'&&!(ui.modal&&ui.modal.type==='tk'))tkCommit();
-  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,fornecedores:vFornecedores,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'cf-prod-grupo':()=>vGF('grupo'),'cf-prod-familia':()=>vGF('familia'),'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
+  const view={painel:vPainel,'i-painel':vIatfPainel,'i-lotes':vLotes,'i-fichas':vFicha,'i-ordens':vOrdens,'i-estacao':vEstacao,'i-fdl':vFDL,inicio:vInicio,agenda:vAgenda,tarefas:vTarefas,'f-diarias':()=>vFin('diarias'),'f-kms':()=>vFin('kms'),'f-comis':vComis,'p-painel':vPPainel,'e-painel':vEPainel,'e-cad':vECad,'e-mov':vEMov,'e-est':vEEst,'p-cadastro':vPCadastro_,'p-estoque':vPEstoque,'p-movs':vPMovs,fazendas:vFazendas,fornecedores:vFornecedores,contatos:vContatos,negociacoes:vNegoc,'cf-serv':vPServ,'cf-semen':vPServ,'cf-prod':vPServ,'cf-prod-grupo':()=>vGF('grupo'),'cf-prod-familia':()=>vGF('familia'),'f-fatur':()=>ui.fatV?vNegFatPg():vTarefas(),profissionais:vCfgProf,diaristas:vCfgDiaristas,'cf-agendas':vCfgAgendas,'cf-proc':vCfgProc,'cf-users':vCfgUsers,cadastro:vCadastro,estoque:vEstoque,botijoes:vBotijoes,hist:vHist,movs:vMovs}[ui.tab]();
   const title=ui.tab==='tarefas'?'Tarefas':ui.tab==='hist'?'Estoque › Sêmen › Botijões › '+(ui.hist.kind==='abastecimento'?'Abastecimento':'Medição'):ui.tab.startsWith('i-')?ititle():ui.tab==='e-painel'?'Estoque › Painel':ui.tab==='e-cad'?'Estoque › Cadastro':ui.tab==='e-mov'?'Estoque › Movimentações':ui.tab==='e-est'?'Estoque › Por Fazenda':ui.tab.startsWith('p-')?ptitle():ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Serviços › Calendário':ui.tab.startsWith('f-')?'Financeiro › '+FTIT[ui.tab]:ui.tab.startsWith('cf-')?'Configurações › '+CFGTIT[ui.tab]:ui.tab==='fazendas'?'Contatos › Fazendas':ui.tab==='fornecedores'?'Contatos › Fornecedores':ui.tab==='profissionais'?'Contatos › Profissionais':ui.tab==='diaristas'?'Contatos › Diaristas':ui.tab==='contatos'?'Contatos':ui.tab==='negociacoes'?'CRM › Negociações':'Estoque › '+(ui.tab==='painel'?'':'Sêmen › ')+LBL[ui.tab]+(ui.tab==='movs'&&ui.msub!=='hist'?' › '+SUBL[ui.msub]:'');
   const mini=ui.mini&&!isMob();
   const sh=document.getElementById('shell');
@@ -3732,6 +3754,13 @@ document.addEventListener('click',e=>{
    case 'delDia':{const c=S.diaristas.find(x=>x.id===v);ui.diDm=null;ask(`Excluir o diarista ${c.name}?`,()=>{S.diaristas=S.diaristas.filter(x=>x.id!==v);done('Diarista excluído.')});break}
    case 'newProc':ui.modal={type:'proc',data:{}};render();break
    case 'editProc':ui.modal={type:'proc',data:{...procDefs().find(x=>x.id===v)}};render();break
+   case 'newAgenda':ui.modal={type:'agenda',data:{}};render();break
+   case 'editAgenda':ui.agdaDm=null;ui.modal={type:'agenda',data:{...(S.agendas||[]).find(x=>x.id===v)}};render();break
+   case 'delAgenda':{const c=(S.agendas||[]).find(x=>x.id===v);ui.agdaDm=null;ask(`Excluir a agenda ${c.name}?`,()=>{S.agendas=S.agendas.filter(x=>x.id!==v);done('Agenda excluída.')});break}
+   case 'agdaDm':ui.agdaDm=ui.agdaDm===v?null:v;render();break
+   case 'agdaOcultV':ui.agOcult=!ui.agOcult;render();break
+   case 'agdaOcultT':{const c=(S.agendas||[]).find(x=>x.id===v);c.oculto=!c.oculto;ui.agdaDm=null;done(c.oculto?'Agenda ocultada.':'Agenda exibida novamente.');break}
+   case 'agdaCor':{const fm=b.closest('form');const nm=fm?fm.elements['name'].value:(ui.modal.data.name||'');ui.modal.data={...ui.modal.data,name:nm,cor:v};render();break}
    case 'delProc':{const c=procDefs().find(x=>x.id===v);ask(`Excluir o procedimento ${c.name}?`,()=>{S.procs=S.procs.filter(x=>x.id!==v);done('Procedimento excluído.')});break}
    case 'agDelAll':document.querySelectorAll('form[data-form=agdelm] input[name=rel]').forEach(c=>c.checked=true);break
    case 'agMovConfirm':{const m=ui.modal,x=S.eventos.find(q=>q.id===m.id);ui.modal=null;if(x)applyEvMove(x,m.date,m.hour);else render();break}
@@ -4276,6 +4305,15 @@ document.addEventListener('submit',e=>{
     if(id){const r=S.procs.find(x=>x.id===id);Object.assign(r,{name,sigla})}
     else S.procs.push({id:nid('pc'),name,sigla});
     return done(id?'Procedimento atualizado.':'Procedimento cadastrado.')}
+  if(k==='agenda'){
+    const name=tc(String(fd.name||'').trim()),cor=String(fd.cor||AGPAL[0]);
+    if(!name)return modalErr('Informe o nome da agenda.');
+    const id=form.dataset.id;
+    if(!S.agendas)S.agendas=[];
+    if((S.agendas||[]).some(x=>x.id!==id&&nrm(x.name)===nrm(name)))return modalErr('Já existe uma agenda com esse nome.');
+    if(id){const r=S.agendas.find(x=>x.id===id);Object.assign(r,{name,cor})}
+    else S.agendas.push({id:nid('ag'),name,cor,oculto:false});
+    return done(id?'Agenda atualizada.':'Agenda cadastrada.')}
   if(k==='fin'){
     const kind=form.dataset.kind,c=FIN[kind],id=form.dataset.id,rows=finRead(form);
     ui.modal.rows=rows;
