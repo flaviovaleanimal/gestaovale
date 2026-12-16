@@ -656,7 +656,7 @@ const loteFmt=v=>String(v==null?'':v).replace(/[A-Za-zÀ-ÿ]+/g,w=>w.length>3&&w
 const loteTxt=v=>{const l=S.lotes.find(x=>x.id===v);return String(l?l.name:(v||'')).toUpperCase()};
 const newOs=()=>({id:'',date:'',farm:'',tech:'',city:'',svcs:[{}],trips:[{}],obs:''});
 const newFi=()=>({id:'',from:'',to:'',farm:'',tech:'',obs:'',rows:[{}],mats:[{}]});
-const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a',comis:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''},comis:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1'},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
+const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a',comis:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''},comis:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1',sort:null},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
   hist:{tank:'',farm:'',kind:''},hm:{from:'',to:'',type:'',farm:'',breeder:''},
   err:{},f:{entrada:{date:today()},saida:{date:today()},pentrada:{date:today()},psaida:{date:today()}}};
 
@@ -2943,10 +2943,11 @@ function vEstLanc(){
     </tbody><tfoot><tr><td>Total</td><td class="num">${fmt(tot.impl)}</td><td class="num">${n(tot.ret)}</td><td class="num">${n(tot.ins)}</td><td class="num">${n(tot.diag)}</td><td class="num">${n(tot.pren)}</td><td class="num">${n(tot.vaz)}</td><td class="num">${tot.conc}</td></tr></tfoot></table></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Matrizes da fazenda: <b>${mz?fmt(mz):'—'}</b> (do cadastro da fazenda) · Prenhez geral: <b>${prenhez}</b> (prenhas ÷ matrizes).</p></div>`;
   }
-  const list=all.filter(x=>String(x.etapa)===tab).sort((a,b)=>a.im.localeCompare(b.im));
+  const sk=ui.est.sort,g=sk&&ESORT[sk.k],d=sk&&sk.dir==='desc'?-1:1;
+  const list=all.filter(x=>String(x.etapa)===tab).sort((a,b)=>{if(g){const x=g(a),y=g(b);if(!x&&x!==0&&(y||y===0))return 1;if(!y&&y!==0&&(x||x===0))return -1;const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});if(c)return c*d}return a.im.localeCompare(b.im)});
   const c=calc(list);
   return head+`<div class="card-h" style="padding:0 0 10px"><h3>Relatório IATF ${tab}</h3><div class="acts"><button class="btn" data-a="printLanc">Imprimir</button><button class="btn pri" data-a="newLanc">Novo Lançamento IATF</button></div></div>
-  <div class="tw cmp">${list.length?`<table><thead><tr><th>Lote</th><th>Data IM</th><th>Data RE</th><th>Data IA</th><th>Data DG</th><th>Categoria</th><th>Carimbo</th><th class="num">Implantadas</th><th class="num">Retiradas</th><th class="num">Inseminadas</th><th class="num">Diagnósticos</th><th class="num">Prenhas</th><th class="num">Vazias</th><th class="num">Concepção</th><th>Ações</th></tr></thead><tbody>
+  <div class="tw cmp">${list.length?`<table><thead><tr>${eth('lote','Lote')}${eth('im','Data IM')}${eth('re','Data RE')}${eth('ia','Data IA')}${eth('dg','Data DG')}${eth('cat','Categoria')}${eth('carimbo','Carimbo')}${eth('impl','Implantadas','num')}${eth('ret','Retiradas','num')}${eth('ins','Inseminadas','num')}${eth('diag','Diagnósticos','num')}${eth('pren','Prenhas','num')}${eth('vaz','Vazias','num')}${eth('conc','Concepção','num')}<th>Ações</th></tr></thead><tbody>
   ${list.map(l=>{const lt=S.lotes.find(x=>x.id===l.lote),vz=l.diag!==undefined&&l.pren!==undefined?l.diag-l.pren:undefined;
    return `<tr><td><b>${esc(lt?lt.name:'?')}</b></td><td>${dt(l.im)||'—'}</td><td>${dt(l.re)||'—'}</td><td>${dt(l.ia)||'—'}</td><td>${dt(l.dg)||'—'}</td><td>${esc(l.cat)}</td><td>${esc(l.carimbo||'—')}</td>
    <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num"><b>${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</b></td>
@@ -2954,6 +2955,8 @@ function vEstLanc(){
   </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td><td></td></tr></tfoot></table>`:empty('Nenhum lançamento na IATF '+tab+'. Clique em Novo Lançamento IATF.')}</div></div>`;
 }
 const LSORT={fl:l=>farmLbl(F(l.farm))+' '+l.name,proc:l=>svn(l.proc||''),total:l=>Number(l.total)||0,cat:l=>l.category||'',ini:l=>l.start||'',fim:l=>l.end||'',st:l=>l.status||''};
+const ESORT={lote:l=>{const lt=S.lotes.find(x=>x.id===l.lote);return lt?lt.name:''},im:l=>l.im||'',re:l=>l.re||'',ia:l=>l.ia||'',dg:l=>l.dg||'',cat:l=>l.cat||'',carimbo:l=>l.carimbo||'',impl:l=>Number(l.impl)||0,ret:l=>Number(l.ret)||0,ins:l=>Number(l.ins)||0,diag:l=>Number(l.diag)||0,pren:l=>Number(l.pren)||0,vaz:l=>(l.diag!==undefined&&l.pren!==undefined)?(l.diag-l.pren):0,conc:l=>(l.pren!==undefined&&l.diag)?(l.pren/l.diag*100):-1};
+const eth=(k,lbl,cls='')=>{const sk=ui.est.sort,on=sk&&sk.k===k;return `<th${cls?` class="${cls}"`:''}><button type="button" class="lsort${on?' on':''}" data-a="esort" data-v="${k}" title="Ordenar do menor para o maior (clique de novo: maior para o menor)">${lbl}<span aria-hidden="true">${on?(sk.dir==='desc'?' ▼':' ▲'):' ⇅'}</span></button></th>`};
 const lotesFilt=()=>{const f=ui.lf,sk=f.sort,g=sk&&LSORT[sk.k],d=sk&&sk.dir==='desc'?-1:1;return S.lotes.filter(l=>(!f.status||l.status===f.status)&&(!f.farm||l.farm===f.farm)).sort((a,b)=>{if(g){const x=g(a),y=g(b);if(!x&&x!==0&&(y||y===0))return 1;if(!y&&y!==0&&(x||x===0))return -1;const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});if(c)return c*d}return (a.start||'9999').localeCompare(b.start||'9999')||a.name.localeCompare(b.name)})};
 const lth=(k,lbl,cls='')=>{const sk=ui.lf.sort,on=sk&&sk.k===k;return `<th${cls?` class="${cls}"`:''}><button type="button" class="lsort${on?' on':''}" data-a="lsort" data-v="${k}" title="Ordenar do menor para o maior (clique de novo: maior para o menor)">${lbl}<span aria-hidden="true">${on?(sk.dir==='desc'?' ▼':' ▲'):' ⇅'}</span></button></th>`};
 function vLotes(){
@@ -3600,7 +3603,7 @@ document.addEventListener('click',e=>{
    case 'newEst':ui.modal={type:'estacao',data:{}};render();break;
    case 'editEst':ui.modal={type:'estacao',data:{...S.estacoes.find(x=>x.id===v)}};render();break;
    case 'delEst':{const e=S.estacoes.find(x=>x.id===v);ask(`Excluir a estação de ${F(e.farm).name} (${dt(e.start)} a ${dt(e.end)})?`,()=>{S.estacoes=S.estacoes.filter(x=>x.id!==v);S.lancs=S.lancs.filter(x=>x.est!==v);done('Estação excluída.')});break}
-   case 'lancEst':ui.est={id:v,tab:'1'};render();document.getElementById('app').scrollTop=0;break;
+   case 'lancEst':ui.est={id:v,tab:'1',sort:null};render();document.getElementById('app').scrollTop=0;break;
    case 'estTab':ui.est.tab=v;render();break;
    case 'backEst':ui.est.id=null;render();break;
    case 'addSS':ui.os.svcs.splice(+v+1,0,{});render();goNew('#app .line',+v+1);break;
@@ -3629,6 +3632,7 @@ document.addEventListener('click',e=>{
    case 'editLanc':ui.modal={type:'lanc',data:{...S.lancs.find(x=>x.id===v)}};render();break;
    case 'delLanc':ask('Excluir este lançamento de IATF?',()=>{S.lancs=S.lancs.filter(x=>x.id!==v);done('Lançamento excluído.')});break;
    case 'lsort':{const f=ui.lf,sk=f.sort;f.sort=!sk||sk.k!==v?{k:v,dir:'asc'}:sk.dir==='asc'?{k:v,dir:'desc'}:null;render();break}
+   case 'esort':{const f=ui.est,sk=f.sort;f.sort=!sk||sk.k!==v?{k:v,dir:'asc'}:sk.dir==='asc'?{k:v,dir:'desc'}:null;render();break}
    case 'newLote':ui.modal={type:'lote',data:{status:'Aberto'}};render();break;
    case 'editLote':ui.modal={type:'lote',data:{...S.lotes.find(x=>x.id===v)}};render();break;
    case 'delLote':{const l=S.lotes.find(x=>x.id===v);ask(`Excluir o lote ${F(l.farm).name} / ${l.name}?`,()=>{S.lotes=S.lotes.filter(x=>x.id!==v);done('Lote excluído.')});break}
