@@ -498,7 +498,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .ag-dl-hex{display:block;position:relative;border:1px solid #747775;border-radius:6px;padding:14px 12px 6px}.ag-dl-hex span{position:absolute;top:-8px;left:10px;background:#edf1f9;padding:0 4px;font-size:12px;color:#444746}
 .ag-dl-hex input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:#1f1f1f;outline:none;padding:0}
 .ag-dl-f{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.ag-dl-f button{border:0;border-radius:20px;padding:10px 20px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.ag-dl-c{background:transparent;color:#0b57d0}.ag-dl-c:hover{background:#dde3ee}.ag-dl-s{background:#c2e7ff;color:#001d35}.ag-dl-s:hover{background:#b0d9f5}
-.ag-tip{position:fixed;z-index:80;width:290px;max-width:calc(100vw - 16px);background:#edf1f9;color:#202124;border-radius:8px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:12px 14px;font-family:Roboto,'Segoe UI',Arial,sans-serif;font-size:13px}
+.ag-tip{position:fixed;z-index:80;width:340px;max-width:calc(100vw - 16px);background:#edf1f9;color:#202124;border-radius:8px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:12px 14px;font-family:Roboto,'Segoe UI',Arial,sans-serif;font-size:13px}
 .ag-tt{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.ag-tt>i{width:14px;height:14px;border-radius:4px;flex:none;margin-top:4px}
 .ag-tn{font-size:16px;line-height:1.3;font-weight:500}.ag-td{color:#5f6368;font-size:13px;margin-top:2px}
 .ag-tr{display:flex;gap:8px;padding:2px 0 2px 24px;line-height:1.4}.ag-tr span{flex:0 0 66px;color:#5f6368}.ag-tr b{font-weight:400;min-width:0}
@@ -2169,6 +2169,7 @@ function modalHtml(){
     const fLote=lk?fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(e.lote||''))}" readonly>`):fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(e.lote||''))}" autocomplete="off">`);
     const fTot=lk?fldHtml('Total',`<input name="total" value="${e.total??''}" readonly>`):fldHtml('Total',`<input name="total" type="number" min="0" step="1" inputmode="numeric" value="${e.total??''}">`);
     const fCat=lk?fldHtml('Categoria',`<input name="cat" value="${esc(e.cat||'')}" readonly>`):fldHtml('Categoria',`<select name="cat">${opts(EVCATS.map(x=>[x,x]),e.cat||'','')}</select>`);
+    const fIatf=fldHtml('IATF',`<select name="rodada">${opts([[1,'IATF 1'],[2,'IATF 2'],[3,'IATF 3']],e.rodada||1)}</select>`);
     const profSel=ent?[]:(e.tecs||[]);
     const teamFirst=evTeamNames(e.team);
     const diaSel=ent?[]:(S.diaristas||[]).filter(d=>teamFirst.includes(nrm(firstName(d.name))));
@@ -2184,7 +2185,7 @@ function modalHtml(){
     <div class="form c2" style="margin-top:10px">${fDate}${fPer}</div>
     <div class="drs"></div>
     <div class="form dr3">${fTit}${fLote}${fTot}</div>
-    <div class="form" style="margin-top:10px">${fCat}</div>
+    <div class="form c2" style="margin-top:10px">${fCat}${fIatf}</div>
     <div class="form" style="margin-top:10px">${fProf}</div>
     <div class="form" style="margin-top:10px">${fTec}</div>
     <div class="form" style="margin-top:10px">${fEquipe}</div>
@@ -4222,7 +4223,7 @@ document.addEventListener('submit',e=>{
     if(!fd.date)return err('Informe a data do procedimento.');
     if(fd.total!==''&&fd.total!==undefined&&!(Number.isInteger(Number(fd.total))&&Number(fd.total)>=0))return err('O total deve ser um número inteiro.');
     const [start,etime]=all?['','']:PERH[per];
-    const rec={title,date:fd.date,end:fd.date,allday:all,periodo:per,start,etime,cat:fd.cat||'',color:EVCOL[0],farm:fd.farm,total:fd.total===''||fd.total===undefined?'':Number(fd.total),lote:(fd.lote||'').trim().toUpperCase(),team:title==='Entourar'?'':tcTeam(fd.team),tecs,desc:(fd.desc||'').trim()};
+    const rec={title,date:fd.date,end:fd.date,allday:all,periodo:per,start,etime,cat:fd.cat||'',color:EVCOL[0],farm:fd.farm,total:fd.total===''||fd.total===undefined?'':Number(fd.total),lote:(fd.lote||'').trim().toUpperCase(),team:title==='Entourar'?'':tcTeam(fd.team),tecs,desc:(fd.desc||'').trim(),rodada:Number(fd.rodada)||1};
     rec.color=evCol(rec);
     let ajuste='';
     if(rec.title==='Andrológico'){if(rec.cat!=='Touros'){rec.cat='Touros';ajuste=' Categoria ajustada para Touros.'}}
