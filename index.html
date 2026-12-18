@@ -2486,9 +2486,9 @@ function modalHtml(){
      ${chk('products','Produtos cadastrados','Apaga o cadastro de produtos e as movimentações ligadas a eles.',false)}
     </div>${foot('Zerar dados')}</form>`}
   if(m.type==='farm'){const f=m.data||{};
-    body=`<div class="ng-h"><h3>${f.id?'Editar Fazenda':'Cadastrar Fazenda'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
+    body=`<div class="ng-h"><h3>${f.id?'Editar Propriedade':'Cadastrar Propriedade'}</h3><button class="ng-x" type="button" data-a="close" aria-label="Fechar">✕</button></div>
     <form data-form="farm" data-id="${f.id||''}" novalidate>${err?`<div style="padding:0 24px">${err}</div>`:''}<div class="ng-b">
-    ${fldHtml('Nome da fazenda <span class="ng-req">*</span>',`<input name="name" value="${esc(f.name)}" required>`)}
+    ${fldHtml('Nome da propriedade <span class="ng-req">*</span>',`<input name="name" value="${esc(f.name)}" required>`)}
     ${fldHtml('Segmento',`<input name="segment" value="${esc(f.segment!==undefined&&!(f.segment in OLDSEG)?f.segment:'')}" placeholder="Ex.: Pecuária de corte">`)}
     ${fldHtml('Cidade',`<select name="city">${opts(cityOpts(f.city),f.city,'Selecione…')}</select>`)}
     ${fldHtml('Estado',`<select name="state"${CIDADES.includes(f.city)?' tabindex="-1" style="pointer-events:none;background:var(--navy-soft)"':''}>${opts(UFS.map(x=>[x,x]),CIDADES.includes(f.city)?'MT':f.state,'Selecione…')}</select>`)}
