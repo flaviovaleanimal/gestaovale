@@ -1005,6 +1005,8 @@ const vizinhas=(a,b)=>{a=cKey(a);b=cKey(b);return !!a&&!!b&&(a===b||VIZ.some(g=>
 // pontuação de um dia para uma fazenda: 2 = já tem evento da mesma cidade, 1 = de cidade vizinha, -1 = só de cidade distante
 const agrup=(farm,x)=>{const c=(S.farms.find(f=>f.id===farm)||{}).city;let s=0;S.eventos.forEach(e=>{if(e.date!==x)return;const ce=(S.farms.find(f=>f.id===e.farm)||{}).city;if(cKey(ce)===cKey(c))s=Math.max(s,2);else if(vizinhas(c,ce))s=Math.max(s,1);else if(!s)s=-1});return s};
 const loteBase=l=>nrm(l).replace(/([0-9])[a-z]$/,'$1');
+// troca (ou acrescenta) a letra final do lote pela da rodada: VP01A + 'B' -> VP01B
+const loteApplySuffix=(lote,sf)=>{if(!sf)return lote;const l=String(lote||'');const m=l.match(/^(.*\d)[A-Za-zÀ-ÿ]$/);return (m?m[1]:l)+sf};
 const evRel=x=>S.eventos.filter(q=>q.id!==x.id&&q.farm===x.farm&&(x.lote?loteBase(q.lote)===loteBase(x.lote):Math.abs(Dt(q.date)-Dt(x.date))<=60*864e5)).sort((a,b)=>a.date.localeCompare(b.date));
 const evTeamNames=t=>String(t||'').split(/\s*(?:,|;|\/|\+)\s*|\s+e\s+/i).map(x=>nrm(nomeAg(x).split(/\s+/)[0])).filter(Boolean);
 const evJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
@@ -1029,7 +1031,7 @@ const farmShort=id=>tc(evFarm({farm:id}).replace(/^\s*fazenda\s+/i,''));
 const firstNames=t=>String(t||'').split(/[,;\/]|\se\s/i).map(firstName).filter(Boolean).join(', ');
 const SVN={'AV + IM':'Avaliação + Implante','IM':'Implante','RE':'Retirada','IA':'Inseminação','RES':'Ressincronização','AP':'Aplicação','DG':'Diagnóstico','DG Final':'Diagnóstico Final'},svn=t=>{const p=procDefs().find(x=>x.sigla===t);return p?p.name:(SVN[t]||t)};
 const evLabel=(e,full)=>[farmShort(e.farm),(full?svn(e.title||''):(e.title||''))+(e.lote?` (${loteFmt(e.lote)})`:''),firstNames((e.tecs||[]).join(', '))].filter(Boolean).join(' - ');
-const evpPrev=(im,p,n,farm)=>{p=Number(p)||0;n=Number(n)||0;if(!n||!p)return 'Escolha a quantidade de IATF e o protocolo para ver as datas.';const L=evPlano(im,p,n,farm);return L.map(([t,x])=>`${t}: <b>${dt(x)}</b> (${WDS[Dt(x).getDay()]})`).join(' · ')+(L.dom.length?`<br><b style="color:var(--dng,#b42318)">Aviso: ${L.dom.join(' e ')} cai no domingo. Você pode criar assim e ajustar a data depois, ou escolher outro protocolo.</b>`:'')};
+const evpPrev=(im,p,n,farm,lote)=>{p=Number(p)||0;n=Number(n)||0;if(!n||!p)return 'Escolha a quantidade de IATF e o protocolo para ver as datas.';const L=evPlano(im,p,n,farm);return L.map(([t,x,sf])=>`${t}: <b>${dt(x)}</b> (${WDS[Dt(x).getDay()]})${sf?` · Lote <b>${esc(loteApplySuffix(lote,sf))}</b>`:''}`).join(' · ')+(L.dom.length?`<br><b style="color:var(--dng,#b42318)">Aviso: ${L.dom.join(' e ')} cai no domingo. Você pode criar assim e ajustar a data depois, ou escolher outro protocolo.</b>`:'')};
 const evTime=e=>e.allday?'Dia inteiro':e.periodo||((e.start||'')+(e.etime?' – '+e.etime:''));
 const agTitle=()=>{const {view,date}=ui.ag,d=Dt(date);
   if(view==='day')return `${WDL[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
@@ -2250,10 +2252,10 @@ function modalHtml(){
     <div class="mf" style="margin-top:20px"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="button" data-a="agMovConfirm">Mover os ${rel.length+1} eventos</button></div>`}}
   if(m.type==='evproto'){const ev=m.ev,sel=m.sel||{};
     body=`<h3>Protocolo IATF</h3>${err}<p style="margin:0 0 12px">Evento <b>${esc(evLabel(ev))}</b> salvo em ${dt(ev.date)}. Deseja criar os próximos eventos automaticamente?</p>
-    <form data-form="evproto" data-im="${ev.date}" data-farm="${ev.farm}" novalidate><div class="form">
-    ${fldHtml('Quantas IATF?',`<select name="niatf">${opts([[1,'1 IATF']],sel.niatf,'Não criar outros eventos')}</select>`)}
+    <form data-form="evproto" data-im="${ev.date}" data-farm="${ev.farm}" data-lote="${esc(ev.lote||'')}" novalidate><div class="form">
+    ${fldHtml('Quantas IATF?',`<select name="niatf">${opts([[1,'1 IATF'],[2,'2 IATF (com 1 ressincronização)'],[3,'3 IATF (com 2 ressincronizações)']],sel.niatf,'Não criar outros eventos')}</select>`)}
     ${fldHtml('Protocolo (IM até a RE)',`<select name="prot">${opts([[7,'7 dias'],[8,'8 dias'],[9,'9 dias']],sel.prot,'Selecione…')}</select>`)}
-    </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm)}</div>
+    </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm,ev.lote)}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Agora não</button><button class="btn pri" type="submit">Criar eventos</button></div></form>`}
   if(m.type==='finpdf'){
     const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),arq=ui.fa[k]==='p',isC=k==='comis';
@@ -3905,7 +3907,7 @@ document.addEventListener('input',e=>{
   if(t.name==='phone'&&t.closest&&t.closest('form[data-form=contact],form[data-form=prof],form[data-form=dia]')){t.value=fmtFone(t.value)}
   if(t.name==='allday'&&t.closest&&t.closest('form[data-form=ev]')){const a=document.getElementById('ev-times'),b=document.getElementById('ev-endd');if(a)a.style.display=t.checked?'none':'contents';if(b)b.style.display=t.checked?'contents':'none'}
   if(t.name==='lote'&&t.closest&&t.closest('form[data-form=ev]')){const p=t.selectionStart;t.value=t.value.toUpperCase();try{t.setSelectionRange(p,p)}catch(e){}}
-  if(t.closest&&t.closest('form[data-form=evproto]')){const f=t.closest('form').elements,o=document.getElementById('evp-prev');if(o)o.innerHTML=evpPrev(t.closest('form').dataset.im,f.prot.value,f.niatf.value,t.closest('form').dataset.farm)}
+  if(t.closest&&t.closest('form[data-form=evproto]')){const fm=t.closest('form'),f=fm.elements,o=document.getElementById('evp-prev');if(o)o.innerHTML=evpPrev(fm.dataset.im,f.prot.value,f.niatf.value,fm.dataset.farm,fm.dataset.lote)}
   if(t.closest&&t.closest('form[data-form=ev]')){const en=t.closest('form').elements.end;if(t.name==='end')t.dataset.touched='1';if(t.name==='date'&&en&&(!en.dataset.touched||en.value<t.value))en.value=t.value}
   if(t.dataset.agfs!==undefined){ui.ag.fs=t.value;const b=document.getElementById('ag-farmlist');if(b)b.innerHTML=agFarmList();return}
   if(t.dataset.agq){ui.ag.f.q=t.value;const b=document.getElementById('ag-list');if(b){b.innerHTML=agList();return}clearTimeout(window._agqT);window._agqT=setTimeout(()=>{render();const i=document.querySelector('[data-agq]');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}},300);return}
@@ -4234,7 +4236,7 @@ document.addEventListener('submit',e=>{
     if(!prot){m0.sel={prot:'',niatf:n};m0.err='Escolha o protocolo (7, 8 ou 9 dias) para calcular as datas.';return render()}
     const base={title:'',date:'',end:'',allday:ev.allday,periodo:ev.periodo,start:ev.start||'',etime:ev.etime||'',cat:ev.cat||'',color:ev.color,farm:ev.farm,total:ev.total,lote:ev.lote,team:ev.team,tecs:ev.tecs||[],desc:ev.desc};
     const pl=evPlano(ev.date,prot,n,ev.farm);
-    pl.forEach(([t,x,sf])=>S.eventos.push({id:nid('e'),...base,team:t==='Entourar'?'':base.team,tecs:t==='Entourar'?[]:base.tecs,title:t,date:x,end:x,color:t==='Entourar'?ENTCOL:base.color}));
+    pl.forEach(([t,x,sf])=>S.eventos.push({id:nid('e'),...base,team:t==='Entourar'?'':base.team,tecs:t==='Entourar'?[]:base.tecs,title:t,date:x,end:x,color:t==='Entourar'?ENTCOL:base.color,lote:loteApplySuffix(base.lote,sf)}));
     return done(pl.length+' eventos criados: '+pl.map(x=>x[0]).join(', ')+'.'+(pl.dom.length?' Atenção: '+pl.dom.join(' e ')+' caiu no domingo — ajuste a data se precisar.':''))}
   if(k==='diaimp'){
     const L=diaProp(ui.modal.from,ui.modal.to,ui.modal.tec).filter(x=>!x.exists&&(ui.modal.sel||[]).includes(x.key));
