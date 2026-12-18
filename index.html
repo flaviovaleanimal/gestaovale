@@ -4244,7 +4244,21 @@ document.addEventListener('submit',e=>{
     const rOrig=S.eventos.find(x=>x.id===ev.id);if(rOrig&&rOrig.rodada===undefined)rOrig.rodada=ev.rodada||1;
     const pl=evPlano(ev.date,prot,n,ev.farm,ev.rodada||1);
     pl.forEach(([t,x,rodada])=>S.eventos.push({id:nid('e'),...base,team:t==='Entourar'?'':base.team,tecs:t==='Entourar'?[]:base.tecs,title:t,date:x,end:x,color:t==='Entourar'?ENTCOL:base.color,rodada}));
-    return done(pl.length+' eventos criados: '+pl.map(x=>x[0]).join(', ')+'.'+(pl.dom.length?' Atenção: '+pl.dom.join(' e ')+' caiu no domingo — ajuste a data se precisar.':''))}
+    // IATF 1 (primeira rodada): se o lote já está cadastrado em Agendamentos e a fazenda já tem uma Estação de Monta
+    // cobrindo essa data, lança automaticamente na Estação (sem a quantidade implantada — isso o técnico preenche depois)
+    let estMsg='';
+    if((ev.rodada||1)===1){
+      const loteRec=S.lotes.find(l=>l.farm===ev.farm&&nrm(l.name)===nrm(ev.lote));
+      const est=S.estacoes.find(x=>x.farm===ev.farm&&x.start<=ev.date&&x.end>=ev.date);
+      if(loteRec&&est){
+        const r1=pl.filter(x=>x[2]===1),re1=(r1.find(x=>x[0]==='RE')||[])[1],ia1=(r1.find(x=>x[0]==='IA')||[])[1];
+        if(re1&&ia1&&!S.lancs.some(x=>x.est===est.id&&x.lote===loteRec.id&&Number(x.etapa)===1)){
+          S.lancs.push({id:nid('la'),est:est.id,etapa:1,lote:loteRec.id,cat:ev.cat||loteRec.category,carimbo:loteRec.carimbo||'',prot,im:ev.date,re:re1,ia:ia1,dg:''});
+          estMsg=' Lançamento de IATF 1 criado automaticamente na Estação de Monta.';
+        }
+      }
+    }
+    return done(pl.length+' eventos criados: '+pl.map(x=>x[0]).join(', ')+'.'+(pl.dom.length?' Atenção: '+pl.dom.join(' e ')+' caiu no domingo — ajuste a data se precisar.':'')+estMsg)}
   if(k==='diaimp'){
     const L=diaProp(ui.modal.from,ui.modal.to,ui.modal.tec).filter(x=>!x.exists&&(ui.modal.sel||[]).includes(x.key));
     if(!L.length)return done();
