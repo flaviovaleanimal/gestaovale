@@ -1007,10 +1007,12 @@ const agrup=(farm,x)=>{const c=(S.farms.find(f=>f.id===farm)||{}).city;let s=0;S
 const loteBase=l=>nrm(l).replace(/([0-9])[a-z]$/,'$1');
 // eventos antigos guardavam a rodada como letra no final do lote (VP01A, VP01B...); aqui a gente detecta isso
 // pra exibir o lote sem a letra e converter a letra em número de IATF (A=1, B=2, C=3...) quando o evento não tem e.rodada
-const loteInfo=e=>{if(e.rodada)return{lote:e.lote,rodada:e.rodada};
-  const l=String(e.lote||''),m=l.match(/^(.*[0-9])([A-Za-zÀ-ÿ])$/);
+// tira um "Lote " que a pessoa já tenha digitado no começo do texto, pra não duplicar quando a tela monta "Lote X"
+const loteSemPrefixo=l=>String(l||'').replace(/^\s*lotes?\s+/i,'');
+const loteInfo=e=>{const lote=loteSemPrefixo(e.lote);if(e.rodada)return{lote,rodada:e.rodada};
+  const m=lote.match(/^(.*[0-9])([A-Za-zÀ-ÿ])$/);
   if(m){const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(m[2].toUpperCase());if(i>=0)return{lote:m[1],rodada:i+1}}
-  return{lote:e.lote,rodada:null}};
+  return{lote,rodada:null}};
 const evRel=x=>S.eventos.filter(q=>q.id!==x.id&&q.farm===x.farm&&(x.lote?loteBase(q.lote)===loteBase(x.lote):Math.abs(Dt(q.date)-Dt(x.date))<=60*864e5)).sort((a,b)=>a.date.localeCompare(b.date));
 const evTeamNames=t=>String(t||'').split(/\s*(?:,|;|\/|\+)\s*|\s+e\s+/i).map(x=>nrm(nomeAg(x).split(/\s+/)[0])).filter(Boolean);
 const evJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
