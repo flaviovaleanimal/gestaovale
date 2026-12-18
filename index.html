@@ -2161,15 +2161,15 @@ function modalHtml(){
     ${fldHtml('Início EM',`<input name="start" type="date" value="${e.start||''}" required>`)}
     ${fldHtml('Final EM',`<input name="end" type="date" value="${e.end||''}" required>`)}</div>${foot('Salvar')}</form>`}
   if(m.type==='ev'){const e=m.data||{},lk=!!e.lock,per=e.id||e.periodo||e.allday!==undefined?perOf(e):'Dia Inteiro',tits=[...EVTIT(),...(e.title&&!EVTIT().includes(e.title)?[e.title]:[])];
-    const ent=e.title==='Entourar';
+    const ent=e.title==='Entourar',eLi=loteInfo(e);
     const fFarm=lk?fldHtml('Fazenda',`<input type="hidden" name="farm" value="${esc(e.farm)}"><input value="${esc(F(e.farm).name)}" readonly>`):fldHtml('Fazenda',`<select name="farm" required>${opts(FZC(e.farm).map(f=>[f.id,farmLbl(f)]),e.farm,FZC().length?'Selecione…':'Nenhum cliente ativo')}</select>`);
     const fDate=fldHtml('Data',`<input name="date" type="date" value="${esc(e.date||today())}" required><div id="ev-hint" class="muted" style="font-size:12px;margin-top:4px">${evHint(e.farm,e.date||today())}</div>`);
     const fPer=fldHtml('Período',`<select name="periodo">${opts(PERIODOS.map(x=>[x,x]),per)}</select>`);
     const fTit=fldHtml('Procedimento',`<select name="title" required>${opts(tits.map(x=>[x,svn(x)]),e.title,'Selecione…')}</select>`);
-    const fLote=lk?fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(e.lote||''))}" readonly>`):fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(e.lote||''))}" autocomplete="off">`);
+    const fLote=lk?fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(eLi.lote||''))}" readonly>`):fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(eLi.lote||''))}" autocomplete="off">`);
     const fTot=lk?fldHtml('Total',`<input name="total" value="${e.total??''}" readonly>`):fldHtml('Total',`<input name="total" type="number" min="0" step="1" inputmode="numeric" value="${e.total??''}">`);
     const fCat=lk?fldHtml('Categoria',`<input name="cat" value="${esc(e.cat||'')}" readonly>`):fldHtml('Categoria',`<select name="cat">${opts(EVCATS.map(x=>[x,x]),e.cat||'','')}</select>`);
-    const fIatf=fldHtml('IATF',`<select name="rodada">${opts([[1,'IATF 1'],[2,'IATF 2'],[3,'IATF 3']],e.rodada||1)}</select>`);
+    const fIatf=fldHtml('IATF',`<select name="rodada">${opts([[1,'IATF 1'],[2,'IATF 2'],[3,'IATF 3']],eLi.rodada||1)}</select>`);
     const profSel=ent?[]:(e.tecs||[]);
     const teamFirst=evTeamNames(e.team);
     const diaSel=ent?[]:(S.diaristas||[]).filter(d=>teamFirst.includes(nrm(firstName(d.name))));
