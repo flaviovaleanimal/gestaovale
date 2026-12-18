@@ -1062,7 +1062,8 @@ let agTipT=null;const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function agTipHide(){clearTimeout(agTipT);const t=document.getElementById('ag-tip');if(t)t.remove()}
 function agTipHtml(e){const dd=Dt(e.date),de=Dt(e.end||e.date),same=(e.end||e.date)===e.date,fm=x=>`${WDL[x.getDay()]}, ${x.getDate()} de ${MESES[x.getMonth()]}`;
   const tec=(e.tecs||[])[0],row=(k,v)=>v?`<div class="ag-tr"><span>${k}</span><b>${esc(v)}</b></div>`:'';
-  return `<div class="ag-tt"><i style="background:${evCol(e)}"></i><div><div class="ag-tn">${esc(svn(e.title||''))}${e.lote?' · '+esc(loteFmt(e.lote)):''}</div><div class="ag-td">${esc(cap1(same?fm(dd):fm(dd)+' – '+fm(de)))} · ${esc(evTime(e))}</div></div></div>
+  const li=loteInfo(e);
+  return `<div class="ag-tt"><i style="background:${evCol(e)}"></i><div><div class="ag-tn">${esc(svn(e.title||''))}${li.lote?` · Lote ${esc(loteFmt(li.lote))}${li.rodada?` (IATF ${li.rodada})`:''}`:''}</div><div class="ag-td">${esc(cap1(same?fm(dd):fm(dd)+' – '+fm(de)))} · ${esc(evTime(e))}</div></div></div>
    ${row('Fazenda',evFarm(e))}${row('Categoria',e.cat)}${row('Total',e.total?String(e.total)+' animais':'')}${row('Equipe',e.team)}${tec?`<div class="ag-tr"><span>Agenda</span><b><i class="ag-tdot" style="background:${tecCol(tec)}"></i>${esc(firstName(tec))}</b></div>`:''}${e.desc?`<div class="ag-tdesc">${esc(e.desc)}</div>`:''}`}
 let agTipEl=null,agTipOut=null;
 function agTipShow(el,e){agTipHide();agTipEl=el;const r=el.getBoundingClientRect(),d=document.createElement('div');d.id='ag-tip';d.className='ag-tip';d.innerHTML=agTipHtml(e);document.body.appendChild(d);
