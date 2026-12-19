@@ -1016,6 +1016,19 @@ const loteInfo=e=>{const lote=loteSemPrefixo(e.lote);if(e.rodada)return{lote,rod
   const m=lote.match(/^(.*[0-9])([A-Za-zÀ-ÿ])$/);
   if(m){const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(m[2].toUpperCase());if(i>=0)return{lote:m[1],rodada:i+1}}
   return{lote,rodada:null}};
+// Estação de Monta é a fonte do dado real: ao salvar um lançamento, empurra as quantidades
+// pro Total do evento correspondente no Calendário (só atualiza se o evento já existir, não cria nada)
+const lancSyncCal=(est,loteId,etapa,nums)=>{
+  const farmId=(S.estacoes.find(x=>x.id===est)||{}).farm,lt=S.lotes.find(x=>x.id===loteId);
+  if(!farmId||!lt)return;
+  const upd=(titulo,rodada,val)=>{if(val===undefined||val===null||val==='')return;
+    S.eventos.filter(e=>e.farm===farmId&&e.title===titulo&&nrm(loteInfo(e).lote)===nrm(lt.name)&&(e.rodada||1)===Number(rodada)).forEach(ev=>{ev.total=val})};
+  upd(Number(etapa)===1?'IM':'RES',etapa,nums.impl);
+  upd('RE',etapa,nums.ret);
+  upd('IA',etapa,nums.ins);
+  upd('DG',etapa,nums.diag);
+  upd('RES',Number(etapa)+1,nums.diag);
+};
 const evRel=x=>S.eventos.filter(q=>q.id!==x.id&&q.farm===x.farm&&(x.lote?loteBase(q.lote)===loteBase(x.lote):Math.abs(Dt(q.date)-Dt(x.date))<=60*864e5)).sort((a,b)=>a.date.localeCompare(b.date));
 const evTeamNames=t=>String(t||'').split(/\s*(?:,|;|\/|\+)\s*|\s+e\s+/i).map(x=>nrm(nomeAg(x).split(/\s+/)[0])).filter(Boolean);
 const evJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
@@ -2389,7 +2402,7 @@ function modalHtml(){
     <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Programação de Serviços</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Total:</b> ${total} ${total===1?'serviço':'serviços'} pendente${total===1?'':'s'}</p>
     ${farmIds.length?farmIds.map(fid=>{const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px">${esc(farmLbl(F(fid)))}</div><div style="padding:0 2px">${items.map(it=>`<div style="padding:4px 0"><b>${esc(it.txt)}</b> <span class="muted" style="font-size:12px">— ${esc(it.ref)}</span></div>`).join('')}</div>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
+      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px">${esc(farmLbl(F(fid)))}</div><table class="prog-tbl" style="margin-bottom:10px"><thead><tr><th>Serviço</th><th>Referência</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td><td>${esc(it.ref)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
     </div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
@@ -4161,6 +4174,7 @@ document.addEventListener('submit',e=>{
     Object.keys(rec).forEach(k2=>{if(rec[k2]===undefined)delete rec[k2]});
     const oldDg=id?(S.lancs.find(x=>x.id===id)||{}).dg||'':'';
     if(id){const o=S.lancs.find(x=>x.id===id);['ret','ins','diag','pren'].forEach(k2=>delete o[k2]);Object.assign(o,rec)}else S.lancs.push({id:nid('la'),...rec});
+    lancSyncCal(est,rec.lote,etapa,nums);
     done('Lançamento salvo.');
     if(rec.dg&&etapa<3&&rec.dg!==oldDg){
       const lt=S.lotes.find(x=>x.id===rec.lote),nx=etapa+1,nome=lt?lt.name:'';
