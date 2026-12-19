@@ -1741,11 +1741,11 @@ function progPendentes(){
     const lt=S.lotes.find(x=>x.id===l.lote);if(!lt)return;
     const est=S.estacoes.find(x=>x.id===l.est);if(!est)return;
     const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nrm(loteInfo(e).lote)===nrm(lt.name)&&(e.rodada||1)===rodada);
-    if(lt.diag!==false){
+    const maxR=Number(lt.maxIatf)||3;
+    if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
       if(jaAgendado('DG',etapa))return;
       add(est.farm,{ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Inseminação ${dt(l.ia)}`});
     }else{
-      if(etapa>=(Number(lt.maxIatf)||3))return; // já chegou no limite de IATF desse lote, não sugere mais ressincronização
       if(jaAgendado('RES',etapa+1))return;
       add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Inseminação ${dt(l.ia)}`});
     }
