@@ -221,6 +221,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .paper table{min-width:520px}
 .paper th{background:#12285a;color:#fff;border-bottom:0;text-transform:none;letter-spacing:0;font-size:12px}
 .paper td{border-bottom:1px solid var(--paper-line)}
+.paper .prog-tbl td{border-bottom:0}
 .paper-boxed th,.paper-boxed td{border:1px solid #000}
 .paper-boxed tbody tr:last-child td{border-bottom:1px solid #000}
 .paper tfoot td{background:#e6ebf7;color:#12285a}
@@ -2388,7 +2389,7 @@ function modalHtml(){
     <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Programação de Serviços</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Total:</b> ${total} ${total===1?'serviço':'serviços'} pendente${total===1?'':'s'}</p>
     ${farmIds.length?farmIds.map(fid=>{const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-      return `<p style="margin:14px 0 6px"><b>${esc(farmLbl(F(fid)))}</b></p><table style="margin-bottom:10px"><thead><tr><th>Serviço</th><th>Referência</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td><td>${esc(it.ref)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
+      return `<p style="margin:14px 0 6px"><b style="color:#2f6fed">${esc(farmLbl(F(fid)))}</b></p><table class="prog-tbl" style="margin-bottom:10px"><thead><tr><th>Serviço</th><th>Referência</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td><td>${esc(it.ref)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
     </div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
