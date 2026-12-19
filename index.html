@@ -656,7 +656,7 @@ const loteFmt=v=>String(v==null?'':v).replace(/[A-Za-zÀ-ÿ]+/g,w=>w.length>3&&w
 const loteTxt=v=>{const l=S.lotes.find(x=>x.id===v);return String(l?l.name:(v||'')).toUpperCase()};
 const newOs=()=>({id:'',date:'',farm:'',tech:'',city:'',svcs:[{}],trips:[{}],obs:''});
 const newFi=()=>({id:'',from:'',to:'',farm:'',tech:'',obs:'',rows:[{}],mats:[{}]});
-const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a',comis:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''},comis:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1',sort:null},fi:newFi(),lf:{status:'Aberto',farm:''},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
+const ui={brInat:false,ecT:'',eft:'',efz:null,emT:'',emItem:'',ag:{view:'month',date:today(),tec:'',tecs:[],farms:[],fs:'',side:innerWidth>900,lf:'',lt:'',f:{farm:'',title:'',cat:'',periodo:'',lote:'',q:''}},fa:{diarias:'a',kms:'a',comis:'a'},ff:{diarias:{q:'',from:'',to:'',sit:'',prest:'',farm:''},kms:{q:'',from:'',to:'',sit:'',prest:'',farm:''},comis:{q:'',from:'',to:'',sit:'',prest:'',farm:''}},ef:{seg:'',city:'',tipo:''},fnf:{tipo:''},q:{fz:'',ct:'',br:'',pr:'',bj:'',ec:'',lt:'',fn:''},cf:{farm:''},os:newOs(),est:{id:null,tab:'1',sort:null},fi:newFi(),lf:{status:'Aberto',farm:'',sub:'lotes'},pfarm:null,pcat:'',pm:{from:'',to:'',type:'',farm:'',product:''},mini:false,drawer:false,nav:{},tab:'inicio',msub:'hist',farm:null,fBreed:'',fInd:'',open:{},modal:null,confirm:null,
   hist:{tank:'',farm:'',kind:''},hm:{from:'',to:'',type:'',farm:'',breeder:''},
   err:{},f:{entrada:{date:today()},saida:{date:today()},pentrada:{date:today()},psaida:{date:today()}}};
 
@@ -1721,6 +1721,45 @@ function applyEvMove(ev,d,H){
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList){if(e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop;else if(e.target.classList.contains('ag-side'))ui.agSideST=e.target.scrollTop}},true);
 const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=today());
 const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nrm(e.lote)===nrm(l.name));
+// Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
+// última rodada já tem Inseminação mas ainda não tem Diagnóstico — mostrando Diagnóstico ou Ressincronização
+// conforme o campo "Faz Diagnóstico?" do lote. Some da lista assim que existir um evento no Calendário pra isso,
+// não importa a data (ou seja, o critério é "já foi agendado", não prazo de dias).
+function progPendentes(){
+  const porFarm={};
+  const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
+  S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
+    add(l.farm,{ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(l.name)} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Final parição ${dt(l.end)}`:''});
+  });
+  const ult={};
+  S.lancs.forEach(x=>{const c=ult[x.lote];if(!c||Number(x.etapa)>Number(c.etapa))ult[x.lote]=x});
+  Object.values(ult).forEach(l=>{
+    if(!l.ia||l.dg)return;
+    const etapa=Number(l.etapa)||1;
+    if(etapa>=3)return;
+    const lt=S.lotes.find(x=>x.id===l.lote);if(!lt)return;
+    const est=S.estacoes.find(x=>x.id===l.est);if(!est)return;
+    const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nrm(loteInfo(e).lote)===nrm(lt.name)&&(e.rodada||1)===rodada);
+    if(lt.diag!==false){
+      if(jaAgendado('DG',etapa))return;
+      add(est.farm,{ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Inseminação ${dt(l.ia)}`});
+    }else{
+      if(jaAgendado('RES',etapa+1))return;
+      add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Inseminação ${dt(l.ia)}`});
+    }
+  });
+  return porFarm;
+}
+function vProgramacao(){
+  const data=progPendentes();
+  const farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
+  const total=farmIds.reduce((a,f)=>a+data[f].length,0);
+  return `<div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
+    const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
+    return `<div style="font-weight:700;font-size:15px;color:var(--ink);padding:10px 2px 8px;border-bottom:2px solid var(--line);margin-bottom:2px">${esc(farmLbl(F(fid)))}</div>
+    ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b><small>${esc(it.ref)}</small></div></div></div>`).join('')}`;
+  }).join(''):empty('Nada pendente no momento.')}</div>`;
+}
 function iatfChart(done){
   const t=Dt(today()),y0=t.getMonth()>=7?t.getFullYear():t.getFullYear()-1,ms=[];
   for(let k=0;k<12;k++){const d=new Date(y0,7+k,1);ms.push({k:d.getFullYear()+'-'+pad2(d.getMonth()+1),m:d.getMonth(),y:d.getFullYear(),n:[0,0,0]})}
@@ -2973,7 +3012,12 @@ function vLotes(){
   const f=ui.lf,q=nrm(ui.q.lt||''),all=lotesFilt();
   const list=q?all.filter(l=>nrm([farmLbl(F(l.farm)),l.name,l.category,l.status,svn(l.proc||''),l.obs,l.total].join(' ')).includes(q)):all;
   const {n,pg,pgs}=pgSt('lt',list.length),L=list.slice((pg-1)*n,pg*n);
-  return `<div class="card"><div class="card-h"><h3>Agendamentos</h3><div class="acts"><button class="btn" data-a="printLotes">Imprimir</button><button class="btn pri" data-a="newLote">Agendar lote</button></div></div>
+  const subTabs=`<div style="display:flex;gap:6px;margin-bottom:14px">
+   <button type="button" class="btn sm ${f.sub!=='prog'?'pri':''}" data-a="lotesSub" data-v="lotes">Lotes</button>
+   <button type="button" class="btn sm ${f.sub==='prog'?'pri':''}" data-a="lotesSub" data-v="prog">Programação de Serviços</button>
+  </div>`;
+  if(f.sub==='prog')return `${subTabs}<div class="card"><div class="card-h"><h3>Programação de Serviços</h3><button class="btn sm" data-a="printProg">Imprimir</button></div>${vProgramacao()}</div>`;
+  return `${subTabs}<div class="card"><div class="card-h"><h3>Agendamentos</h3><div class="acts"><button class="btn" data-a="printLotes">Imprimir</button><button class="btn pri" data-a="newLote">Agendar lote</button></div></div>
   <div class="filters" style="margin-bottom:12px">
    ${fldHtml('Status',`<select data-lf="status">${opts([['Aberto','Aberto'],['Agendado','Agendado']],f.status,'Todos')}</select>`)}
    ${fldHtml('Fazenda',`<select data-lf="farm">${opts(FZC().map(x=>[x.id,farmLbl(x)]),f.farm,'Todas')}</select>`)}
@@ -3791,6 +3835,8 @@ document.addEventListener('click',e=>{
     const t=r2(arr.filter(r=>ids.includes(r.id)).reduce((s,r)=>s+finTot(r),0));
     ask(`Excluir ${ids.length} ${ids.length===1?'lançamento':'lançamentos'} (${brl(t)})? Não dá para desfazer.`,()=>{S[FIN[v].col]=arr.filter(r=>!ids.includes(r.id));finSelSet(v,[]);done(ids.length+(ids.length===1?' lançamento excluído.':' lançamentos excluídos.'))},{ok:'Excluir'});break}
    case 'printLotes':ui.modal={type:'gpdf'};render();break;
+   case 'lotesSub':ui.lf.sub=v;render();break;
+   case 'printProg':window.print();break;
    case 'printEst':ui.modal={type:'estpdf'};render();break;
    case 'pgPrev':ui[v+'P']=Math.max(1,(+ui[v+'P']||1)-1);render();break;
    case 'pgNext':ui[v+'P']=(+ui[v+'P']||1)+1;render();break;
@@ -3963,6 +4009,7 @@ const loteRowHtml=(l,x)=>`<div class="lrow" style="border-top:1px solid var(--li
     <div class="lote-dates" style="display:${!l.category||LPAR.includes(l.category)?'contents':'none'}">
     ${fldHtml('Início da parição',`<input name="start" type="date" value="${l.start||''}">`)}
     ${fldHtml('Final da parição',`<input name="end" type="date" value="${l.end||''}">`)}</div>
+    ${fldHtml('Faz Diagnóstico?',`<select name="diag">${opts([['s','Sim'],['n','Não, pula direto pra Ressincronização']],l.diag===false?'n':'s')}</select>`)}
     <div style="grid-column:span 2">${fldHtml('Observação',`<input name="obs" value="${esc(l.obs||'')}" autocomplete="off">`)}</div></div>${x?`<div style="text-align:right;margin-top:6px"><button type="button" class="btn sm dng" data-a="loteDelRow">Remover este lote</button></div>`:''}</div>`;const evLoteSel=(fid,cur)=>{const u=String(cur||'').toUpperCase(),o=evLoteOpts(fid);return `<option value="">${fid?(o?'Selecione o lote…':'Nenhum lote em aberto'):'Selecione a fazenda primeiro'}</option>${o}${u&&!o.includes('value="'+esc(u)+'"')?`<option value="${esc(u)}">${esc(loteFmt(u))}</option>`:''}`};
 const evLoteFill=form=>{const el=form.elements,fid=el['farm'].value,v=String(el['lote'].value||'').trim();if(!fid||!v)return;
   const l=S.lotes.find(x=>x.farm===fid&&x.status!=='Agendado'&&nrm(x.name)===nrm(v));if(!l)return;
@@ -4107,7 +4154,7 @@ document.addEventListener('submit',e=>{
     return}
   if(k==='lote'&&form.dataset.multi){
     if(!fd.farm)return modalErr('Selecione a fazenda.');
-    const rows=[...form.querySelectorAll('.lrow')].map(rw=>{const g=n=>{const e=rw.querySelector('[name='+n+']');return e?String(e.value||'').trim():''};return {name:g('name'),total:g('total'),category:g('category'),carimbo:g('carimbo'),start:g('start'),end:g('end'),obs:g('obs')}});
+    const rows=[...form.querySelectorAll('.lrow')].map(rw=>{const g=n=>{const e=rw.querySelector('[name='+n+']');return e?String(e.value||'').trim():''};return {name:g('name'),total:g('total'),category:g('category'),carimbo:g('carimbo'),start:g('start'),end:g('end'),obs:g('obs'),diag:g('diag')}});
     const used=rows.filter(x=>x.name||x.total||x.category);
     if(!used.length)return modalErr('Preencha ao menos um lote.');
     const recs=[];
@@ -4115,7 +4162,7 @@ document.addEventListener('submit',e=>{
       if(!x.name||!x.category||(par&&(!x.start||!x.end)))return modalErr(w+(par?'preencha lote, categoria e as datas da parição.':'preencha lote e categoria.'));
       if(!(tot>0)||!Number.isInteger(tot))return modalErr(w+'o total deve ser um número inteiro maior que zero.');
       if(par&&x.end<x.start)return modalErr(w+'o final da parição não pode ser antes do início.');
-      recs.push({farm:fd.farm,proc:fd.proc||'',obs:x.obs,name:x.name,total:tot,category:x.category,carimbo:x.carimbo,start:par?x.start:'',end:par?x.end:'',status:'Aberto'})}
+      recs.push({farm:fd.farm,proc:fd.proc||'',obs:x.obs,name:x.name,total:tot,category:x.category,carimbo:x.carimbo,start:par?x.start:'',end:par?x.end:'',status:'Aberto',diag:x.diag!=='n'})}
     recs.forEach(rc=>S.lotes.push({id:nid('l'),...rc}));
     return done(recs.length>1?recs.length+' lotes salvos.':'Lote salvo.')}
   if(k==='lote'){
@@ -4124,7 +4171,7 @@ document.addEventListener('submit',e=>{
     if(!fd.farm||!name||!fd.category||(par&&(!fd.start||!fd.end)))return modalErr(par?'Preencha fazenda, lote, categoria e as datas da parição.':'Preencha fazenda, lote e categoria.');
     if(!(total>0)||!Number.isInteger(total))return modalErr('O total deve ser um número inteiro maior que zero.');
     if(par&&fd.end<fd.start)return modalErr('O final da parição não pode ser antes do início.');
-    const rec={farm:fd.farm,proc:fd.proc||'',obs:(fd.obs||'').trim(),name,total,category:fd.category,carimbo:(fd.carimbo||'').trim(),start:par?fd.start:'',end:par?fd.end:'',status:fd.status||'Aberto'};
+    const rec={farm:fd.farm,proc:fd.proc||'',obs:(fd.obs||'').trim(),name,total,category:fd.category,carimbo:(fd.carimbo||'').trim(),start:par?fd.start:'',end:par?fd.end:'',status:fd.status||'Aberto',diag:fd.diag!=='n'};
     if(id)Object.assign(S.lotes.find(x=>x.id===id),rec);else S.lotes.push({id:nid('l'),...rec});
     return done('Lote salvo.')}
   if(k==='product'){
