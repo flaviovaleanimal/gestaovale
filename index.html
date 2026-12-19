@@ -2489,8 +2489,9 @@ function modalHtml(){
     body=`<h3>Editar lote</h3>${err}<form data-form="lote" data-id="${l.id||''}" novalidate>
     <div class="form c2">${fldHtml('Fazenda',`<select name="farm" required>${opts(FZC(l.farm).map(f=>[f.id,farmLbl(f)]),l.farm,FZC().length?'Selecione…':'Nenhuma fazenda cadastrada')}</select>`)}
     ${fldHtml('Procedimento',`<select name="proc">${opts(EVTIT().map(x=>[x,svn(x)]),l.proc,'Selecione…')}</select>`)}</div>
-    <div id="lrows">${loteRowHtml(l,false)}</div>
-    <div class="form c2" style="margin-top:12px">${fldHtml('Status',`<select name="status">${opts(['Aberto','Agendado'].map(x=>[x,x]),l.status||'Aberto')}</select>`)}</div>
+    <div id="lrows">${loteRowHtml(l,false,true)}</div>
+    <div class="form c2" style="margin-top:12px">${fldHtml('Status',`<select name="status">${opts(['Aberto','Agendado'].map(x=>[x,x]),l.status||'Aberto')}</select>`)}${loteDiagHtml(l)}</div>
+    <div class="form" style="margin-top:12px">${loteObsHtml(l)}</div>
     ${footX('Salvar',l.id?`<button class="btn dng" type="button" data-a="delLote" data-v="${l.id}">Excluir</button>`:'')}</form>`}
   const pfoot=(k,w)=>{const n=(ui.f[k].rows||[]).length;return `<div class="mf"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">${n>1?'Registrar '+n+' '+w+'s':'Registrar '+w}</button></div>`};
   if(m.type==='itemtipo')body=`<h3>Novo item</h3><p class="muted" style="margin:0 0 14px">Qual tipo de item você quer cadastrar?</p><div class="acts" style="gap:10px"><button class="btn pri" data-a="newProduct" style="flex:1;min-height:56px">Produto</button><button class="btn pri" data-a="newBreeder" style="flex:1;min-height:56px">Sêmen (reprodutor)</button></div><div class="mf"><button class="btn" type="button" data-a="close">Cancelar</button></div>`;
@@ -4011,7 +4012,9 @@ document.addEventListener('input',e=>{
 });
 const carOpts=cur=>{const c=String(cur||'').trim(),L=Array.from({length:12},(_,i)=>String(i+1));return `<option value="">Selecione…</option>${[...L,...(c&&!L.includes(c)?[c]:[])].map(x=>`<option value="${esc(x)}"${x===c?' selected':''}>${esc(x)}</option>`).join('')}`};
 
-const loteRowHtml=(l,x)=>`<div class="lrow" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px"><div class="form c4">
+const loteDiagHtml=l=>fldHtml('Faz Diagnóstico?',`<select name="diag">${opts([['s','Sim'],['n','Ressincronização']],l.diag===false?'n':'s')}</select>`);
+const loteObsHtml=l=>fldHtml('Observação',`<input name="obs" value="${esc(l.obs||'')}" autocomplete="off">`);
+const loteRowHtml=(l,x,combo)=>`<div class="lrow" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px"><div class="form c4">
     ${fldHtml('Lote',`<input name="name" value="${esc(l.name||'')}" placeholder="Ex.: Lote 1" autocomplete="off">`)}
     ${fldHtml('Total de animais',`<input name="total" type="number" min="1" step="1" inputmode="numeric" value="${l.total??''}">`)}
     ${fldHtml('Categoria',`<select name="category">${opts(catOpts(l.category),l.category,'Selecione…')}</select>`)}
@@ -4019,8 +4022,8 @@ const loteRowHtml=(l,x)=>`<div class="lrow" style="border-top:1px solid var(--li
     <div class="lote-dates" style="display:${!l.category||LPAR.includes(l.category)?'contents':'none'}">
     ${fldHtml('Início da parição',`<input name="start" type="date" value="${l.start||''}">`)}
     ${fldHtml('Final da parição',`<input name="end" type="date" value="${l.end||''}">`)}</div>
-    ${fldHtml('Faz Diagnóstico?',`<select name="diag">${opts([['s','Sim'],['n','Não, pula direto pra Ressincronização']],l.diag===false?'n':'s')}</select>`)}
-    <div style="grid-column:span 2">${fldHtml('Observação',`<input name="obs" value="${esc(l.obs||'')}" autocomplete="off">`)}</div></div>${x?`<div style="text-align:right;margin-top:6px"><button type="button" class="btn sm dng" data-a="loteDelRow">Remover este lote</button></div>`:''}</div>`;const evLoteSel=(fid,cur)=>{const u=String(cur||'').toUpperCase(),o=evLoteOpts(fid);return `<option value="">${fid?(o?'Selecione o lote…':'Nenhum lote em aberto'):'Selecione a fazenda primeiro'}</option>${o}${u&&!o.includes('value="'+esc(u)+'"')?`<option value="${esc(u)}">${esc(loteFmt(u))}</option>`:''}`};
+    ${combo?'':loteDiagHtml(l)}
+    ${combo?'':`<div style="grid-column:span 2">${loteObsHtml(l)}</div>`}</div>${x?`<div style="text-align:right;margin-top:6px"><button type="button" class="btn sm dng" data-a="loteDelRow">Remover este lote</button></div>`:''}</div>`;const evLoteSel=(fid,cur)=>{const u=String(cur||'').toUpperCase(),o=evLoteOpts(fid);return `<option value="">${fid?(o?'Selecione o lote…':'Nenhum lote em aberto'):'Selecione a fazenda primeiro'}</option>${o}${u&&!o.includes('value="'+esc(u)+'"')?`<option value="${esc(u)}">${esc(loteFmt(u))}</option>`:''}`};
 const evLoteFill=form=>{const el=form.elements,fid=el['farm'].value,v=String(el['lote'].value||'').trim();if(!fid||!v)return;
   const l=S.lotes.find(x=>x.farm===fid&&x.status!=='Agendado'&&nrm(x.name)===nrm(v));if(!l)return;
   el['lote'].value=String(l.name).toUpperCase();el['total'].value=l.total;el['cat'].value=NCATS.includes(l.category)?l.category:''};
