@@ -2380,6 +2380,16 @@ function modalHtml(){
     ${list.length?`<table><thead><tr><th>Fazenda</th><th>Lote</th><th class="num">Total</th><th>Categoria</th><th>Carimbo</th><th>Início Parição</th><th>Final Parição</th><th>Status</th></tr></thead><tbody>${list.map(l=>`<tr><td>${esc(F(l.farm).name)}</td><td>${esc(l.name)}</td><td class="num">${fmt(l.total)}</td><td>${esc(l.category||'—')}</td><td>${esc(l.carimbo||'—')}</td><td>${dt(l.start)||'—'}</td><td>${dt(l.end)||'—'}</td><td>${esc(l.status)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total de animais</td><td class="num">${fmt(tot)}</td><td colspan="5"></td></tr></tfoot></table>`:'<p>Nenhum lote encontrado.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão, respeitando os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
+  if(m.type==='progpdf'){
+    const data=progPendentes(),farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'})),total=farmIds.reduce((a,x)=>a+data[x].length,0);
+    body=`<h3>Programação de Serviços</h3>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Programação de Serviços</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
+    <div class="paper-b"><p style="margin:0 0 10px"><b>Total:</b> ${total} ${total===1?'serviço':'serviços'} pendente${total===1?'':'s'}</p>
+    ${farmIds.length?farmIds.map(fid=>{const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
+      return `<p style="margin:14px 0 6px"><b>${esc(farmLbl(F(fid)))}</b></p><table style="margin-bottom:10px"><thead><tr><th>Serviço</th><th>Referência</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td><td>${esc(it.ref)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
+    </div></div>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
+    <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='epdf'){
     const e=ui.ef,list=farmsFilt().filter(f=>!ui.q.fz||nrm(farmTxt(f)).includes(nrm(ui.q.fz)));
     const flt=[e.seg&&'Segmento: '+e.seg,e.city&&'Cidade: '+e.city,e.tipo&&'Tipo: '+e.tipo,ui.q.fz&&'Pesquisa: '+ui.q.fz].filter(Boolean).join(' · ')||'Sem filtros';
@@ -3836,7 +3846,7 @@ document.addEventListener('click',e=>{
     ask(`Excluir ${ids.length} ${ids.length===1?'lançamento':'lançamentos'} (${brl(t)})? Não dá para desfazer.`,()=>{S[FIN[v].col]=arr.filter(r=>!ids.includes(r.id));finSelSet(v,[]);done(ids.length+(ids.length===1?' lançamento excluído.':' lançamentos excluídos.'))},{ok:'Excluir'});break}
    case 'printLotes':ui.modal={type:'gpdf'};render();break;
    case 'lotesSub':ui.lf.sub=v;render();break;
-   case 'printProg':window.print();break;
+   case 'printProg':ui.modal={type:'progpdf'};render();break;
    case 'printEst':ui.modal={type:'estpdf'};render();break;
    case 'pgPrev':ui[v+'P']=Math.max(1,(+ui[v+'P']||1)-1);render();break;
    case 'pgNext':ui[v+'P']=(+ui[v+'P']||1)+1;render();break;
