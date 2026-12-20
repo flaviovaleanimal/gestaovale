@@ -2402,7 +2402,7 @@ function modalHtml(){
     <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Programação de Serviços</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Total:</b> ${total} ${total===1?'serviço':'serviços'} pendente${total===1?'':'s'}</p>
     ${farmIds.length?farmIds.map(fid=>{const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(farmLbl(F(fid)))}</div><table class="prog-tbl" style="margin-bottom:10px"><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
+      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(farmLbl(F(fid)))}</div><table class="prog-tbl" style="margin-bottom:10px"><tbody>${items.map(it=>`<tr><td><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#000;margin-right:8px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact"></span>${esc(it.txt)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
     </div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
