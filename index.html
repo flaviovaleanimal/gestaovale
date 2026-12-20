@@ -1772,8 +1772,8 @@ function vProgramacao(){
   const total=farmIds.reduce((a,f)=>a+data[f].length,0);
   return `<div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
     const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-    return `<div style="font-weight:700;font-size:15px;color:var(--ink);padding:10px 2px 8px;border-bottom:2px solid var(--line);margin-bottom:2px">${esc(farmLbl(F(fid)))}</div>
-    ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b><small>${esc(it.ref)}</small></div></div></div>`).join('')}`;
+    return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px">${esc(farmLbl(F(fid)))}</div>
+    ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b></div></div></div>`).join('')}`;
   }).join(''):empty('Nada pendente no momento.')}</div>`;
 }
 function iatfChart(done){
@@ -2402,7 +2402,7 @@ function modalHtml(){
     <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Programação de Serviços</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Total:</b> ${total} ${total===1?'serviço':'serviços'} pendente${total===1?'':'s'}</p>
     ${farmIds.length?farmIds.map(fid=>{const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px">${esc(farmLbl(F(fid)))}</div><table class="prog-tbl" style="margin-bottom:10px"><thead><tr><th>Serviço</th><th>Referência</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td><td>${esc(it.ref)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
+      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px">${esc(farmLbl(F(fid)))}</div><table class="prog-tbl" style="margin-bottom:10px"><tbody>${items.map(it=>`<tr><td>${esc(it.txt)}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
     </div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
