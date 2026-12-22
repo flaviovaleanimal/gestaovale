@@ -2639,7 +2639,7 @@ function modalHtml(){
     </div><div class="ng-f">${n.id?`<button class="ng-del" type="button" data-a="ngDel" data-v="${n.id}">Excluir</button>`:''}<span style="flex:1"></span><button class="ng-can" type="button" data-a="close">Cancelar</button>${n.id?'':'<button class="ng-ot" type="button" data-a="ngAgain">Salvar e criar outra</button>'}<button class="ng-ok" type="submit">${n.id?'Salvar':'Criar'}</button></div></form>`}
   if(m.type==='orcpdf'){const n=(S.negs||[]).find(x=>x.id===m.id)||S.tarefas.find(x=>x.id===m.id)||{},f=n.farm?F(n.farm):null,ct=S.contacts.find(c=>c.id===n.contact),L=(n.orc||[]).filter(l=>l.nome||+l.vu);
     body=`<h3>Orçamento de ${negTipoL(n)}</h3>
-    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span style="font-size:15px;font-weight:700;text-transform:uppercase">Orçamento de ${negTipoL(n)}</span></div><span>Emitido em ${dt(n.orcData||today())}${n.orcVal?' · Válido até '+dt(n.orcVal):''}</span></div>
+    <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span style="font-size:15px;font-weight:700">Orçamento de ${negTipoL(n)}</span></div><span>Emitido em ${dt(n.orcData||today())}${n.orcVal?' · Válido até '+dt(n.orcVal):''}</span></div>
     <div class="paper-b">
      <table><tbody><tr><td><b>Cliente:</b> ${esc(ct?negNm(ct.name):'—')}</td><td><b>Fazenda:</b> ${esc(f?negNm(f.name):'—')}</td><td><b>Cidade:</b> ${esc((f&&f.city)||'—')}</td></tr>
      <tr><td><b>Data do orçamento:</b> ${dt(n.orcData||today())}</td><td><b>Validade do orçamento:</b> ${n.orcVal?dt(n.orcVal):'—'}</td><td><b>Responsável:</b> ${esc(n.orcResp||n.resp||(n.membros||[])[0]||tkMe()||'—')}</td></tr></tbody></table>
