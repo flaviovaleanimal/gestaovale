@@ -1,4 +1,4 @@
-/* Financeiro (Empresa + Pessoal): Transações, Categorias e Cartões de Crédito.
+/* Financeiro (Empresa + Pessoal): Lançamentos, Categorias e Cartões de Crédito.
    Usa as tabelas fin_categorias, fin_cartoes e fin_transacoes (supabase/financeiro.sql).
    Empresa = só administradores. Pessoal = só quem criou. A segurança é do banco (RLS); a tela só reflete isso. */
 (function(){
@@ -28,7 +28,7 @@
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
-  FNX.title=()=>{const t=ui.tab;return 'Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?'Cartões de Crédito':'Transações')+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
+  FNX.title=()=>{const t=ui.tab;return 'Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?'Cartões de Crédito':'Lançamentos')+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
 
   /* ---------- dados ---------- */
   async function carregarBase(){
@@ -48,7 +48,7 @@
     try{
       const r=await sb.from('fin_transacoes').select('*').eq('escopo',esc).gte('data',FNX.mes+'-01').lte('data',FNX.mes+'-'+pad(ultimoDia(y,m))).order('data',{ascending:false}).order('criado_em',{ascending:false});
       if(r.error)throw r.error;FNX.trans=r.data||[];FNX.erro='';
-    }catch(e){FNX.erro='Não foi possível carregar as transações. '+(e.message||'')}
+    }catch(e){FNX.erro='Não foi possível carregar os lançamentos. '+(e.message||'')}
     FNX.ok.trans=k;FNX.busy.trans=false;render();
   }
   function garantir(precisaTrans){
@@ -74,7 +74,7 @@
   const carregando=()=>`<div class="card"><div class="muted" style="padding:20px;text-align:center">Carregando…</div></div>`;
   const vazio=t=>`<div class="muted" style="padding:24px;text-align:center">${t}</div>`;
 
-  /* ---------- Transações ---------- */
+  /* ---------- Lançamentos ---------- */
   function listaFiltrada(){
     const q=FNX.q.trim().toLowerCase();
     return FNX.trans.filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!q||String(t.descricao).toLowerCase().includes(q)));
@@ -100,11 +100,11 @@
         return `<tr><td>${dataBR(t.data)}</td><td><b>${E(t.descricao)}</b>${parc}${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num ${rc?'in-t':'out-t'}"><b>${rc?'+':'−'} ${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?(rc?'Recebido':'Pago'):'Pendente'}</span></td>
          <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`;
       }).join('');
-      tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhuma transação neste mês.')}</div>`;
+      tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento neste mês.')}</div>`;
     }
-    return `${topo('Transações',{a:'nova',l:'+ Nova transação'},true)}${aviso()}${pronto?cards:''}
-     <div class="card"><div class="card-h"><h3>Transações</h3><span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span></div>
-      <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição da transação" value="${E(FNX.q)}" autocomplete="off"></div></div>
+    return `${topo('Lançamentos',{a:'nova',l:'+ Novo lançamento'},true)}${aviso()}${pronto?cards:''}
+     <div class="card"><div class="card-h"><h3>Lançamentos</h3><span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span></div>
+      <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
 
@@ -158,7 +158,7 @@
     const d=D.d,c=cor();
     let titulo='',corpo='';
     if(D.k==='trans'){
-      titulo=D.id?'Editar transação':'Nova transação';
+      titulo=D.id?'Editar lançamento':'Novo lançamento';
       const seg=(n,v,l)=>`<button type="button" class="btn sm${d[n]===v?' pri':''}" data-fin="${n==='tipo'?'fTipo':n==='situacao'?'fSit':'fRep'}" data-v="${v}" style="flex:1${d[n]===v?`;background:${c};border-color:${c}`:''}">${l}</button>`;
       const cats=FNX.cats.filter(x=>x.tipo===d.tipo).map(x=>[x.id,x.nome]);
       const rep=d.repeticao,valL=rep==='fixa'?'Valor mensal':rep==='parcelada'?'Valor total':'Valor';
@@ -246,7 +246,7 @@
         D.salvando=true;desenharDrawer();
         const r=await sb.from('fin_transacoes').insert(rows);if(r.error)throw r.error;
       }
-      fechar();FNX.ok.trans='';render();say('Transação salva.');
+      fechar();FNX.ok.trans='';render();say('Lançamento salvo.');
     }catch(e){falha('Não foi possível salvar. '+(e&&e.message?e.message:''))}
   }
 
@@ -260,7 +260,7 @@
   function pedirExcluirTrans(t){
     if(t.grupo_id){
       FNX.dlg={titulo:'Excluir lançamento',msg:t.repeticao==='parcelada'?'Esta compra está parcelada. O que você quer excluir?':'Este lançamento é fixo e se repete todo mês. O que você quer excluir?',botoes:[{l:'Cancelar',v:'x'},{l:'Só este',v:'uma'},{l:'Este e os próximos',v:'seguintes'},{l:'Todos',v:'todos',pri:true,perigo:true}],t,k:'trans'};
-    }else FNX.dlg={titulo:'Excluir transação',msg:`Excluir "${t.descricao}" de ${BRL(t.valor)}? Não dá para desfazer.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'uma',pri:true,perigo:true}],t,k:'trans'};
+    }else FNX.dlg={titulo:'Excluir lançamento',msg:`Excluir "${t.descricao}" de ${BRL(t.valor)}? Não dá para desfazer.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'uma',pri:true,perigo:true}],t,k:'trans'};
     desenharDrawer();
   }
   async function resolverDlg(v){
@@ -290,8 +290,8 @@
     if(a==='excluir'){FNX.menu=null;const t=FNX.trans.find(x=>x.id===v);render();if(t)pedirExcluirTrans(t);return}
     if(a==='catEditar'){FNX.menu=null;render();const c=cat(v);if(c)abrirCat(c);return}
     if(a==='carEditar'){FNX.menu=null;render();const c=cartao(v);if(c)abrirCartao(c);return}
-    if(a==='catExcluir'){FNX.menu=null;render();const c=cat(v);if(c){FNX.dlg={titulo:'Excluir categoria',msg:`Excluir a categoria "${c.nome}"? As transações dela ficam sem categoria.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'sim',pri:true,perigo:true}],id:c.id,k:'cat'};desenharDrawer()}return}
-    if(a==='carExcluir'){FNX.menu=null;render();const c=cartao(v);if(c){FNX.dlg={titulo:'Excluir cartão',msg:`Excluir o cartão "${c.nome}"? As transações dele ficam sem cartão.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'sim',pri:true,perigo:true}],id:c.id,k:'car'};desenharDrawer()}return}
+    if(a==='catExcluir'){FNX.menu=null;render();const c=cat(v);if(c){FNX.dlg={titulo:'Excluir categoria',msg:`Excluir a categoria "${c.nome}"? Os lançamentos dela ficam sem categoria.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'sim',pri:true,perigo:true}],id:c.id,k:'cat'};desenharDrawer()}return}
+    if(a==='carExcluir'){FNX.menu=null;render();const c=cartao(v);if(c){FNX.dlg={titulo:'Excluir cartão',msg:`Excluir o cartão "${c.nome}"? Os lançamentos dele ficam sem cartão.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'sim',pri:true,perigo:true}],id:c.id,k:'car'};desenharDrawer()}return}
     if(a==='catPadrao'){(async()=>{const esc=FNX.escopoOk(),rows=CATS_PADRAO[esc].map(([nome,tipo])=>({escopo:esc,nome,tipo}));const r=await sbc().from('fin_categorias').insert(rows);if(r.error)return say('Não foi possível criar. '+r.error.message);FNX.ok.base='';render();say('Categorias criadas.')})();return}
     if(a==='fechar'){fechar();return}
     if(a==='dlg'){resolverDlg(v);return}
