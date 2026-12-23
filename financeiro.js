@@ -80,7 +80,7 @@
     return FNX.trans.filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!q||String(t.descricao).toLowerCase().includes(q)));
   }
   function vTrans(){
-    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem.')}</div>`;
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
     const pronto=garantir(true);
     const esc=FNX.escopoOk(),c=cor();
     let cards='',tabela='';
@@ -110,7 +110,7 @@
 
   /* ---------- Categorias ---------- */
   function vCat(){
-    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem.')}</div>`;
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
     const pronto=garantir(false);
     let corpo=carregando();
     if(pronto){
@@ -122,7 +122,7 @@
 
   /* ---------- Cartões ---------- */
   function vCart(){
-    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem.')}</div>`;
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
     const pronto=garantir(true);
     let corpo=carregando();
     if(pronto){
