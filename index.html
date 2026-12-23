@@ -3261,23 +3261,23 @@ function navHtml(list,d){
       const open=(ui.mini&&!isMob()&&d===0)?true:!!ui.nav[n.id];
       return `<div class="grp"><button class="ni ${n.home&&curTab()===n.home&&(n.home!=='movs'||ui.msub==='hist')?'cur':isOn(n)?'act':''}" style="--d:${d}" data-a="grp" data-v="${n.id}" data-home="${n.home||''}" aria-expanded="${open}" title="${n.label}">${ic(n.icon)}<span class="lbl">${n.label}</span>${chev.replace('CLS',open?'o':'')}</button>
       <div class="kids ${open?'o':''}"><div class="kin">${navHtml(n.kids,d+1)}</div></div></div>`}
-    if(n.soon)return `<div class="ni dis" title="${n.label} (em breve)">${ic(n.icon)}<span class="lbl">${n.label}</span><em class="lbl">em breve</em></div>`;
-    return `<button class="ni ${isOn(n)?'cur':''}" style="--d:${d}" data-a="go" data-v="${n.tab}" data-sub="${n.msub||''}" title="${n.label}">${n.icon?ic(n.icon):'<span class="dot"></span>'}<span class="lbl">${n.label}</span></button>`;
+    if(n.soon)return `<div class="ni dis" title="${n.label} (em breve)">${d===0?ic(n.icon):''}<span class="lbl">${n.label}</span><em class="lbl">em breve</em></div>`;
+    return `<button class="ni ${isOn(n)?'cur':''}" style="--d:${d}" data-a="go" data-v="${n.tab}" data-sub="${n.msub||''}" title="${n.label}">${d===0?(n.icon?ic(n.icon):'<span class="dot"></span>'):''}<span class="lbl">${n.label}</span></button>`;
   }).join('');
 }
 function cfgNavHtml(){
   const cfg=NAV.find(n=>n.id==='cfg');
   const kidOn=k=>k.kids?k.kids.some(kidOn):k.tab===curTab();
   const kidHtml=(k,d)=>{
-    if(k.soon)return `<div class="ni dis" title="${k.label} (em breve)">${ic(k.icon)}<span class="lbl">${k.label}</span><em class="lbl">em breve</em></div>`;
+    if(k.soon)return `<div class="ni dis" title="${k.label} (em breve)"><span class="lbl">${k.label}</span><em class="lbl">em breve</em></div>`;
     if(k.kids){const sopen=ui.nav[k.id]!==false;
-      return `<div class="grp"><button class="ni ${kidOn(k)?'act':''}" style="--d:${d}" data-a="cfgSub" data-v="${k.id}" aria-expanded="${sopen}" title="${k.label}">${ic(k.icon)}<span class="lbl">${k.label}</span>${chev.replace('CLS',sopen?'o':'')}</button>
+      return `<div class="grp"><button class="ni ${kidOn(k)?'act':''}" style="--d:${d}" data-a="cfgSub" data-v="${k.id}" aria-expanded="${sopen}" title="${k.label}"><span class="lbl">${k.label}</span>${chev.replace('CLS',sopen?'o':'')}</button>
        <div class="kids ${sopen?'o':''}"><div class="kin">${k.kids.map(kk=>kidHtml(kk,d+1)).join('')}</div></div></div>`}
-    return `<button class="ni ${curTab()===k.tab?'cur':''}" style="--d:${d}" data-a="go" data-v="${k.tab}" title="${k.label}">${ic(k.icon)}<span class="lbl">${k.label}</span></button>`};
+    return `<button class="ni ${curTab()===k.tab?'cur':''}" style="--d:${d}" data-a="go" data-v="${k.tab}" title="${k.label}"><span class="lbl">${k.label}</span></button>`};
   return `<button type="button" class="cfg-back" data-a="cfgBack">${ic('back')}<span>Voltar</span></button>
    <div class="cfg-ttl">Configurações</div>
    ${cfg.kids.map((g,i)=>{const gid='cfgGrp'+i,open=ui.nav[gid]!==false;
-     return `<div class="grp"><button class="ni ${g.kids.some(kidOn)?'act':''}" data-a="cfgGrp" data-v="${gid}" aria-expanded="${open}" title="${g.grp}">${ic(g.icon)}<span class="lbl">${g.grp}</span>${chev.replace('CLS',open?'o':'')}</button>
+     return `<div class="grp"><button class="ni ${g.kids.some(kidOn)?'act':''}" data-a="cfgGrp" data-v="${gid}" aria-expanded="${open}" title="${g.grp}"><span class="lbl">${g.grp}</span>${chev.replace('CLS',open?'o':'')}</button>
      <div class="kids ${open?'o':''}"><div class="kin">${g.kids.map(k=>kidHtml(k,1)).join('')}</div></div></div>`}).join('')}`}
 document.addEventListener('click',e=>{if(ui.ngSn&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngSn]'))){ui.ngSn=null;render()}});
 document.addEventListener('click',e=>{if(ui.ngMenu&&!(e.target.closest&&e.target.closest('.ng-menu,[data-a=ngMenu]'))){ui.ngMenu=false;render()}});
