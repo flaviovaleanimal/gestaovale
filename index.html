@@ -3006,9 +3006,9 @@ const lcalc=a=>{const d=hasN(a,'diag')&&hasN(a,'pren');
   return {impl:sumL(a,'impl'),ret:hasN(a,'ret')?sumL(a,'ret'):undefined,ins:hasN(a,'ins')?sumL(a,'ins'):undefined,diag:hasN(a,'diag')?sumL(a,'diag'):undefined,pren:hasN(a,'pren')?sumL(a,'pren'):undefined,
     vaz:d?sumL(a,'diag')-sumL(a,'pren'):undefined,conc:hasN(a,'pren')&&hasN(a,'diag')?pct(sumL(a,'pren'),sumL(a,'diag')):'—'}};
 function vEstLanc(){
-  const e=S.estacoes.find(x=>x.id===ui.est.id),tab=ui.est.tab;
+  const e=S.estacoes.find(x=>x.id===ui.est.id),tab=ui.est.tab==='G'?'1':ui.est.tab;
   const all=S.lancs.filter(x=>x.est===e.id);
-  const tabs=['1','2','3','G'].map(t=>`<button class="btn ${tab===t?'pri':''}" data-a="estTab" data-v="${t}">Relatório ${t==='G'?'GERAL IATF':'IATF '+t}</button>`).join('');
+  const tabs=['1','2','3'].map(t=>`<button class="btn ${tab===t?'pri':''}" data-a="estTab" data-v="${t}">Relatório ${t==='G'?'GERAL IATF':'IATF '+t}</button>`).join('');
   const head=`<div class="card"><div class="card-h"><div><button class="btn sm" data-a="backEst">← Estações</button></div></div>
    <h3 style="margin:0 0 4px">${esc(F(e.farm).name)}</h3><p class="muted" style="margin:0 0 12px">EM ${dt(e.start)} a ${dt(e.end)}${e.city?' · '+esc(e.city):''}</p>
    <div class="acts" style="margin-bottom:14px;flex-wrap:wrap">${tabs}</div>`;
