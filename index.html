@@ -521,8 +521,8 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=fin1"></script>
-<script src="financeiro.js?v=fin1"></script>
+<script src="cloud.js?v=fin2"></script>
+<script src="financeiro.js?v=fin2"></script>
 <script>
 const KEY='gs-semen-v1';
 const BREEDS=['Angus','Brangus','Canchim','Charolês','Embrião','Girolando','Holandês','Jersey','Nelore CEIP','Nelore Pintado','Nelore PO','Senepol','Wagyu'];
@@ -2833,7 +2833,7 @@ const psg=m=>m.type==='entrada'?m.qty:-m.qty;
 const pBal=(farm,prod)=>r3(S.pmovs.filter(m=>m.farm===farm&&m.product===prod).reduce((a,m)=>a+psg(m),0));
 const pTotal=prod=>r3(S.pmovs.filter(m=>m.product===prod).reduce((a,m)=>a+psg(m),0));
 const ptitle=()=>({'p-painel':'Estoque › Produtos','p-cadastro':'Estoque › Produtos › Cadastro','p-estoque':'Estoque › Produtos › Estoque','p-movs':'Estoque › Produtos › Movimentações'}[ui.tab]);
-const modName=()=>ui.tab.startsWith('fin-')?'Financeiro':ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab==='f-fatur'?'Vendas':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='fornecedores'||ui.tab==='contatos'||ui.tab==='profissionais'||ui.tab==='diaristas')?'Cadastro':(ui.tab==='negociacoes')?'Vendas':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
+const modName=()=>ui.tab==='fin-cat'?'Cadastro':ui.tab.startsWith('fin-')?'Financeiro':ui.tab==='tarefas'?'Tarefas':ui.tab==='inicio'?'Início':ui.tab==='agenda'?'Agenda':ui.tab==='f-fatur'?'Vendas':ui.tab.startsWith('f-')?'Financeiro':ui.tab.startsWith('cf-')?'Configurações':(ui.tab==='fazendas'||ui.tab==='fornecedores'||ui.tab==='contatos'||ui.tab==='profissionais'||ui.tab==='diaristas')?'Cadastro':(ui.tab==='negociacoes')?'Vendas':(ui.tab==='e-painel'||ui.tab==='e-cad'||ui.tab==='e-mov'||ui.tab==='e-est')?'Estoque':ui.tab.startsWith('p-')?'Produtos':ui.tab==='i-fichas'?'Estoque':ui.tab.startsWith('i-')?'Serviços':'Sêmen';
 function pItems(fid,cat,zero){
   const m={};
   S.pmovs.filter(x=>x.farm===fid).forEach(x=>{const o=m[x.product]||(m[x.product]={product:x.product,ent:0,sai:0});if(x.type==='entrada')o.ent+=x.qty;else o.sai+=x.qty});
@@ -3209,6 +3209,7 @@ const NAV=[
  {tab:'tarefas',label:'Tarefas',icon:'list'},
  {id:'ctt',label:'Cadastro',icon:'user',kids:[
   {tab:'contatos',label:'Contatos',icon:'user'},
+  {tab:'fin-cat',label:'Categorias Financeiras',icon:'list'},
   {tab:'fazendas',label:'Propriedades',icon:'farm'},
   {tab:'fornecedores',label:'Fornecedores',icon:'farm'},
   {tab:'diaristas',label:'Diaristas',icon:'list'}]},
@@ -3229,7 +3230,6 @@ const NAV=[
   {tab:'f-fatur',label:'Cobranças',icon:'coin'}]},
  {id:'fin',label:'Financeiro',icon:'coin',kids:[
   {tab:'fin-trans',label:'Lançamentos',icon:'swap'},
-  {tab:'fin-cat',label:'Categorias',icon:'list'},
   {tab:'fin-cart',label:'Cartões de Crédito',icon:'coin'},
   {tab:'f-diarias',label:'Diárias Técnicas',icon:'list'},
   {tab:'f-kms',label:'Km Rodado',icon:'list'},
@@ -3559,7 +3559,7 @@ function render(){(S.negs||[]).forEach(x=>{if(x.st==='Proposta')x.st='Orçamento
   sh.style.setProperty('--sw',mini?'0px':'252px');
   const sd=document.getElementById('side');
   sd.className='side'+(mini?' mini':'');
-  const navIsa=()=>NAV.filter(n=>n.id!=='fin').map(n=>n.id==='crm'?{...n,kids:n.kids.filter(k=>k.tab!=='negociacoes'&&k.tab!=='f-fatur')}:n);
+  const navIsa=()=>NAV.filter(n=>n.id!=='fin').map(n=>n.id==='ctt'?{...n,kids:n.kids.filter(k=>k.tab!=='fin-cat')}:n.id==='crm'?{...n,kids:n.kids.filter(k=>k.tab!=='negociacoes'&&k.tab!=='f-fatur')}:n);
   sd.innerHTML=ui.tab.startsWith('cf-')?cfgNavHtml():`<div class="brand"><span class="logo">VA</span><span class="brand-t"><small>Vale Animal</small>Gestão de Serviços</span></div>${navHtml(isRestr()?navIsa():NAV,0)}<div class="muted" style="padding:14px 16px;font-size:11px;opacity:.7">Versão: 15/11/2026 11:20</div>`;
   document.getElementById('hdr').innerHTML=`<button class="hb" data-a="toggleSide" aria-label="Recolher ou abrir o menu">${ic('menu')}</button>
    <div class="ht"><span class="hs">Gestão de Serviços · ${modName()}</span><b>${title}</b></div>${bellHtml()}<div class="um"><button class="hu" data-a="umenu" aria-haspopup="menu" aria-expanded="${ui.umenu?'true':'false'}"><i class="ud ${dbState==='ok'?'ok':dbState==='conectando'?'':'bad'}"></i>Vale Animal ▾</button>${ui.umenu?`<div class="um-m" role="menu">${window.GS_CLOUD&&GS_CLOUD.enabled?`<button role="menuitem" data-a="pushToggle">${pushUi.on?'Desativar notificações neste aparelho':'Ativar notificações neste aparelho'}</button><hr>`:''}<button role="menuitem" data-a="export">Exportar dados</button><button role="menuitem" data-a="import">Importar dados</button>${window.GS_CLOUD&&GS_CLOUD.enabled?'<button role=menuitem data-a=logout>Sair</button>':''}<hr><button role="menuitem" class="danger" data-a="wipe">Zerar dados</button></div>`:''}</div>`;

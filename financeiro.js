@@ -28,7 +28,7 @@
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
-  FNX.title=()=>{const t=ui.tab;return 'Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?'Cartões de Crédito':'Lançamentos')+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
+  FNX.title=()=>{const t=ui.tab;return (t==='fin-cat'?'Cadastro › Categorias Financeiras':'Financeiro › '+(t==='fin-cart'?'Cartões de Crédito':'Lançamentos'))+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
 
   /* ---------- dados ---------- */
   async function carregarBase(){
@@ -115,7 +115,7 @@
     let corpo=carregando();
     if(pronto){
       const linhas=FNX.cats.map(c=>`<tr><td><b>${E(c.nome)}</b></td><td><span class="pill ${c.tipo==='receita'?'in':'out'}">${c.tipo==='receita'?'Receita':'Despesa'}</span></td><td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="catEditar" data-v="${c.id}">Editar</button><button data-fin="catExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`).join('');
-      corpo=`<div class="card"><div class="card-h"><h3>Categorias</h3></div><div class="tw">${FNX.cats.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
+      corpo=`<div class="card"><div class="card-h"><h3>Categorias Financeiras</h3></div><div class="tw">${FNX.cats.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
     }
     return `${topo('Categorias',{a:'catNova',l:'+ Nova categoria'},false)}${aviso()}${corpo}`;
   }
