@@ -1,0 +1,314 @@
+/* Financeiro (Empresa + Pessoal): Transações, Categorias e Cartões de Crédito.
+   Usa as tabelas fin_categorias, fin_cartoes e fin_transacoes (supabase/financeiro.sql).
+   Empresa = só administradores. Pessoal = só quem criou. A segurança é do banco (RLS); a tela só reflete isso. */
+(function(){
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const BRL=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const pad=n=>String(n).padStart(2,'0');
+  const hojeYM=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+  const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+  const ultimoDia=(y,m)=>new Date(y,m,0).getDate();
+  const addMes=(ym,k)=>{let [y,m]=ym.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+pad(m)};
+  const nomeMes=ym=>{const [y,m]=ym.split('-').map(Number);return MESES[m-1]+' '+y};
+  const dataBR=iso=>{const p=String(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
+  const uuid=()=>(crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});
+  const parseVal=s=>{let t=String(s||'').replace(/[^\d,.-]/g,'');if(t.includes(',')){t=t.replace(/\./g,'').replace(',','.')}const n=parseFloat(t);return isFinite(n)?Math.round(n*100)/100:NaN};
+  const fmtIn=n=>Number(n||0).toFixed(2).replace('.',',');
+  const adm=()=>typeof isAdm==='function'?isAdm():window.GS_ADMIN!==false;
+  const sbc=()=>window.GS_CLOUD&&GS_CLOUD.client&&GS_CLOUD.client();
+  const say=m=>{if(typeof toast==='function')toast(m);else alert(m)};
+
+  const CATS_PADRAO={
+    pessoal:[['Salário','receita'],['Outras receitas','receita'],['Alimentação','despesa'],['Moradia','despesa'],['Transporte','despesa'],['Saúde','despesa'],['Educação','despesa'],['Lazer','despesa'],['Cartão de crédito','despesa'],['Outras despesas','despesa']],
+    empresa:[['Faturamento','receita'],['Outras receitas','receita'],['Combustível','despesa'],['Insumos','despesa'],['Comissões','despesa'],['Diárias técnicas','despesa'],['Salários','despesa'],['Manutenção','despesa'],['Impostos','despesa'],['Outras despesas','despesa']]
+  };
+
+  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',q:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:''},busy:{base:false,trans:false},menu:null,drw:null,dlg:null,erro:''};
+  window.FNX=FNX;
+
+  FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
+  FNX.title=()=>{const t=ui.tab;return 'Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?'Cartões de Crédito':'Transações')+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
+
+  /* ---------- dados ---------- */
+  async function carregarBase(){
+    const sb=sbc();if(!sb)return;const esc=FNX.escopoOk(),k=esc;
+    if(FNX.busy.base)return;FNX.busy.base=true;
+    try{
+      const [c,k2]=await Promise.all([sb.from('fin_categorias').select('*').eq('escopo',esc).order('nome'),sb.from('fin_cartoes').select('*').eq('escopo',esc).order('nome')]);
+      if(c.error)throw c.error;if(k2.error)throw k2.error;
+      FNX.cats=c.data||[];FNX.cartoes=k2.data||[];FNX.ok.base=k;FNX.erro='';
+    }catch(e){FNX.erro='Não foi possível carregar o financeiro. '+(e.message||'');FNX.ok.base=k}
+    FNX.busy.base=false;render();
+  }
+  async function carregarTrans(){
+    const sb=sbc();if(!sb)return;const esc=FNX.escopoOk(),k=esc+'|'+FNX.mes;
+    if(FNX.busy.trans)return;FNX.busy.trans=true;
+    const [y,m]=FNX.mes.split('-').map(Number);
+    try{
+      const r=await sb.from('fin_transacoes').select('*').eq('escopo',esc).gte('data',FNX.mes+'-01').lte('data',FNX.mes+'-'+pad(ultimoDia(y,m))).order('data',{ascending:false}).order('criado_em',{ascending:false});
+      if(r.error)throw r.error;FNX.trans=r.data||[];FNX.erro='';
+    }catch(e){FNX.erro='Não foi possível carregar as transações. '+(e.message||'')}
+    FNX.ok.trans=k;FNX.busy.trans=false;render();
+  }
+  function garantir(precisaTrans){
+    const esc=FNX.escopoOk();
+    if(FNX.ok.base!==esc&&!FNX.busy.base)carregarBase();
+    if(precisaTrans&&FNX.ok.trans!==esc+'|'+FNX.mes&&!FNX.busy.trans)carregarTrans();
+    return FNX.ok.base===esc&&(!precisaTrans||FNX.ok.trans===esc+'|'+FNX.mes);
+  }
+  const recarregar=async(t)=>{FNX.ok.base='';if(t)FNX.ok.trans='';render()};
+  const cat=id=>FNX.cats.find(c=>c.id===id);
+  const cartao=id=>FNX.cartoes.find(c=>c.id===id);
+
+  /* ---------- partes comuns da tela ---------- */
+  const cor=()=>FNX.escopoOk()==='empresa'?'#12285a':'#0f766e';
+  function topo(titulo,acao,comMes){
+    const esc=FNX.escopoOk(),c=cor();
+    const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
+    const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal 🔒')}</span>`:`<span class="pill ok">Pessoal 🔒 · só você vê</span>`;
+    const mes=comMes?`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="mes" data-v="-1" aria-label="Mês anterior">‹</button><b style="min-width:132px;text-align:center">${nomeMes(FNX.mes)}</b><button class="btn sm" data-fin="mes" data-v="1" aria-label="Próximo mês">›</button></span>`:'';
+    return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:10px;border-left:6px solid ${c};background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)"><b style="font-size:15px">${esc==='empresa'?'Financeiro da Empresa':'Finanças Pessoais'}</b>${seletor}<span class="tk-sp" style="flex:1"></span>${mes}${acao?`<button class="btn pri" data-fin="${acao.a}" style="background:${c};border-color:${c}">${acao.l}</button>`:''}</div>`;
+  }
+  const aviso=()=>FNX.erro?`<div class="err" role="alert" style="margin-bottom:10px">${E(FNX.erro)}</div>`:'';
+  const carregando=()=>`<div class="card"><div class="muted" style="padding:20px;text-align:center">Carregando…</div></div>`;
+  const vazio=t=>`<div class="muted" style="padding:24px;text-align:center">${t}</div>`;
+
+  /* ---------- Transações ---------- */
+  function listaFiltrada(){
+    const q=FNX.q.trim().toLowerCase();
+    return FNX.trans.filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!q||String(t.descricao).toLowerCase().includes(q)));
+  }
+  function vTrans(){
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem.')}</div>`;
+    const pronto=garantir(true);
+    const esc=FNX.escopoOk(),c=cor();
+    let cards='',tabela='';
+      const seg=(v,l)=>`<button class="btn sm${FNX.tipo===v?' pri':''}" data-fin="tipo" data-v="${v}" aria-pressed="${FNX.tipo===v}"${FNX.tipo===v?` style="background:${c};border-color:${c}"`:''}>${l}</button>`;
+    if(pronto){
+      const rec=FNX.trans.filter(t=>t.tipo==='receita').reduce((s,t)=>s+Number(t.valor),0);
+      const des=FNX.trans.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+Number(t.valor),0);
+      const pag=FNX.trans.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente').reduce((s,t)=>s+Number(t.valor),0);
+      const st=(l,v,cl)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div></div>`;
+      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--in)')}${st('Despesas',des,'var(--out)')}${st('A pagar',pag,'var(--warn)')}</div>`;
+      const L=listaFiltrada();
+      const linhas=L.map(t=>{
+        const ct=cat(t.categoria_id),cr=t.cartao_id&&cartao(t.cartao_id);
+        const parc=t.parcela_total?` <span class="muted">${t.parcela_n}/${t.parcela_total}</span>`:'';
+        const fx=t.repeticao==='fixa'?' <span class="pill ok" style="font-size:11px">fixa</span>':'';
+        const rc=t.tipo==='receita';
+        return `<tr><td>${dataBR(t.data)}</td><td><b>${E(t.descricao)}</b>${parc}${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num ${rc?'in-t':'out-t'}"><b>${rc?'+':'−'} ${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?(rc?'Recebido':'Pago'):'Pendente'}</span></td>
+         <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`;
+      }).join('');
+      tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhuma transação neste mês.')}</div>`;
+    }
+    return `${topo('Transações',{a:'nova',l:'+ Nova transação'},true)}${aviso()}${pronto?cards:''}
+     <div class="card"><div class="card-h"><h3>Transações</h3><span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span></div>
+      <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição da transação" value="${E(FNX.q)}" autocomplete="off"></div></div>
+      ${pronto?tabela:carregando()}</div>`;
+  }
+
+  /* ---------- Categorias ---------- */
+  function vCat(){
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem.')}</div>`;
+    const pronto=garantir(false);
+    let corpo=carregando();
+    if(pronto){
+      const linhas=FNX.cats.map(c=>`<tr><td><b>${E(c.nome)}</b></td><td><span class="pill ${c.tipo==='receita'?'in':'out'}">${c.tipo==='receita'?'Receita':'Despesa'}</span></td><td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="catEditar" data-v="${c.id}">Editar</button><button data-fin="catExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`).join('');
+      corpo=`<div class="card"><div class="card-h"><h3>Categorias</h3></div><div class="tw">${FNX.cats.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
+    }
+    return `${topo('Categorias',{a:'catNova',l:'+ Nova categoria'},false)}${aviso()}${corpo}`;
+  }
+
+  /* ---------- Cartões ---------- */
+  function vCart(){
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem.')}</div>`;
+    const pronto=garantir(true);
+    let corpo=carregando();
+    if(pronto){
+      const linhas=FNX.cartoes.map(c=>{
+        const fat=FNX.trans.filter(t=>t.cartao_id===c.id&&t.tipo==='despesa').reduce((s,t)=>s+Number(t.valor),0);
+        const lim=Number(c.limite||0);
+        return `<tr><td><b>${E(c.nome)}</b></td><td class="num">${lim?BRL(lim):'<span class="muted">—</span>'}</td><td class="num">${c.dia_fechamento?('dia '+c.dia_fechamento):'<span class="muted">—</span>'}</td><td class="num">${c.dia_vencimento?('dia '+c.dia_vencimento):'<span class="muted">—</span>'}</td><td class="num out-t"><b>${BRL(fat)}</b></td>
+        <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="carEditar" data-v="${c.id}">Editar</button><button data-fin="carExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`}).join('');
+      corpo=`<div class="card"><div class="card-h"><h3>Cartões de Crédito</h3></div><div class="tw">${FNX.cartoes.length?`<table><thead><tr><th>Cartão</th><th class="num">Limite</th><th class="num">Fecha</th><th class="num">Vence</th><th class="num">Fatura de ${nomeMes(FNX.mes)}</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum cartão cadastrado.')}</div></div>`;
+    }
+    return `${topo('Cartões',{a:'carNovo',l:'+ Novo cartão'},true)}${aviso()}${corpo}`;
+  }
+
+  FNX.view=k=>{try{return k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
+
+  /* ---------- painel lateral ---------- */
+  const campo=(l,h)=>`<div class="fld"><label>${l}</label>${h}</div>`;
+  const opcoes=(arr,sel,vazioTxt)=>(vazioTxt!==undefined?`<option value="">${E(vazioTxt)}</option>`:'')+arr.map(([v,l])=>`<option value="${E(v)}"${String(v)===String(sel)?' selected':''}>${E(l)}</option>`).join('');
+  const raiz=()=>{let r=document.getElementById('fin-root');if(!r){r=document.createElement('div');r.id='fin-root';document.body.appendChild(r)}return r};
+  const fechar=()=>{FNX.drw=null;FNX.dlg=null;raiz().innerHTML=''};
+  function pagoComOpts(sel){
+    const base=[['Conta corrente','Conta corrente'],['Carteira','Carteira'],['Pix','Pix']];
+    const crt=FNX.cartoes.map(c=>['cartao:'+c.id,'Cartão '+c.nome]);
+    return opcoes([...base,...crt],sel);
+  }
+  function lerForm(){
+    const f=document.getElementById('fin-form');if(!f||!FNX.drw)return;const d=FNX.drw.d;
+    const g=n=>f.elements[n];
+    ['descricao','valor','data','categoria_id','pago_com','situacao','dia','ate','parcelas','primeira','nome','limite','fecha','vence'].forEach(n=>{if(g(n))d[n]=g(n).value});
+  }
+  function desenharDrawer(){
+    const D=FNX.drw;if(!D){raiz().innerHTML=FNX.dlg?dialogHtml():'';return}
+    const d=D.d,c=cor();
+    let titulo='',corpo='';
+    if(D.k==='trans'){
+      titulo=D.id?'Editar transação':'Nova transação';
+      const seg=(n,v,l)=>`<button type="button" class="btn sm${d[n]===v?' pri':''}" data-fin="${n==='tipo'?'fTipo':n==='situacao'?'fSit':'fRep'}" data-v="${v}" style="flex:1${d[n]===v?`;background:${c};border-color:${c}`:''}">${l}</button>`;
+      const cats=FNX.cats.filter(x=>x.tipo===d.tipo).map(x=>[x.id,x.nome]);
+      const rep=d.repeticao,valL=rep==='fixa'?'Valor mensal':rep==='parcelada'?'Valor total':'Valor';
+      const dias=Array.from({length:31},(_,i)=>[String(i+1),String(i+1)]);
+      const extraF=rep==='fixa'?`<div class="locbox" style="margin:0">${campo('Repete todo dia',`<select name="dia">${opcoes(dias,d.dia)}</select>`)}<div style="height:8px"></div>${campo('Até quando',`<select name="ate">${opcoes([['24','Sem fim (gera 24 meses)'],['6','6 meses'],['12','12 meses'],['36','36 meses']],d.ate)}</select>`)}</div>`:'';
+      const extraP=rep==='parcelada'?`<div class="locbox" style="margin:0">${campo('Nº de parcelas',`<select name="parcelas">${opcoes(Array.from({length:35},(_,i)=>[String(i+2),String(i+2)+'x']),d.parcelas)}</select>`)}<div style="height:8px"></div>${campo('1ª parcela em',`<input type="date" name="primeira" value="${E(d.primeira)}">`)}</div>`:'';
+      corpo=`<div style="display:flex;gap:6px">${seg('tipo','despesa','Despesa')}${seg('tipo','receita','Receita')}</div>
+        ${campo('Descrição',`<input name="descricao" value="${E(d.descricao)}" placeholder="Ex.: Supermercado" autocomplete="off">`)}
+        ${campo(valL,`<input name="valor" inputmode="decimal" value="${E(d.valor)}" placeholder="0,00" autocomplete="off">`)}
+        ${campo('Data',`<input type="date" name="data" value="${E(d.data)}">`)}
+        ${campo('Categoria',`<select name="categoria_id">${opcoes(cats,d.categoria_id,cats.length?'Sem categoria':'Sem categoria (cadastre em Categorias)')}</select>`)}
+        ${campo('Pago com',`<select name="pago_com">${pagoComOpts(d.pago_com)}</select>`)}
+        ${D.id?(d.grupoInfo?`<div class="muted" style="font-size:13px">${E(d.grupoInfo)}</div>`:''):`${campo('Repetição',`<div style="display:flex;gap:6px">${seg('repeticao','unica','Única')}${seg('repeticao','fixa','Fixa (mensal)')}${seg('repeticao','parcelada','Parcelada')}</div>`)}${extraF}${extraP}`}
+        ${campo('Situação',`<div style="display:flex;gap:6px">${seg('situacao','pago','Pago')}${seg('situacao','pendente','Pendente')}</div>`)}`;
+    }else if(D.k==='cat'){
+      titulo=D.id?'Editar categoria':'Nova categoria';
+      corpo=`${campo('Nome',`<input name="nome" value="${E(d.nome)}" autocomplete="off">`)}${campo('Tipo',`<div style="display:flex;gap:6px">${['despesa','receita'].map(v=>`<button type="button" class="btn sm${d.tipo===v?' pri':''}" data-fin="cTipo" data-v="${v}" style="flex:1${d.tipo===v?`;background:${c};border-color:${c}`:''}">${v==='despesa'?'Despesa':'Receita'}</button>`).join('')}</div>`)}`;
+    }else{
+      titulo=D.id?'Editar cartão':'Novo cartão';
+      const dias=Array.from({length:31},(_,i)=>[String(i+1),'Dia '+(i+1)]);
+      corpo=`${campo('Nome do cartão',`<input name="nome" value="${E(d.nome)}" placeholder="Ex.: Nubank" autocomplete="off">`)}${campo('Limite',`<input name="limite" inputmode="decimal" value="${E(d.limite)}" placeholder="0,00" autocomplete="off">`)}${campo('Fecha no dia',`<select name="fecha">${opcoes(dias,d.fecha,'Não informar')}</select>`)}${campo('Vence no dia',`<select name="vence">${opcoes(dias,d.vence,'Não informar')}</select>`)}`;
+    }
+    raiz().innerHTML=`<div class="ov drw" data-fin="fundo"><div class="modal drw" role="dialog" aria-modal="true" aria-label="${E(titulo)}"><form class="drf" id="fin-form" novalidate><div class="drh" style="background:${c}"><h3>${E(titulo)}</h3><button type="button" class="drx" data-fin="fechar" aria-label="Fechar">✕</button></div><div class="drb"><div class="form" style="display:flex;flex-direction:column;align-items:stretch;gap:12px">${D.err?`<div class="err" role="alert">${E(D.err)}</div>`:''}${corpo}</div></div><div class="mf"><button type="button" class="btn" data-fin="fechar">Cancelar</button><button type="submit" class="btn pri" style="background:${c};border-color:${c}"${D.salvando?' disabled':''}>${D.salvando?'Salvando…':'Salvar'}</button></div></form></div></div>${FNX.dlg?dialogHtml():''}`;
+  }
+  function dialogHtml(){
+    const g=FNX.dlg;if(!g)return '';
+    return `<div class="ov" style="z-index:60"><div class="modal" role="dialog" aria-modal="true"><h3>${E(g.titulo)}</h3><p style="margin:0">${E(g.msg)}</p><div class="mf" style="flex-wrap:wrap">${g.botoes.map(b=>`<button class="btn${b.pri?' pri':''}" data-fin="dlg" data-v="${b.v}"${b.perigo?' style="background:var(--danger,#b3261e);border-color:var(--danger,#b3261e);color:#fff"':''}>${E(b.l)}</button>`).join('')}</div></div></div>`;
+  }
+
+  function abrirTrans(t){
+    const hoje=hojeISO();
+    const base={tipo:'despesa',descricao:'',valor:'',data:FNX.mes===hojeYM()?hoje:FNX.mes+'-01',categoria_id:'',pago_com:'Conta corrente',situacao:'pago',repeticao:'unica',dia:'',ate:'24',parcelas:'10',primeira:''};
+    if(t){
+      Object.assign(base,{tipo:t.tipo,descricao:t.descricao,valor:fmtIn(t.valor),data:t.data,categoria_id:t.categoria_id||'',pago_com:t.cartao_id?'cartao:'+t.cartao_id:(t.pago_com||'Conta corrente'),situacao:t.situacao,repeticao:t.repeticao});
+      if(t.grupo_id)base.grupoInfo=t.repeticao==='parcelada'?`Parcela ${t.parcela_n} de ${t.parcela_total}. A alteração vale só para esta parcela.`:'Lançamento fixo mensal. A alteração vale só para este mês.';
+    }else{base.dia=String(+base.data.slice(8,10));base.primeira=base.data}
+    FNX.drw={k:'trans',id:t?t.id:null,d:base};desenharDrawer();
+  }
+  function abrirCat(c){FNX.drw={k:'cat',id:c?c.id:null,d:{nome:c?c.nome:'',tipo:c?c.tipo:'despesa'}};desenharDrawer()}
+  function abrirCartao(c){FNX.drw={k:'car',id:c?c.id:null,d:{nome:c?c.nome:'',limite:c&&c.limite?fmtIn(c.limite):'',fecha:c&&c.dia_fechamento?String(c.dia_fechamento):'',vence:c&&c.dia_vencimento?String(c.dia_vencimento):''}};desenharDrawer()}
+
+  /* ---------- salvar ---------- */
+  async function salvar(){
+    lerForm();const D=FNX.drw;if(!D||D.salvando)return;const d=D.d,sb=sbc(),esc=FNX.escopoOk();
+    const falha=m=>{D.err=m;D.salvando=false;desenharDrawer()};
+    D.err='';
+    try{
+      if(D.k==='cat'){
+        if(!String(d.nome||'').trim())return falha('Informe o nome da categoria.');
+        D.salvando=true;desenharDrawer();
+        const row={nome:d.nome.trim(),tipo:d.tipo};
+        const r=D.id?await sb.from('fin_categorias').update(row).eq('id',D.id):await sb.from('fin_categorias').insert({...row,escopo:esc});
+        if(r.error)throw r.error;fechar();FNX.ok.base='';render();say('Categoria salva.');return;
+      }
+      if(D.k==='car'){
+        if(!String(d.nome||'').trim())return falha('Informe o nome do cartão.');
+        let lim=0;if(String(d.limite||'').trim()){lim=parseVal(d.limite);if(isNaN(lim)||lim<0)return falha('Limite inválido.')}
+        D.salvando=true;desenharDrawer();
+        const row={nome:d.nome.trim(),limite:lim,dia_fechamento:d.fecha?+d.fecha:null,dia_vencimento:d.vence?+d.vence:null};
+        const r=D.id?await sb.from('fin_cartoes').update(row).eq('id',D.id):await sb.from('fin_cartoes').insert({...row,escopo:esc});
+        if(r.error)throw r.error;fechar();FNX.ok.base='';render();say('Cartão salvo.');return;
+      }
+      // transação
+      if(!String(d.descricao||'').trim())return falha('Informe a descrição.');
+      const v=parseVal(d.valor);if(isNaN(v)||v<=0)return falha('Informe um valor maior que zero.');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data||''))return falha('Informe a data.');
+      let cartao_id=null,pago_com=d.pago_com||null;
+      if(pago_com&&pago_com.startsWith('cartao:')){cartao_id=pago_com.slice(7);pago_com=null}
+      const comum={escopo:esc,tipo:d.tipo,descricao:d.descricao.trim(),categoria_id:d.categoria_id||null,pago_com,cartao_id};
+      if(D.id){
+        D.salvando=true;desenharDrawer();
+        const r=await sb.from('fin_transacoes').update({data:d.data,descricao:comum.descricao,tipo:d.tipo,valor:v,situacao:d.situacao,categoria_id:comum.categoria_id,pago_com,cartao_id}).eq('id',D.id);
+        if(r.error)throw r.error;
+      }else{
+        const rows=[];
+        if(d.repeticao==='fixa'){
+          const n=+d.ate||24,dia=+d.dia||+d.data.slice(8,10),gid=uuid(),ym0=d.data.slice(0,7);
+          for(let i=0;i<n;i++){const ym=addMes(ym0,i),[y,m]=ym.split('-').map(Number);rows.push({...comum,data:ym+'-'+pad(Math.min(dia,ultimoDia(y,m))),valor:v,situacao:i===0?d.situacao:'pendente',repeticao:'fixa',grupo_id:gid})}
+        }else if(d.repeticao==='parcelada'){
+          const n=+d.parcelas||2,p0=d.primeira||d.data,gid=uuid(),dia=+p0.slice(8,10),ym0=p0.slice(0,7);
+          const tot=Math.round(v*100),base=Math.floor(tot/n);
+          for(let i=0;i<n;i++){const ym=addMes(ym0,i),[y,m]=ym.split('-').map(Number);const cents=i===n-1?tot-base*(n-1):base;
+            rows.push({...comum,data:ym+'-'+pad(Math.min(dia,ultimoDia(y,m))),valor:cents/100,situacao:i===0?d.situacao:'pendente',repeticao:'parcelada',grupo_id:gid,parcela_n:i+1,parcela_total:n})}
+        }else rows.push({...comum,data:d.data,valor:v,situacao:d.situacao,repeticao:'unica'});
+        D.salvando=true;desenharDrawer();
+        const r=await sb.from('fin_transacoes').insert(rows);if(r.error)throw r.error;
+      }
+      fechar();FNX.ok.trans='';render();say('Transação salva.');
+    }catch(e){falha('Não foi possível salvar. '+(e&&e.message?e.message:''))}
+  }
+
+  /* ---------- excluir ---------- */
+  async function apagarTrans(modo,t){
+    const sb=sbc();let q=sb.from('fin_transacoes').delete();
+    if(modo==='uma')q=q.eq('id',t.id);else if(modo==='seguintes')q=q.eq('grupo_id',t.grupo_id).gte('data',t.data);else q=q.eq('grupo_id',t.grupo_id);
+    const r=await q;if(r.error){say('Não foi possível excluir. '+r.error.message);return}
+    FNX.ok.trans='';render();say('Excluído.');
+  }
+  function pedirExcluirTrans(t){
+    if(t.grupo_id){
+      FNX.dlg={titulo:'Excluir lançamento',msg:t.repeticao==='parcelada'?'Esta compra está parcelada. O que você quer excluir?':'Este lançamento é fixo e se repete todo mês. O que você quer excluir?',botoes:[{l:'Cancelar',v:'x'},{l:'Só este',v:'uma'},{l:'Este e os próximos',v:'seguintes'},{l:'Todos',v:'todos',pri:true,perigo:true}],t,k:'trans'};
+    }else FNX.dlg={titulo:'Excluir transação',msg:`Excluir "${t.descricao}" de ${BRL(t.valor)}? Não dá para desfazer.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'uma',pri:true,perigo:true}],t,k:'trans'};
+    desenharDrawer();
+  }
+  async function resolverDlg(v){
+    const g=FNX.dlg;FNX.dlg=null;desenharDrawer();if(!g||v==='x')return;
+    const sb=sbc();
+    if(g.k==='trans')return apagarTrans(v,g.t);
+    if(g.k==='cat'){const r=await sb.from('fin_categorias').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';render();say('Categoria excluída.')}
+    if(g.k==='car'){const r=await sb.from('fin_cartoes').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';render();say('Cartão excluído.')}
+  }
+
+  /* ---------- eventos ---------- */
+  document.addEventListener('click',e=>{
+    const m=FNX.menu;
+    const b=e.target.closest&&e.target.closest('[data-fin]');
+    if(m&&!(e.target.closest&&e.target.closest('.ng-menu'))&&!(b&&b.dataset.fin==='menu'&&b.dataset.v===m)){FNX.menu=null;if(!b||b.dataset.fin==='menu')render()}
+    if(!b)return;
+    const a=b.dataset.fin,v=b.dataset.v;
+    if(a==='fundo'){if(e.target===b){/* clique fora não fecha, evita perder o que foi digitado */}return}
+    if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.menu=null;FNX.ok={base:'',trans:''};FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
+    if(a==='mes'){FNX.mes=addMes(FNX.mes,+v);FNX.menu=null;FNX.ok.trans='';render();return}
+    if(a==='tipo'){FNX.tipo=v;render();return}
+    if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();return}
+    if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
+    if(a==='catNova'){FNX.menu=null;abrirCat(null);return}
+    if(a==='carNovo'){FNX.menu=null;abrirCartao(null);return}
+    if(a==='editar'){FNX.menu=null;const t=FNX.trans.find(x=>x.id===v);render();if(t)abrirTrans(t);return}
+    if(a==='excluir'){FNX.menu=null;const t=FNX.trans.find(x=>x.id===v);render();if(t)pedirExcluirTrans(t);return}
+    if(a==='catEditar'){FNX.menu=null;render();const c=cat(v);if(c)abrirCat(c);return}
+    if(a==='carEditar'){FNX.menu=null;render();const c=cartao(v);if(c)abrirCartao(c);return}
+    if(a==='catExcluir'){FNX.menu=null;render();const c=cat(v);if(c){FNX.dlg={titulo:'Excluir categoria',msg:`Excluir a categoria "${c.nome}"? As transações dela ficam sem categoria.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'sim',pri:true,perigo:true}],id:c.id,k:'cat'};desenharDrawer()}return}
+    if(a==='carExcluir'){FNX.menu=null;render();const c=cartao(v);if(c){FNX.dlg={titulo:'Excluir cartão',msg:`Excluir o cartão "${c.nome}"? As transações dele ficam sem cartão.`,botoes:[{l:'Cancelar',v:'x'},{l:'Excluir',v:'sim',pri:true,perigo:true}],id:c.id,k:'car'};desenharDrawer()}return}
+    if(a==='catPadrao'){(async()=>{const esc=FNX.escopoOk(),rows=CATS_PADRAO[esc].map(([nome,tipo])=>({escopo:esc,nome,tipo}));const r=await sbc().from('fin_categorias').insert(rows);if(r.error)return say('Não foi possível criar. '+r.error.message);FNX.ok.base='';render();say('Categorias criadas.')})();return}
+    if(a==='fechar'){fechar();return}
+    if(a==='dlg'){resolverDlg(v);return}
+    if(a==='fTipo'||a==='fSit'||a==='fRep'||a==='cTipo'){
+      lerForm();const d=FNX.drw&&FNX.drw.d;if(!d)return;
+      if(a==='fTipo'){d.tipo=v;d.categoria_id=''}
+      if(a==='fSit')d.situacao=v;
+      if(a==='cTipo')d.tipo=v;
+      if(a==='fRep'){d.repeticao=v;if(v==='fixa')d.dia=String(+String(d.data).slice(8,10)||1);if(v==='parcelada')d.primeira=d.data}
+      desenharDrawer();return;
+    }
+  });
+  document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fin-form'){e.preventDefault();salvar()}});
+  let tq;
+  document.addEventListener('input',e=>{
+    const t=e.target;if(!t||t.getAttribute==null||!t.hasAttribute('data-fin-q'))return;
+    FNX.q=t.value;clearTimeout(tq);tq=setTimeout(()=>{render();const i=document.querySelector('[data-fin-q]');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}}},220);
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(FNX.drw||FNX.dlg)){if(FNX.dlg){FNX.dlg=null;desenharDrawer()}else fechar()}});
+})();

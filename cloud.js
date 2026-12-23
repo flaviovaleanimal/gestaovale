@@ -65,6 +65,7 @@
   }
   window.GS_CLOUD={
     enabled:!!ok,
+    client(){return sb},
     async connect(){
       if(!ok)return null;
       sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
