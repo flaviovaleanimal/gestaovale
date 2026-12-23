@@ -66,7 +66,7 @@
   function topo(titulo,acao,comMes){
     const esc=FNX.escopoOk(),c=cor();
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
-    const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal 🔒')}</span>`:`<span class="pill ok">Pessoal 🔒 · só você vê</span>`;
+    const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill ok">Pessoal · só você vê</span>`;
     const mes=comMes?`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="mes" data-v="-1" aria-label="Mês anterior">‹</button><b style="min-width:132px;text-align:center">${nomeMes(FNX.mes)}</b><button class="btn sm" data-fin="mes" data-v="1" aria-label="Próximo mês">›</button></span>`:'';
     return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:10px;border-left:6px solid ${c};background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)"><b style="font-size:15px">${esc==='empresa'?'Financeiro da Empresa':'Finanças Pessoais'}</b>${seletor}<span class="tk-sp" style="flex:1"></span>${mes}${acao?`<button class="btn pri" data-fin="${acao.a}" style="background:${c};border-color:${c}">${acao.l}</button>`:''}</div>`;
   }
