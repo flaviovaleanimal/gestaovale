@@ -2636,7 +2636,7 @@ function modalHtml(){
     ${fldHtml('Nome da negociação <span class="ng-req">*</span>',`<input name="titulo" value="${esc(n.titulo||'')}" placeholder="Digite o nome da negociação" required>`)}
     ${fldHtml('Etapa do funil de vendas',`<select name="st">${NEG_ST.map(x=>`<option${(n.st||NEG_ST[0])===x?' selected':''}>${esc(x)}</option>`).join('')}</select>`)}
     ${fldHtml('Fazenda da negociação',`<select name="farm">${opts(S.farms.slice().sort(farmSort).map(x=>[x.id,x.name]),n.farm,'Selecionar')}</select>`)}
-    ${fldHtml('Contato',`<select name="contact">${opts(S.contacts.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name+(x.farm?' · '+(farmShort(x.farm)||F(x.farm).name):'')]),n.contact,'Selecionar')}</select>`)}
+    ${fldHtml('Contato',`<select name="contact">${opts(S.contacts.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name]),n.contact,'Selecionar')}</select>`)}
     ${n.id?`${fldHtml('Valor (R$)',`<input name="valor" inputmode="decimal" value="${n.valor?String(n.valor).replace('.',','):''}" placeholder="0,00">`)}
     ${fldHtml('Responsável',`<select name="resp">${opts(TK_TEAM.map(x=>[x,x]),n.resp,'Sem responsável')}</select>`)}
     ${fldHtml('Próximo retorno',`<input name="retorno" type="date" value="${esc(n.retorno||'')}">`)}
