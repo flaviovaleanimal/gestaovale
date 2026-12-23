@@ -1639,6 +1639,7 @@ document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.t
 function recSync(){const f=document.querySelector('form[data-form=rec]');if(!f||!ui.rv)return null;const r=ui.rv.r||(ui.rv.r={});
   r.titulo=f.titulo.value;r.desc=f.desc.value;r.freq=f.freq.value;r.hora=f.hora.value;r.col=f.col.value;if(f.dsem)r.dsem=+f.dsem.value;if(f.dmes)r.dmes=f.dmes.value;
   r.membros=[...f.querySelectorAll('input[name=mb]:checked')].map(x=>x.value);r.check=r.check||[];return f}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.estcat!==undefined){ui.est.cat=t.value;render()}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.recf||!ui.rv)return;recSync();render()});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t||t.name!=='newchk'||!ui.rv)return;e.preventDefault();const f=recSync(),v=t.value.trim();if(!f||!v)return;ui.rv.r.check.push({t:v,ok:false});render();const n=document.querySelector('form[data-form=rec] input[name=newchk]');if(n)n.focus()});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset&&f.dataset.tkform;if(!k)return;e.preventDefault();const u=tkU(),val=(f.elements[k==='col'?'n':'t'].value||'').trim();if(!val)return;
@@ -2463,14 +2464,14 @@ function modalHtml(){
       </tbody><tfoot><tr><td>Total</td><td class="num">${fmt(tot.impl)}</td><td class="num">${n(tot.ret)}</td><td class="num">${n(tot.ins)}</td><td class="num">${n(tot.diag)}</td><td class="num">${n(tot.pren)}</td><td class="num">${n(tot.vaz)}</td><td class="num">${tot.conc}</td></tr></tfoot></table>
       <p style="margin:12px 0 0">Matrizes: <b>${mz?fmt(mz):'—'}</b> · Prenhez geral: <b>${pz}</b> (prenhas ÷ matrizes)</p>`;
     }else{
-      const list=all.filter(x=>String(x.etapa)===tab).sort((a,b)=>a.im.localeCompare(b.im)),c=lcalc(list);
+      const list=all.filter(x=>String(x.etapa)===tab&&(!ui.est.cat||x.cat===ui.est.cat)).sort((a,b)=>a.im.localeCompare(b.im)),c=lcalc(list);
       tbl=list.length?`<table><thead><tr><th>Lote</th><th>Data IM</th><th>Data RE</th><th>Data IA</th><th>Data DG</th><th>Categoria</th><th>Carimbo</th><th class="num">Implantadas</th><th class="num">Retiradas</th><th class="num">Inseminadas</th><th class="num">Diagnósticos</th><th class="num">Prenhas</th><th class="num">Vazias</th><th class="num">Concepção</th></tr></thead><tbody>
       ${list.map(l=>{const lt=S.lotes.find(x=>x.id===l.lote),vz=l.diag!==undefined&&l.pren!==undefined?l.diag-l.pren:undefined;
        return `<tr><td>${esc(lt?lt.name:'?')}</td><td>${dt(l.im)||'—'}</td><td>${dt(l.re)||'—'}</td><td>${dt(l.ia)||'—'}</td><td>${dt(l.dg)||'—'}</td><td>${esc(l.cat)}</td><td>${esc(l.carimbo||'—')}</td>
        <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num">${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</td></tr>`}).join('')}
       </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td></tr></tfoot></table>`:'<p>Nenhum lançamento nesta IATF.</p>';
     }
-    const ttl='Relatório '+(tab==='G'?'Geral IATF':'IATF '+tab);
+    const ttl='Relatório '+(tab==='G'?'Geral IATF':'IATF '+tab+(ui.est.cat?' - '+ui.est.cat:''));
     const anoI=(e.start||'').slice(0,4),anoF=(e.end||'').slice(0,4),anoEM=anoI&&anoF?(anoI===anoF?anoI:anoI+'/'+anoF):'';
     const cab=esc(F(e.farm).name)+' - '+ttl+(anoEM?' - Estação Monta '+anoEM:'');
     body=`<h3>Estação de Monta · ${ttl}</h3>
@@ -3011,7 +3012,7 @@ function vEstLanc(){
   const tabs=['1','2','3'].map(t=>`<button class="btn ${tab===t?'pri':''}" data-a="estTab" data-v="${t}">Relatório ${t==='G'?'GERAL IATF':'IATF '+t}</button>`).join('');
   const head=`<div class="card"><div class="card-h"><div><button class="btn sm" data-a="backEst">← Estações</button></div></div>
    <h3 style="margin:0 0 4px">${esc(F(e.farm).name)}</h3><p class="muted" style="margin:0 0 12px">EM ${dt(e.start)} a ${dt(e.end)}${e.city?' · '+esc(e.city):''}</p>
-   <div class="acts" style="margin-bottom:14px;flex-wrap:wrap">${tabs}</div>`;
+   <div class="acts" style="margin-bottom:14px;flex-wrap:wrap;align-items:flex-end">${tabs}<div class="filters" style="margin:0 0 0 6px">${fldHtml('Categoria',`<select data-estcat>${opts(az([...new Set(all.map(x=>x.cat).filter(Boolean))].map(x=>[x,x])),ui.est.cat||'','Todas')}</select>`)}</div></div>`;
   const n=v=>v===undefined?'—':fmt(v);
   const calc=lcalc;
   if(tab==='G'){
@@ -3023,7 +3024,7 @@ function vEstLanc(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">Matrizes da fazenda: <b>${mz?fmt(mz):'—'}</b> (do cadastro da fazenda) · Prenhez geral: <b>${prenhez}</b> (prenhas ÷ matrizes).</p></div>`;
   }
   const sk=ui.est.sort,g=sk&&ESORT[sk.k],d=sk&&sk.dir==='desc'?-1:1;
-  const list=all.filter(x=>String(x.etapa)===tab).sort((a,b)=>{if(g){const x=g(a),y=g(b);if(!x&&x!==0&&(y||y===0))return 1;if(!y&&y!==0&&(x||x===0))return -1;const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});if(c)return c*d}return a.im.localeCompare(b.im)});
+  const list=all.filter(x=>String(x.etapa)===tab&&(!ui.est.cat||x.cat===ui.est.cat)).sort((a,b)=>{if(g){const x=g(a),y=g(b);if(!x&&x!==0&&(y||y===0))return 1;if(!y&&y!==0&&(x||x===0))return -1;const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});if(c)return c*d}return a.im.localeCompare(b.im)});
   const c=calc(list);
   return head+`<div class="card-h" style="padding:0 0 10px"><h3>Relatório IATF ${tab}</h3><div class="acts"><button class="btn" data-a="printLanc">Imprimir</button><button class="btn pri" data-a="newLanc">Novo Lançamento IATF</button></div></div>
   <div class="tw cmp"${ui.lnDm?' style="padding-bottom:84px"':''}>${list.length?`<table><thead><tr>${eth('lote','Lote')}${eth('im','Data IM')}${eth('re','Data RE')}${eth('ia','Data IA')}${eth('dg','Data DG')}${eth('cat','Categoria')}${eth('carimbo','Carimbo')}${eth('impl','Implantadas','num')}${eth('ret','Retiradas','num')}${eth('ins','Inseminadas','num')}${eth('diag','Diagnósticos','num')}${eth('pren','Prenhas','num')}${eth('vaz','Vazias','num')}${eth('conc','Concepção','num')}<th>Ações</th></tr></thead><tbody>
@@ -3703,7 +3704,7 @@ document.addEventListener('click',e=>{
    case 'newEst':ui.modal={type:'estacao',data:{}};render();break;
    case 'editEst':ui.modal={type:'estacao',data:{...S.estacoes.find(x=>x.id===v)}};render();break;
    case 'delEst':{const e=S.estacoes.find(x=>x.id===v);ask(`Excluir a estação de ${F(e.farm).name} (${dt(e.start)} a ${dt(e.end)})?`,()=>{S.estacoes=S.estacoes.filter(x=>x.id!==v);S.lancs=S.lancs.filter(x=>x.est!==v);done('Estação excluída.')});break}
-   case 'lancEst':ui.est={id:v,tab:'1',sort:null};render();document.getElementById('app').scrollTop=0;break;
+   case 'lancEst':ui.est={id:v,tab:'1',sort:null,cat:''};render();document.getElementById('app').scrollTop=0;break;
    case 'estTab':ui.est.tab=v;render();break;
    case 'backEst':ui.est.id=null;render();break;
    case 'addSS':ui.os.svcs.splice(+v+1,0,{});render();goNew('#app .line',+v+1);break;
