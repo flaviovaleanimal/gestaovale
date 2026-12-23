@@ -63,12 +63,12 @@
 
   /* ---------- partes comuns da tela ---------- */
   const cor=()=>FNX.escopoOk()==='empresa'?'#12285a':'#0f766e';
-  function topo(titulo,acao,comMes){
+  function cabecalho(titulo,acao,comMes,extra){
     const esc=FNX.escopoOk(),c=cor();
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
     const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill ok">Pessoal · só você vê</span>`;
     const mes=comMes?`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="mes" data-v="-1" aria-label="Mês anterior">‹</button><b style="min-width:132px;text-align:center">${nomeMes(FNX.mes)}</b><button class="btn sm" data-fin="mes" data-v="1" aria-label="Próximo mês">›</button></span>`:'';
-    return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:10px;border-left:6px solid ${c};background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)"><b style="font-size:15px">${esc==='empresa'?'Financeiro da Empresa':'Finanças Pessoais'}</b>${seletor}<span class="tk-sp" style="flex:1"></span>${mes}${acao?`<button class="btn pri" data-fin="${acao.a}" style="background:${c};border-color:${c}">${acao.l}</button>`:''}</div>`;
+    return `<h3>${titulo}</h3>${seletor}${extra||''}${mes}<span style="flex:1"></span>${acao?`<button class="btn pri" data-fin="${acao.a}">${acao.l}</button>`:''}`;
   }
   const aviso=()=>FNX.erro?`<div class="err" role="alert" style="margin-bottom:10px">${E(FNX.erro)}</div>`:'';
   const carregando=()=>`<div class="card"><div class="muted" style="padding:20px;text-align:center">Carregando…</div></div>`;
@@ -102,8 +102,8 @@
       }).join('');
       tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento neste mês.')}</div>`;
     }
-    return `${topo('Lançamentos',{a:'nova',l:'+ Novo lançamento'},true)}${aviso()}${pronto?cards:''}
-     <div class="card"><div class="card-h"><h3>Lançamentos</h3><span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span></div>
+    return `${aviso()}${pronto?cards:''}
+     <div class="card"><div class="card-h">${cabecalho('Lançamentos',{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
       <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
@@ -115,9 +115,9 @@
     let corpo=carregando();
     if(pronto){
       const linhas=FNX.cats.map(c=>`<tr><td><b>${E(c.nome)}</b></td><td><span class="pill ${c.tipo==='receita'?'in':'out'}">${c.tipo==='receita'?'Receita':'Despesa'}</span></td><td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="catEditar" data-v="${c.id}">Editar</button><button data-fin="catExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`).join('');
-      corpo=`<div class="card"><div class="card-h"><h3>Categorias Financeiras</h3></div><div class="tw">${FNX.cats.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
+      corpo=`<div class="card"><div class="card-h">${cabecalho('Categorias Financeiras',{a:'catNova',l:'Cadastrar categoria'},false)}</div><div class="tw">${FNX.cats.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
     }
-    return `${topo('Categorias',{a:'catNova',l:'+ Nova categoria'},false)}${aviso()}${corpo}`;
+    return `${aviso()}${corpo}`;
   }
 
   /* ---------- Cartões ---------- */
@@ -131,9 +131,9 @@
         const lim=Number(c.limite||0);
         return `<tr><td><b>${E(c.nome)}</b></td><td class="num">${lim?BRL(lim):'<span class="muted">—</span>'}</td><td class="num">${c.dia_fechamento?('dia '+c.dia_fechamento):'<span class="muted">—</span>'}</td><td class="num">${c.dia_vencimento?('dia '+c.dia_vencimento):'<span class="muted">—</span>'}</td><td class="num out-t"><b>${BRL(fat)}</b></td>
         <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="carEditar" data-v="${c.id}">Editar</button><button data-fin="carExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`}).join('');
-      corpo=`<div class="card"><div class="card-h"><h3>Cartões de Crédito</h3></div><div class="tw">${FNX.cartoes.length?`<table><thead><tr><th>Cartão</th><th class="num">Limite</th><th class="num">Fecha</th><th class="num">Vence</th><th class="num">Fatura de ${nomeMes(FNX.mes)}</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum cartão cadastrado.')}</div></div>`;
+      corpo=`<div class="card"><div class="card-h">${cabecalho('Cartões de Crédito',{a:'carNovo',l:'Cadastrar cartão'},true)}</div><div class="tw">${FNX.cartoes.length?`<table><thead><tr><th>Cartão</th><th class="num">Limite</th><th class="num">Fecha</th><th class="num">Vence</th><th class="num">Fatura de ${nomeMes(FNX.mes)}</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum cartão cadastrado.')}</div></div>`;
     }
-    return `${topo('Cartões',{a:'carNovo',l:'+ Novo cartão'},true)}${aviso()}${corpo}`;
+    return `${aviso()}${corpo}`;
   }
 
   FNX.view=k=>{try{return k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
