@@ -79,6 +79,11 @@
 
   /* ---------- partes comuns da tela ---------- */
   const cor=()=>'var(--navy)';
+  function seletorEsc(){
+    const esc=FNX.escopoOk(),c=cor();
+    const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
+    return adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:'';
+  }
   function cabecalho(titulo,acao,comMes,extra){
     const esc=FNX.escopoOk(),c=cor();
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
@@ -202,7 +207,7 @@
     const k=esc+'|'+c.id+'|'+M;
     if(FNX.ok.fat!==k&&!FNX.busy.fat)carregarFat();
     const nav=`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="fmes" data-v="-1" aria-label="Fatura anterior">‹</button><b style="min-width:176px;text-align:center">Fatura de ${nomeMes(M)}</b><button class="btn sm" data-fin="fmes" data-v="1" aria-label="Próxima fatura">›</button></span>`;
-    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Novo lançamento no cartão</button></div></div>`;
+    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${seletorEsc()}${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Novo lançamento no cartão</button></div></div>`;
     if(FNX.ok.fat!==k)return `${aviso()}${cab}${carregando()}`;
     const L=FNX.fat,total=soma(L,t=>t.tipo==='despesa'),venc=fatVence(M,c),st=statusFatura(L,venc);
     const box=(l,v)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:var(--ink)">${v}</div></div>`;
@@ -212,10 +217,10 @@
       const parc=t.repeticao==='parcelada'&&t.parcela_total?` (${t.parcela_n}/${t.parcela_total})`:'';
       const fx=t.repeticao==='fixa'?' <span class="pill" style="font-size:11px;background:var(--navy-soft);color:var(--navy)">fixa</span>':'';
       const rc=t.tipo==='receita';
-      return `<tr><td>${dataBR(t.data)}</td><td><b>${E(t.descricao)}${parc}</b>${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num ${rc?'in-t':'out-t'}"><b>${rc?'+ ':''}${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?'Pago':'Pendente'}</span></td>
+      return `<tr><td>${dataBR(t.data)}</td><td><b>${E(t.descricao)}${parc}</b>${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num">${rc?'+ ':''}${BRL(t.valor)}</td><td>${t.situacao==='pago'?'<span class="pill in">Pago</span>':'<span class="pill" style="background:#fbe9e3;color:#a83a1b">Pendente</span>'}</td>
         <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`}).join('');
     const pend=L.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente');
-    const rodape=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px 2px"><span class="muted" style="font-size:13px">${L.length} ${L.length===1?'lançamento':'lançamentos'} nesta fatura</span>${pend.length?`<button class="btn pri" data-fin="cartPagar" data-v="${c.id}" data-fat="1">Pagar fatura</button>`:''}</div>`;
+    const rodape=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px 2px"><span class="muted" style="font-size:13px">${L.length} ${L.length===1?'lançamento':'lançamentos'} nesta fatura · Total <b style="color:var(--ink)">${BRL(total)}</b></span>${pend.length?`<button class="btn pri" data-fin="cartPagar" data-v="${c.id}" data-fat="1">Pagar fatura</button>`:''}</div>`;
     return `${aviso()}${cab}${cards}<div class="card"><div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento nesta fatura.')}</div>${rodape}</div>`;
   }
   function pedirPagarFatura(c,doDetalhe){
