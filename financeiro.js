@@ -319,7 +319,7 @@
       const rep=d.repeticao,valL=rep==='fixa'?'Valor mensal':rep==='parcelada'?'Valor total':'Valor';
       const dias=Array.from({length:31},(_,i)=>[String(i+1),String(i+1)]);
       const extraF=rep==='fixa'?`<div class="locbox" style="margin:0">${campo('Repete todo dia',`<select name="dia">${opcoes(dias,d.dia)}</select>`)}<div style="height:8px"></div>${campo('Até quando',`<select name="ate">${opcoes([['24','Sem fim (gera 24 meses)'],['6','6 meses'],['12','12 meses'],['36','36 meses']],d.ate)}</select>`)}</div>`:'';
-      const extraP=rep==='parcelada'?`<div class="locbox" style="margin:0">${campo('Nº de parcelas',`<select name="parcelas">${opcoes(Array.from({length:35},(_,i)=>[String(i+2),String(i+2)+'x']),d.parcelas)}</select>`)}<div style="height:8px"></div>${campo('1ª parcela em',`<input type="date" name="primeira" value="${E(d.primeira)}">`)}</div>`:'';
+      const extraP=rep==='parcelada'?`<div class="locbox" style="margin:0">${campo('Nº de parcelas',`<input name="parcelas" type="text" inputmode="numeric" maxlength="3" placeholder="Digite o número, ex.: 10" value="${E(d.parcelas)}" autocomplete="off">`)}<div style="height:8px"></div>${campo('1ª parcela em',`<input type="date" name="primeira" value="${E(d.primeira)}">`)}</div>`:'';
       corpo=`${d.soCartao?'':`<div style="display:flex;gap:6px">${seg('tipo','despesa','Despesa')}${seg('tipo','receita','Receita')}</div>`}
         ${campo('Descrição',`<input name="descricao" value="${E(d.descricao)}" placeholder="Ex.: Supermercado" autocomplete="off">`)}
         ${campo(valL,`<input name="valor" inputmode="decimal" value="${E(d.valor)}" placeholder="0,00" autocomplete="off">`)}
@@ -345,7 +345,7 @@
 
   function abrirTrans(t){
     const hoje=hojeISO();
-    const base={tipo:'despesa',descricao:'',valor:'',data:FNX.mes===hojeYM()?hoje:FNX.mes+'-01',categoria_id:'',pago_com:'Conta corrente',situacao:'pago',repeticao:'unica',dia:'',ate:'24',parcelas:'10',primeira:''};
+    const base={tipo:'despesa',descricao:'',valor:'',data:FNX.mes===hojeYM()?hoje:FNX.mes+'-01',categoria_id:'',pago_com:'Conta corrente',situacao:'pago',repeticao:'unica',dia:'',ate:'24',parcelas:'',primeira:''};
     if(t){
       Object.assign(base,{tipo:t.tipo,descricao:t.descricao,valor:fmtIn(t.valor),data:t.data,categoria_id:t.categoria_id||'',pago_com:t.cartao_id?'cartao:'+t.cartao_id:(t.pago_com||'Conta corrente'),situacao:t.situacao,repeticao:t.repeticao});
       if(t.cartao_id)base.soCartao=true;
@@ -394,7 +394,7 @@
           const n=+d.ate||24,dia=+d.dia||+d.data.slice(8,10),gid=uuid(),ym0=d.data.slice(0,7);
           for(let i=0;i<n;i++){const ym=addMes(ym0,i),[y,m]=ym.split('-').map(Number);rows.push({...comum,data:ym+'-'+pad(Math.min(dia,ultimoDia(y,m))),valor:v,situacao:i===0?d.situacao:'pendente',repeticao:'fixa',grupo_id:gid})}
         }else if(d.repeticao==='parcelada'){
-          const n=+d.parcelas||2,p0=d.primeira||d.data,gid=uuid(),dia=+p0.slice(8,10),ym0=p0.slice(0,7);
+          const n=parseInt(String(d.parcelas).replace(/\D/g,''),10);if(!(n>=2&&n<=120))return falha('Digite o número de parcelas (de 2 a 120).');const p0=d.primeira||d.data,gid=uuid(),dia=+p0.slice(8,10),ym0=p0.slice(0,7);
           const tot=Math.round(v*100),base=Math.floor(tot/n);
           for(let i=0;i<n;i++){const ym=addMes(ym0,i),[y,m]=ym.split('-').map(Number);const cents=i===n-1?tot-base*(n-1):base;
             rows.push({...comum,data:ym+'-'+pad(Math.min(dia,ultimoDia(y,m))),valor:cents/100,situacao:i===0?d.situacao:'pendente',repeticao:'parcelada',grupo_id:gid,parcela_n:i+1,parcela_total:n})}
