@@ -24,7 +24,7 @@
     empresa:[['Faturamento','receita'],['Outras receitas','receita'],['Combustível','despesa'],['Insumos','despesa'],['Comissões','despesa'],['Diárias técnicas','despesa'],['Salários','despesa'],['Manutenção','despesa'],['Impostos','despesa'],['Outras despesas','despesa']]
   };
 
-  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',q:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:'',dash:''},busy:{base:false,trans:false,dash:false},hist:[],menu:null,drw:null,dlg:null,erro:''};
+  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',q:'',cat:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:'',dash:''},busy:{base:false,trans:false,dash:false},hist:[],menu:null,drw:null,dlg:null,erro:''};
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
@@ -91,9 +91,13 @@
   const vazio=t=>`<div class="muted" style="padding:24px;text-align:center">${t}</div>`;
 
   /* ---------- Lançamentos ---------- */
+  function optCat(){
+    const g=(t,n)=>{const l=FNX.cats.filter(c=>c.tipo===t);return l.length&&(!FNX.tipo||FNX.tipo===t)?`<optgroup label="${n}">${l.map(c=>`<option value="${c.id}"${FNX.cat===c.id?' selected':''}>${E(c.nome)}</option>`).join('')}</optgroup>`:''};
+    return `<option value="">Todas as categorias</option>${g('despesa','Despesas')}${g('receita','Receitas')}`;
+  }
   function listaFiltrada(){
     const q=FNX.q.trim().toLowerCase();
-    return FNX.trans.filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!q||String(t.descricao).toLowerCase().includes(q)));
+    return FNX.trans.filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!FNX.cat||t.categoria_id===FNX.cat)&&(!q||String(t.descricao).toLowerCase().includes(q)));
   }
   function vTrans(){
     if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
@@ -120,7 +124,7 @@
     }
     return `${aviso()}${pronto?cards:''}
      <div class="card"><div class="card-h">${cabecalho('Lançamentos',{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
-      <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
+      <div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Categoria</label><select data-fin-cat>${optCat()}</select></div><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
 
@@ -338,9 +342,9 @@
     if(!b)return;
     const a=b.dataset.fin,v=b.dataset.v;
     if(a==='fundo'){if(e.target===b){/* clique fora não fecha, evita perder o que foi digitado */}return}
-    if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.menu=null;FNX.ok={base:'',trans:'',dash:''};FNX.hist=[];FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
+    if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.cat='';FNX.menu=null;FNX.ok={base:'',trans:'',dash:''};FNX.hist=[];FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
     if(a==='mes'){FNX.mes=addMes(FNX.mes,+v);FNX.menu=null;FNX.ok.trans='';FNX.ok.dash='';render();return}
-    if(a==='tipo'){FNX.tipo=v;render();return}
+    if(a==='tipo'){FNX.tipo=v;if(FNX.cat){const c=FNX.cats.find(x=>x.id===FNX.cat);if(!c||(v&&c.tipo!==v))FNX.cat=''}render();return}
     if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();return}
     if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
     if(a==='catNova'){FNX.menu=null;abrirCat(null);return}
@@ -364,6 +368,7 @@
     }
   });
   document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fin-form'){e.preventDefault();salvar()}});
+  document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-fin-cat')){FNX.cat=t.value;render()}});
   let tq;
   document.addEventListener('input',e=>{
     const t=e.target;if(!t||t.getAttribute==null||!t.hasAttribute('data-fin-q'))return;
