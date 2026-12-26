@@ -82,7 +82,7 @@
   function cabecalho(titulo,acao,comMes,extra){
     const esc=FNX.escopoOk(),c=cor();
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
-    const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill ok">Pessoal · só você vê</span>`;
+    const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill" style="background:var(--navy-soft);color:var(--navy)">Pessoal · só você vê</span>`;
     const mes=comMes?`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="mes" data-v="-1" aria-label="Mês anterior">‹</button><b style="min-width:132px;text-align:center">${nomeMes(FNX.mes)}</b><button class="btn sm" data-fin="mes" data-v="1" aria-label="Próximo mês">›</button></span>`:'';
     return `<h3>${titulo}</h3>${seletor}${extra||''}${mes}<span style="flex:1"></span>${acao?`<button class="btn pri" data-fin="${acao.a}">${acao.l}</button>`:''}`;
   }
