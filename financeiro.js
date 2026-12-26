@@ -146,7 +146,7 @@
     }
     return `${aviso()}${pronto?cards:''}
      <div class="card"><div class="card-h">${cabecalho('Lançamentos',{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
-      <div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Categoria</label><select data-fin-cat>${optCat()}</select></div><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
+      <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
 
