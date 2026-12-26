@@ -1767,13 +1767,14 @@ function progPendentes(raw){
     const lt=S.lotes.find(x=>x.id===l.lote);if(!lt)return;
     const est=S.estacoes.find(x=>x.id===l.est);if(!est)return;
     const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nLote(loteInfo(e).lote)===nLote(lt.name)&&((e.rodada||1)===rodada||(e.date||'')>=l.ia));
+    const qtdRod=Number(l.ins)||Number(l.impl)||Number(lt.total)||0; // animais da última rodada (inseminados), não o total do lote
     const maxR=Number(lt.maxIatf)||3;
     if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
       if(jaAgendado('DG',etapa))return;
-      add(est.farm,{ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
+      add(est.farm,{ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }else{
       if(jaAgendado('RES',etapa+1))return;
-      add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
+      add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }
   });
   if(raw)return porFarm;
