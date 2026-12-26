@@ -1751,7 +1751,7 @@ function progPendentes(){
   const porFarm={};
   const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
   S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
-    add(l.farm,{ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(l.name)} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Final parição ${dt(l.end)}`:''});
+    add(l.farm,{ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(l.name)} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:''});
   });
   const ult={};
   S.lancs.forEach(x=>{const c=ult[x.lote];if(!c||Number(x.etapa)>Number(c.etapa))ult[x.lote]=x});
@@ -1764,10 +1764,10 @@ function progPendentes(){
     const maxR=Number(lt.maxIatf)||3;
     if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
       if(jaAgendado('DG',etapa))return;
-      add(est.farm,{ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Inseminação ${dt(l.ia)}`});
+      add(est.farm,{ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }else{
       if(jaAgendado('RES',etapa+1))return;
-      add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Inseminação ${dt(l.ia)}`});
+      add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }
   });
   return porFarm;
@@ -1779,7 +1779,7 @@ function vProgramacao(){
   return `<div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
     const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
     return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px">${esc(farmLbl(F(fid)))}</div>
-    ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b></div></div></div>`).join('')}`;
+    ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b>${it.ref?`<small>${esc(it.ref)}</small>`:''}</div></div></div>`).join('')}`;
   }).join(''):empty('Nada pendente no momento.')}</div>`;
 }
 function iatfChart(done){
