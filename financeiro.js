@@ -24,7 +24,7 @@
     empresa:[['Faturamento','receita'],['Outras receitas','receita'],['Combustível','despesa'],['Insumos','despesa'],['Comissões','despesa'],['Diárias técnicas','despesa'],['Salários','despesa'],['Manutenção','despesa'],['Impostos','despesa'],['Outras despesas','despesa']]
   };
 
-  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',ctipo:'',q:'',cat:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:'',dash:''},busy:{base:false,trans:false,dash:false},hist:[],menu:null,drw:null,dlg:null,erro:''};
+  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',ctipo:'despesa',q:'',cat:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:'',dash:''},busy:{base:false,trans:false,dash:false},hist:[],menu:null,drw:null,dlg:null,erro:''};
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
@@ -134,10 +134,10 @@
     const pronto=garantir(false);
     let corpo=carregando();
     if(pronto){
-      const c0=cor(),segc=(v,l)=>`<button class="btn sm${FNX.ctipo===v?' pri':''}" data-fin="ctipo" data-v="${v}" aria-pressed="${FNX.ctipo===v}"${FNX.ctipo===v?` style="background:${c0};border-color:${c0}"`:''}>${l}</button>`;
+      
       const lista=FNX.cats.filter(c=>!FNX.ctipo||c.tipo===FNX.ctipo);
       const linhas=lista.map(c=>`<tr><td><b>${E(c.nome)}</b></td><td><span class="pill ${c.tipo==='receita'?'in':'out'}">${c.tipo==='receita'?'Receita':'Despesa'}</span></td><td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="catEditar" data-v="${c.id}">Editar</button><button data-fin="catExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`).join('');
-      corpo=`<div class="card"><div class="card-h">${cabecalho('Categorias Financeiras',{a:'catNova',l:'Cadastrar categoria'},false,`<span class="ag-seg">${segc('','Todas')}${segc('receita','Receitas')}${segc('despesa','Despesas')}</span>`)}</div><div class="tw">${lista.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:FNX.cats.length?vazio('Nenhuma categoria deste tipo.'):`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
+      corpo=`<div class="card"><div class="card-h">${cabecalho('Categorias Financeiras',{a:'catNova',l:'Cadastrar categoria'},false)}</div><div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Tipo</label><select data-fin-ctipo><option value="receita"${FNX.ctipo==='receita'?' selected':''}>Receitas</option><option value="despesa"${FNX.ctipo==='despesa'?' selected':''}>Despesas</option></select></div></div><div class="tw">${lista.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:FNX.cats.length?vazio('Nenhuma categoria deste tipo.'):`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
     }
     return `${aviso()}${corpo}`;
   }
@@ -346,7 +346,6 @@
     if(a==='fundo'){if(e.target===b){/* clique fora não fecha, evita perder o que foi digitado */}return}
     if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.cat='';FNX.menu=null;FNX.ok={base:'',trans:'',dash:''};FNX.hist=[];FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
     if(a==='mes'){FNX.mes=addMes(FNX.mes,+v);FNX.menu=null;FNX.ok.trans='';FNX.ok.dash='';render();return}
-    if(a==='ctipo'){FNX.ctipo=v;render();return}
     if(a==='tipo'){FNX.tipo=v;if(FNX.cat){const c=FNX.cats.find(x=>x.id===FNX.cat);if(!c||(v&&c.tipo!==v))FNX.cat=''}render();return}
     if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();return}
     if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
@@ -371,7 +370,7 @@
     }
   });
   document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fin-form'){e.preventDefault();salvar()}});
-  document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-fin-cat')){FNX.cat=t.value;render()}});
+  document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-fin-cat')){FNX.cat=t.value;render()}if(t&&t.hasAttribute&&t.hasAttribute('data-fin-ctipo')){FNX.ctipo=t.value;render()}});
   let tq;
   document.addEventListener('input',e=>{
     const t=e.target;if(!t||t.getAttribute==null||!t.hasAttribute('data-fin-q'))return;
