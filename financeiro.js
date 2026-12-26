@@ -24,11 +24,11 @@
     empresa:[['Faturamento','receita'],['Outras receitas','receita'],['Combustível','despesa'],['Insumos','despesa'],['Comissões','despesa'],['Diárias técnicas','despesa'],['Salários','despesa'],['Manutenção','despesa'],['Impostos','despesa'],['Outras despesas','despesa']]
   };
 
-  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',q:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:''},busy:{base:false,trans:false},menu:null,drw:null,dlg:null,erro:''};
+  const FNX={escopo:'pessoal',mes:hojeYM(),tipo:'',q:'',cats:[],cartoes:[],trans:[],ok:{base:'',trans:'',dash:''},busy:{base:false,trans:false,dash:false},hist:[],menu:null,drw:null,dlg:null,erro:''};
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
-  FNX.title=()=>{const t=ui.tab;return (t==='fin-cat'?'Cadastro › Categorias Financeiras':'Financeiro › '+(t==='fin-cart'?'Cartões de Crédito':'Lançamentos'))+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
+  FNX.title=()=>{const t=ui.tab;return (t==='fin-cat'?'Cadastro › Categorias Financeiras':'Financeiro › '+(t==='fin-cart'?'Cartões de Crédito':t==='fin-dash'?'Dashboard':'Lançamentos'))+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
 
   /* ---------- dados ---------- */
   async function carregarBase(){
@@ -51,13 +51,29 @@
     }catch(e){FNX.erro='Não foi possível carregar os lançamentos. '+(e.message||'')}
     FNX.ok.trans=k;FNX.busy.trans=false;render();
   }
+  async function carregarDash(){
+    const sb=sbc();if(!sb)return;const esc=FNX.escopoOk(),k=esc+'|'+FNX.mes;
+    if(FNX.busy.dash)return;FNX.busy.dash=true;
+    const [y,m]=FNX.mes.split('-').map(Number);
+    try{
+      const r=await sb.from('fin_transacoes').select('*').eq('escopo',esc).gte('data',addMes(FNX.mes,-5)+'-01').lte('data',FNX.mes+'-'+pad(ultimoDia(y,m))).order('data',{ascending:true});
+      if(r.error)throw r.error;FNX.hist=r.data||[];FNX.erro='';
+    }catch(e){FNX.erro='Não foi possível carregar o dashboard. '+(e.message||'')}
+    FNX.ok.dash=k;FNX.busy.dash=false;render();
+  }
+  function garantirDash(){
+    const esc=FNX.escopoOk();
+    if(FNX.ok.base!==esc&&!FNX.busy.base)carregarBase();
+    if(FNX.ok.dash!==esc+'|'+FNX.mes&&!FNX.busy.dash)carregarDash();
+    return FNX.ok.base===esc&&FNX.ok.dash===esc+'|'+FNX.mes;
+  }
   function garantir(precisaTrans){
     const esc=FNX.escopoOk();
     if(FNX.ok.base!==esc&&!FNX.busy.base)carregarBase();
     if(precisaTrans&&FNX.ok.trans!==esc+'|'+FNX.mes&&!FNX.busy.trans)carregarTrans();
     return FNX.ok.base===esc&&(!precisaTrans||FNX.ok.trans===esc+'|'+FNX.mes);
   }
-  const recarregar=async(t)=>{FNX.ok.base='';if(t)FNX.ok.trans='';render()};
+  const recarregar=async(t)=>{FNX.ok.base='';if(t)FNX.ok.trans='';FNX.ok.dash='';render()};
   const cat=id=>FNX.cats.find(c=>c.id===id);
   const cartao=id=>FNX.cartoes.find(c=>c.id===id);
 
@@ -90,7 +106,7 @@
       const des=FNX.trans.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+Number(t.valor),0);
       const pag=FNX.trans.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente').reduce((s,t)=>s+Number(t.valor),0);
       const st=(l,v,cl)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div></div>`;
-      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--in)')}${st('Despesas',des,'var(--out)')}${st('A pagar',pag,'var(--warn)')}</div>`;
+      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--in)')}${st('Despesas',des,'var(--out)')}${st('A pagar',pag,'var(--warn)')}</div>`;
       const L=listaFiltrada();
       const linhas=L.map(t=>{
         const ct=cat(t.categoria_id),cr=t.cartao_id&&cartao(t.cartao_id);
@@ -136,7 +152,50 @@
     return `${aviso()}${corpo}`;
   }
 
-  FNX.view=k=>{try{return k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
+  /* ---------- Dashboard ---------- */
+  const soma=(a,f)=>a.filter(f).reduce((s,t)=>s+Number(t.valor),0);
+  const MABR=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  function vDash(){
+    if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
+    const pronto=garantirDash();
+    const emp=FNX.escopoOk()==='empresa';
+    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px">${cabecalho('Dashboard',null,true)}</div></div>`;
+    if(!pronto)return `${aviso()}${cab}${carregando()}`;
+    const mes=FNX.mes,ant=addMes(mes,-1),H=FNX.hist;
+    const doMes=H.filter(t=>t.data.slice(0,7)===mes),doAnt=H.filter(t=>t.data.slice(0,7)===ant);
+    const rec=soma(doMes,t=>t.tipo==='receita'),des=soma(doMes,t=>t.tipo==='despesa'),pag=soma(doMes,t=>t.tipo==='despesa'&&t.situacao==='pendente');
+    const nPend=doMes.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente').length;
+    const recA=soma(doAnt,t=>t.tipo==='receita'),desA=soma(doAnt,t=>t.tipo==='despesa');
+    const comp=(atual,antes,bom)=>{if(!antes&&!atual)return 'sem movimento';if(!antes)return 'sem dados em '+MABR[+ant.slice(5)-1].toLowerCase();const p=Math.round((atual-antes)/antes*100);return p===0?'igual ao mês anterior':(p>0?'+ ':'− ')+Math.abs(p)+'% vs. mês anterior'};
+    const dif=(rec-des)-(recA-desA);
+    const stat=(l,v,cl,sub)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div><div class="muted" style="font-size:12px;margin-top:2px">${sub}</div></div>`;
+    const cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${stat('Saldo',rec-des,'var(--ink)',(doAnt.length?((dif>=0?'+ ':'− ')+BRL(Math.abs(dif))+' vs. mês anterior'):'sem dados no mês anterior'))}${stat('Receitas',rec,'var(--in)',comp(rec,recA))}${stat('Despesas',des,'var(--out)',comp(des,desA))}${stat('A pagar',pag,'var(--warn)',nPend+(nPend===1?' lançamento pendente':' lançamentos pendentes'))}</div>`;
+    // gráfico 6 meses
+    const meses=[0,1,2,3,4,5].map(i=>addMes(mes,i-5));
+    const serie=meses.map(ym=>{const L=H.filter(t=>t.data.slice(0,7)===ym);return {ym,r:soma(L,t=>t.tipo==='receita'),d:soma(L,t=>t.tipo==='despesa')}});
+    const mx=Math.max(1,...serie.map(x=>Math.max(x.r,x.d)));
+    const barras=serie.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0"><div style="height:150px;display:flex;align-items:flex-end;gap:4px" title="${MABR[+x.ym.slice(5)-1]}: receitas ${BRL(x.r)} · despesas ${BRL(x.d)}"><div style="width:20px;height:${Math.round(x.r/mx*150)}px;background:var(--in);border-radius:4px 4px 0 0"></div><div style="width:20px;height:${Math.round(x.d/mx*150)}px;background:var(--out);border-radius:4px 4px 0 0"></div></div><div class="muted" style="font-size:12px">${MABR[+x.ym.slice(5)-1]}</div></div>`).join('');
+    const leg=`<div class="muted" style="display:flex;gap:14px;font-size:12px;margin-top:8px"><span><i style="display:inline-block;width:10px;height:10px;background:var(--in);border-radius:2px;margin-right:5px"></i>Receitas</span><span><i style="display:inline-block;width:10px;height:10px;background:var(--out);border-radius:2px;margin-right:5px"></i>Despesas</span></div>`;
+    // despesas por categoria
+    const porCat={};doMes.filter(t=>t.tipo==='despesa').forEach(t=>{const n=(cat(t.categoria_id)||{nome:'Sem categoria'}).nome;porCat[n]=(porCat[n]||0)+Number(t.valor)});
+    let lista=Object.entries(porCat).sort((a,b)=>b[1]-a[1]);
+    if(lista.length>5){const resto=lista.slice(4).reduce((s,x)=>s+x[1],0);lista=[...lista.slice(0,4),['Outras',resto]]}
+    const cores=emp?['#12285a','#2f5fc4','#6c8be0','#9fb4ec','#c9d4f3']:['#0f766e','#2a9d8f','#5bbdb0','#98d7cd','#c6e9e4'];
+    const topo1=lista.length?lista[0][1]:1;
+    const linhasCat=lista.length?lista.map(([n,v],i)=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${E(n)}</span><b>${BRL(v)}</b></div><div style="height:10px;background:#eef1f8;border-radius:6px"><div style="height:10px;width:${Math.max(3,Math.round(v/topo1*100))}%;background:${cores[i]};border-radius:6px"></div></div></div>`).join(''):vazio('Nenhuma despesa neste mês.');
+    // vencimentos
+    const venc=doMes.filter(t=>t.situacao==='pendente').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0).slice(0,6);
+    const linhasV=venc.length?venc.map(t=>`<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px"><span class="muted" style="width:42px">${t.data.slice(8,10)}/${t.data.slice(5,7)}</span><span style="flex:1;font-weight:600">${E(t.descricao)}</span><span class="${t.tipo==='receita'?'in-t':''}">${t.tipo==='receita'?'a receber ':''}${BRL(t.valor)}</span></div>`).join(''):vazio('Nada pendente neste mês.');
+    // faturas
+    const fat=FNX.cartoes.map(c=>({c,v:soma(doMes,t=>t.cartao_id===c.id&&t.tipo==='despesa')}));
+    const linhasF=fat.length?fat.map(({c,v})=>`<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;align-items:center"><span style="flex:1;font-weight:600">${E(c.nome)}</span><span class="muted">${c.dia_vencimento?'vence dia '+c.dia_vencimento:''}</span><b class="out-t">${BRL(v)}</b></div>`).join(''):vazio('Nenhum cartão cadastrado.');
+    const bloco=(t,h)=>`<div class="card"><h3 style="margin:0 0 12px;font-size:14px">${t}</h3>${h}</div>`;
+    return `${aviso()}${cab}${cards}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px">${bloco('Receitas x Despesas · últimos 6 meses',`<div style="display:flex;gap:6px">${barras}</div>${leg}`)}${bloco('Despesas por categoria',linhasCat)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${bloco('Próximos vencimentos',linhasV)}${bloco('Faturas dos cartões',linhasF)}</div>`;
+  }
+
+  FNX.view=k=>{try{return k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
 
   /* ---------- painel lateral ---------- */
   const campo=(l,h)=>`<div class="fld"><label>${l}</label>${h}</div>`;
@@ -246,7 +305,7 @@
         D.salvando=true;desenharDrawer();
         const r=await sb.from('fin_transacoes').insert(rows);if(r.error)throw r.error;
       }
-      fechar();FNX.ok.trans='';render();say('Lançamento salvo.');
+      fechar();FNX.ok.trans='';FNX.ok.dash='';render();say('Lançamento salvo.');
     }catch(e){falha('Não foi possível salvar. '+(e&&e.message?e.message:''))}
   }
 
@@ -255,7 +314,7 @@
     const sb=sbc();let q=sb.from('fin_transacoes').delete();
     if(modo==='uma')q=q.eq('id',t.id);else if(modo==='seguintes')q=q.eq('grupo_id',t.grupo_id).gte('data',t.data);else q=q.eq('grupo_id',t.grupo_id);
     const r=await q;if(r.error){say('Não foi possível excluir. '+r.error.message);return}
-    FNX.ok.trans='';render();say('Excluído.');
+    FNX.ok.trans='';FNX.ok.dash='';render();say('Excluído.');
   }
   function pedirExcluirTrans(t){
     if(t.grupo_id){
@@ -267,8 +326,8 @@
     const g=FNX.dlg;FNX.dlg=null;desenharDrawer();if(!g||v==='x')return;
     const sb=sbc();
     if(g.k==='trans')return apagarTrans(v,g.t);
-    if(g.k==='cat'){const r=await sb.from('fin_categorias').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';render();say('Categoria excluída.')}
-    if(g.k==='car'){const r=await sb.from('fin_cartoes').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';render();say('Cartão excluído.')}
+    if(g.k==='cat'){const r=await sb.from('fin_categorias').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';FNX.ok.dash='';render();say('Categoria excluída.')}
+    if(g.k==='car'){const r=await sb.from('fin_cartoes').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';FNX.ok.dash='';render();say('Cartão excluído.')}
   }
 
   /* ---------- eventos ---------- */
@@ -279,8 +338,8 @@
     if(!b)return;
     const a=b.dataset.fin,v=b.dataset.v;
     if(a==='fundo'){if(e.target===b){/* clique fora não fecha, evita perder o que foi digitado */}return}
-    if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.menu=null;FNX.ok={base:'',trans:''};FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
-    if(a==='mes'){FNX.mes=addMes(FNX.mes,+v);FNX.menu=null;FNX.ok.trans='';render();return}
+    if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.menu=null;FNX.ok={base:'',trans:'',dash:''};FNX.hist=[];FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
+    if(a==='mes'){FNX.mes=addMes(FNX.mes,+v);FNX.menu=null;FNX.ok.trans='';FNX.ok.dash='';render();return}
     if(a==='tipo'){FNX.tipo=v;render();return}
     if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();return}
     if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
