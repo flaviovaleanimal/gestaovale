@@ -521,8 +521,8 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=fin6"></script>
-<script src="financeiro.js?v=fin6"></script>
+<script src="cloud.js?v=fin8"></script>
+<script src="financeiro.js?v=fin8"></script>
 <script>
 const KEY='gs-semen-v1';
 const brGrp=b=>/^Nelore\b/.test(b||'')?'Nelore':(b||'');
@@ -3247,8 +3247,7 @@ const NAV=[
  {id:'crm',label:'Vendas',icon:'tag',kids:[
   {tab:'negociacoes',label:'Negociações',icon:'coin'},
   {tab:'f-fatur',label:'Cobranças',icon:'coin'}]},
- {id:'fin',label:'Financeiro',icon:'coin',kids:[
-  {tab:'fin-dash',label:'Dashboard',icon:'grid'},
+ {id:'fin',label:'Financeiro',icon:'coin',home:'fin-dash',kids:[
   {tab:'fin-trans',label:'Lançamentos',icon:'swap'},
   {tab:'fin-cart',label:'Cartões de Crédito',icon:'coin'},
   {tab:'f-diarias',label:'Diárias Técnicas',icon:'list'},

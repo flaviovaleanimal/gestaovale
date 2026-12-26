@@ -78,7 +78,7 @@
   const cartao=id=>FNX.cartoes.find(c=>c.id===id);
 
   /* ---------- partes comuns da tela ---------- */
-  const cor=()=>FNX.escopoOk()==='empresa'?'#12285a':'#0f766e';
+  const cor=()=>'var(--navy)';
   function cabecalho(titulo,acao,comMes,extra){
     const esc=FNX.escopoOk(),c=cor();
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
@@ -184,7 +184,7 @@
     const porCat={};doMes.filter(t=>t.tipo==='despesa').forEach(t=>{const n=(cat(t.categoria_id)||{nome:'Sem categoria'}).nome;porCat[n]=(porCat[n]||0)+Number(t.valor)});
     let lista=Object.entries(porCat).sort((a,b)=>b[1]-a[1]);
     if(lista.length>5){const resto=lista.slice(4).reduce((s,x)=>s+x[1],0);lista=[...lista.slice(0,4),['Outras',resto]]}
-    const cores=emp?['#12285a','#2f5fc4','#6c8be0','#9fb4ec','#c9d4f3']:['#0f766e','#2a9d8f','#5bbdb0','#98d7cd','#c6e9e4'];
+    const cores=['#12285a','#2f5fc4','#6c8be0','#9fb4ec','#c9d4f3'];
     const topo1=lista.length?lista[0][1]:1;
     const linhasCat=lista.length?lista.map(([n,v],i)=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${E(n)}</span><b>${BRL(v)}</b></div><div style="height:10px;background:#eef1f8;border-radius:6px"><div style="height:10px;width:${Math.max(3,Math.round(v/topo1*100))}%;background:${cores[i]};border-radius:6px"></div></div></div>`).join(''):vazio('Nenhuma despesa neste mês.');
     // vencimentos
