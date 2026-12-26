@@ -1742,7 +1742,8 @@ function applyEvMove(ev,d,H){
   if(ch){save();render();toast('Evento movido'+(diff?' para '+dt(d):'')+(nrel?' · '+nrel+(nrel>1?' eventos vinculados também movidos':' evento vinculado também movido'):'')+'.')}}
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList){if(e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop;else if(e.target.classList.contains('ag-side'))ui.agSideST=e.target.scrollTop}},true);
 const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=today());
-const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nrm(e.lote)===nrm(l.name));
+const nLote=v=>nrm(loteSemPrefixo(v));
+const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name));
 // Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
 // última rodada já tem Inseminação mas ainda não tem Diagnóstico — mostrando Diagnóstico ou Ressincronização
 // conforme o campo "Faz Diagnóstico?" do lote. Some da lista assim que existir um evento no Calendário pra isso,
@@ -1760,7 +1761,7 @@ function progPendentes(raw){
     const etapa=Number(l.etapa)||1;
     const lt=S.lotes.find(x=>x.id===l.lote);if(!lt)return;
     const est=S.estacoes.find(x=>x.id===l.est);if(!est)return;
-    const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nrm(loteInfo(e).lote)===nrm(lt.name)&&(e.rodada||1)===rodada);
+    const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nLote(loteInfo(e).lote)===nLote(lt.name)&&((e.rodada||1)===rodada||(e.date||'')>=l.ia));
     const maxR=Number(lt.maxIatf)||3;
     if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
       if(jaAgendado('DG',etapa))return;
