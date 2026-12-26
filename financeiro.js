@@ -168,7 +168,7 @@
     const sb=sbc(),c=cartao(FNX.cartaoSel);if(!sb||!c)return;const esc=FNX.escopoOk(),k=esc+'|'+c.id+'|'+FNX.fm;
     if(FNX.busy.fat)return;FNX.busy.fat=true;
     const [ini,fim]=fatIntervalo(FNX.fm,c);
-    try{const r=await sb.from('fin_transacoes').select('*').eq('escopo',esc).eq('cartao_id',c.id).gte('data',ini).lte('data',fim).order('data',{ascending:true});
+    try{const r=await sb.from('fin_transacoes').select('*').eq('escopo',esc).eq('cartao_id',c.id).eq('tipo','despesa').gte('data',ini).lte('data',fim).order('data',{ascending:true});
       if(r.error)throw r.error;FNX.fat=r.data||[];FNX.erro=''}
     catch(e){FNX.erro='Não foi possível carregar a fatura. '+(e.message||'')}
     FNX.ok.fat=k;FNX.busy.fat=false;render();
@@ -216,8 +216,7 @@
       const ct=cat(t.categoria_id);
       const parc=t.repeticao==='parcelada'&&t.parcela_total?` (${t.parcela_n}/${t.parcela_total})`:'';
       const fx=t.repeticao==='fixa'?' <span class="pill" style="font-size:11px;background:var(--navy-soft);color:var(--navy)">fixa</span>':'';
-      const rc=t.tipo==='receita';
-      return `<tr><td>${dataBR(t.data)}</td><td><b>${E(t.descricao)}${parc}</b>${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num">${rc?'+ ':''}${BRL(t.valor)}</td><td>${t.situacao==='pago'?'<span class="pill in">Pago</span>':'<span class="pill" style="background:#fbe9e3;color:#a83a1b">Pendente</span>'}</td>
+      return `<tr><td>${dataBR(t.data)}</td><td><b>${E(t.descricao)}${parc}</b>${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num">${BRL(t.valor)}</td><td>${t.situacao==='pago'?'<span class="pill in">Pago</span>':'<span class="pill" style="background:#fbe9e3;color:#a83a1b">Pendente</span>'}</td>
         <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`}).join('');
     const pend=L.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente');
     const rodape=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px 2px"><span class="muted" style="font-size:13px">${L.length} ${L.length===1?'lançamento':'lançamentos'} nesta fatura · Total <b style="color:var(--ink)">${BRL(total)}</b></span>${pend.length?`<button class="btn pri" data-fin="cartPagar" data-v="${c.id}" data-fat="1">Pagar fatura</button>`:''}</div>`;
@@ -282,9 +281,9 @@
   const opcoes=(arr,sel,vazioTxt)=>(vazioTxt!==undefined?`<option value="">${E(vazioTxt)}</option>`:'')+arr.map(([v,l])=>`<option value="${E(v)}"${String(v)===String(sel)?' selected':''}>${E(l)}</option>`).join('');
   const raiz=()=>{let r=document.getElementById('fin-root');if(!r){r=document.createElement('div');r.id='fin-root';document.body.appendChild(r)}return r};
   const fechar=()=>{FNX.drw=null;FNX.dlg=null;raiz().innerHTML=''};
-  function pagoComOpts(sel){
+  function pagoComOpts(sel,tipo){
     const base=[['Conta corrente','Conta corrente'],['Carteira','Carteira'],['Pix','Pix']];
-    const crt=FNX.cartoes.map(c=>['cartao:'+c.id,'Cartão '+c.nome]);
+    const crt=(tipo==='receita'?[]:FNX.cartoes).map(c=>['cartao:'+c.id,'Cartão '+c.nome]);
     return opcoes([...base,...crt],sel);
   }
   function lerForm(){
@@ -304,12 +303,12 @@
       const dias=Array.from({length:31},(_,i)=>[String(i+1),String(i+1)]);
       const extraF=rep==='fixa'?`<div class="locbox" style="margin:0">${campo('Repete todo dia',`<select name="dia">${opcoes(dias,d.dia)}</select>`)}<div style="height:8px"></div>${campo('Até quando',`<select name="ate">${opcoes([['24','Sem fim (gera 24 meses)'],['6','6 meses'],['12','12 meses'],['36','36 meses']],d.ate)}</select>`)}</div>`:'';
       const extraP=rep==='parcelada'?`<div class="locbox" style="margin:0">${campo('Nº de parcelas',`<select name="parcelas">${opcoes(Array.from({length:35},(_,i)=>[String(i+2),String(i+2)+'x']),d.parcelas)}</select>`)}<div style="height:8px"></div>${campo('1ª parcela em',`<input type="date" name="primeira" value="${E(d.primeira)}">`)}</div>`:'';
-      corpo=`<div style="display:flex;gap:6px">${seg('tipo','despesa','Despesa')}${seg('tipo','receita','Receita')}</div>
+      corpo=`${d.soCartao?'':`<div style="display:flex;gap:6px">${seg('tipo','despesa','Despesa')}${seg('tipo','receita','Receita')}</div>`}
         ${campo('Descrição',`<input name="descricao" value="${E(d.descricao)}" placeholder="Ex.: Supermercado" autocomplete="off">`)}
         ${campo(valL,`<input name="valor" inputmode="decimal" value="${E(d.valor)}" placeholder="0,00" autocomplete="off">`)}
         ${campo('Data',`<input type="date" name="data" value="${E(d.data)}">`)}
         ${campo('Categoria',`<select name="categoria_id">${opcoes(cats,d.categoria_id,cats.length?'Sem categoria':'Sem categoria (cadastre em Categorias)')}</select>`)}
-        ${campo('Pago com',`<select name="pago_com">${pagoComOpts(d.pago_com)}</select>`)}
+        ${campo('Pago com',`<select name="pago_com">${pagoComOpts(d.pago_com,d.tipo)}</select>`)}
         ${D.id?(d.grupoInfo?`<div class="muted" style="font-size:13px">${E(d.grupoInfo)}</div>`:''):`${campo('Repetição',`<div style="display:flex;gap:6px">${seg('repeticao','unica','Única')}${seg('repeticao','fixa','Fixa (mensal)')}${seg('repeticao','parcelada','Parcelada')}</div>`)}${extraF}${extraP}`}
         ${campo('Situação',`<div style="display:flex;gap:6px">${seg('situacao','pago','Pago')}${seg('situacao','pendente','Pendente')}</div>`)}`;
     }else if(D.k==='cat'){
@@ -428,7 +427,7 @@
     if(a==='cartVoltar'){FNX.cartaoSel=null;FNX.menu=null;FNX.ok.cart='';render();return}
     if(a==='fmes'){FNX.fm=addMes(FNX.fm,+v);FNX.menu=null;FNX.ok.fat='';render();return}
     if(a==='cartPagar'){const c=cartao(v);if(c)pedirPagarFatura(c,b.dataset.fat==='1');return}
-    if(a==='cartLanc'){const c=cartao(FNX.cartaoSel);if(!c)return;abrirTrans(null);const d=FNX.drw.d,h=hojeISO();d.pago_com='cartao:'+c.id;d.situacao='pendente';d.data=(fatM(h,c)===FNX.fm)?h:FNX.fm+'-01';d.dia=String(+d.data.slice(8,10));d.primeira=d.data;desenharDrawer();return}
+    if(a==='cartLanc'){const c=cartao(FNX.cartaoSel);if(!c)return;abrirTrans(null);const d=FNX.drw.d,h=hojeISO();d.tipo='despesa';d.soCartao=true;d.pago_com='cartao:'+c.id;d.situacao='pendente';d.data=(fatM(h,c)===FNX.fm)?h:FNX.fm+'-01';d.dia=String(+d.data.slice(8,10));d.primeira=d.data;desenharDrawer();return}
     if(a==='catNova'){FNX.menu=null;abrirCat(null);return}
     if(a==='carNovo'){FNX.menu=null;abrirCartao(null);return}
     if(a==='editar'){FNX.menu=null;const t=FNX.trans.concat(FNX.fat).find(x=>x.id===v);render();if(t)abrirTrans(t);return}
@@ -442,7 +441,7 @@
     if(a==='dlg'){resolverDlg(v);return}
     if(a==='fTipo'||a==='fSit'||a==='fRep'||a==='cTipo'){
       lerForm();const d=FNX.drw&&FNX.drw.d;if(!d)return;
-      if(a==='fTipo'){d.tipo=v;d.categoria_id=''}
+      if(a==='fTipo'){d.tipo=v;d.categoria_id='';if(v==='receita'&&String(d.pago_com).startsWith('cartao:'))d.pago_com='Conta corrente'}
       if(a==='fSit')d.situacao=v;
       if(a==='cTipo')d.tipo=v;
       if(a==='fRep'){d.repeticao=v;if(v==='fixa')d.dia=String(+String(d.data).slice(8,10)||1);if(v==='parcelada')d.primeira=d.data}
