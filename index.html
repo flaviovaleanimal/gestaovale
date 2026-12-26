@@ -1745,7 +1745,10 @@ const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=
 const nLote=v=>nrm(loteSemPrefixo(v));
 // Só conta como "já tem serviço" o evento de início (Implante / Avaliação + Implante) deste ciclo do lote:
 // o nome do lote se repete a cada ciclo (VP04 de setembro x VP04 de novembro), então eventos antigos (DG, IA...) não podem esconder o lote novo.
-const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30)));
+const loteTemEvIM=l=>S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30)));
+const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||loteTemEvIM(l);
+// Lote em aberto que já tem Implante agendado no Calendário passa sozinho para "Agendado".
+function syncLotes(){if(dbState!=='ok')return;let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
 // Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
 // última rodada já tem Inseminação mas ainda não tem Diagnóstico — mostrando Diagnóstico ou Ressincronização
 // conforme o campo "Faz Diagnóstico?" do lote. Some da lista assim que existir um evento no Calendário pra isso,
@@ -4328,7 +4331,8 @@ document.addEventListener('submit',e=>{
     let ajuste='';
     if(rec.title==='Andrológico'){if(rec.cat!=='Touros'){rec.cat='Touros';ajuste=' Categoria ajustada para Touros.'}}
     ui.ag.date=fd.date;
-    const lt=null;
+    const lt=(rec.title==='IM'||rec.title==='AV + IM')?S.lotes.find(l=>l.farm===rec.farm&&l.status!=='Agendado'&&nLote(l.name)===nLote(rec.lote)):null;
+    if(lt)lt.status='Agendado';
     const msg='Evento salvo.'+ajuste+(lt?` O lote ${lt.name} foi marcado como Agendado.`:'');
     if(id){Object.assign(S.eventos.find(x=>x.id===id),rec);return done(msg)}
     const ne={id:nid('e'),...rec};S.eventos.push(ne);
@@ -4551,7 +4555,7 @@ try{ui.mini=localStorage.getItem('gv_mini')==='1'}catch(e){}
 let pendCard=null;try{const n=JSON.parse(sessionStorage.getItem(NAVKEY)||'null');if(n&&n.card)pendCard=n.card}catch(e){}
 try{const m=(location.hash||'').match(/^#cartao=([A-Za-z0-9_-]+)/);if(m){pendCard=m[1];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}catch(e){}let pendNeg=null;try{const m=(location.hash||'').match(/^#neg=([A-Za-z0-9_-]+)/);if(m){pendNeg=m[1];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}catch(e){}
 const saveNav=()=>{try{const K=ui.tab==='f-fatur'?'fk':'tk',sel=ui.modal&&ui.modal.type==='tk'&&ui[K]?ui[K].sel:null;if(pendCard&&!sel)return;sessionStorage.setItem(NAVKEY,JSON.stringify({tab:ui.tab,tk:ui.tk&&ui.tk.modo,fk:ui.fk&&ui.fk.modo,card:sel||null}))}catch(e){}};
-const _r0=render;render=function(){if(isRestr()&&typeof ui.tab==='string'&&(ui.tab.startsWith('f-')||ui.tab.startsWith('fin-')||ui.tab==='negociacoes'))ui.tab='inicio';const r=_r0.apply(this,arguments);document.querySelectorAll('textarea.tk-cn').forEach(e=>{e.style.height='auto';e.style.height=(e.scrollHeight+2)+'px'});if(pendCard){const id=pendCard,c=(S.tarefas||[]).find(x=>x.id===id);if(c){pendCard=null;const want=c.area==='fat'?'f-fatur':'tarefas';if(ui.tab!==want)ui.tab=want;const b=document.createElement('button');b.dataset.tk='open';b.dataset.v=id;b.style.display='none';document.body.appendChild(b);b.click();b.remove();return r}else if(dbState==='ok'&&S.tarefas&&S.tarefas.length)pendCard=null}if(pendNeg&&dbState==='ok'&&S.negs&&S.negs.length){const id=pendNeg;pendNeg=null;setTimeout(()=>pushGo('#neg='+id),0)}saveNav();return r};
+const _r0=render;render=function(){try{syncLotes()}catch(e){}if(isRestr()&&typeof ui.tab==='string'&&(ui.tab.startsWith('f-')||ui.tab.startsWith('fin-')||ui.tab==='negociacoes'))ui.tab='inicio';const r=_r0.apply(this,arguments);document.querySelectorAll('textarea.tk-cn').forEach(e=>{e.style.height='auto';e.style.height=(e.scrollHeight+2)+'px'});if(pendCard){const id=pendCard,c=(S.tarefas||[]).find(x=>x.id===id);if(c){pendCard=null;const want=c.area==='fat'?'f-fatur':'tarefas';if(ui.tab!==want)ui.tab=want;const b=document.createElement('button');b.dataset.tk='open';b.dataset.v=id;b.style.display='none';document.body.appendChild(b);b.click();b.remove();return r}else if(dbState==='ok'&&S.tarefas&&S.tarefas.length)pendCard=null}if(pendNeg&&dbState==='ok'&&S.negs&&S.negs.length){const id=pendNeg;pendNeg=null;setTimeout(()=>pushGo('#neg='+id),0)}saveNav();return r};
 render();
 init();
 </script>
