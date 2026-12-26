@@ -28,7 +28,7 @@
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
-  FNX.title=()=>{const t=ui.tab;return (t==='fin-cat'?'Cadastro › Categorias Financeiras':'Financeiro › '+(t==='fin-cart'?'Cartões de Crédito':t==='fin-dash'?'Dashboard':'Lançamentos'))+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
+  FNX.title=()=>{const t=ui.tab;return ('Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?'Cartões de Crédito':t==='fin-dash'?'Dashboard':'Lançamentos'))+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
 
   /* ---------- dados ---------- */
   async function carregarBase(){
@@ -137,7 +137,7 @@
       
       const lista=FNX.cats.filter(c=>!FNX.ctipo||c.tipo===FNX.ctipo);
       const linhas=lista.map(c=>`<tr><td><b>${E(c.nome)}</b></td><td><span class="pill ${c.tipo==='receita'?'in':'out'}">${c.tipo==='receita'?'Receita':'Despesa'}</span></td><td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="catEditar" data-v="${c.id}">Editar</button><button data-fin="catExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`).join('');
-      corpo=`<div class="card"><div class="card-h">${cabecalho('Categorias Financeiras',{a:'catNova',l:'Cadastrar categoria'},false)}</div><div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Tipo</label><select data-fin-ctipo><option value="receita"${FNX.ctipo==='receita'?' selected':''}>Receitas</option><option value="despesa"${FNX.ctipo==='despesa'?' selected':''}>Despesas</option></select></div></div><div class="tw">${lista.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:FNX.cats.length?vazio('Nenhuma categoria deste tipo.'):`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
+      corpo=`<div class="card"><div class="card-h">${cabecalho('Categorias',{a:'catNova',l:'Cadastrar categoria'},false)}</div><div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Tipo</label><select data-fin-ctipo><option value="receita"${FNX.ctipo==='receita'?' selected':''}>Receitas</option><option value="despesa"${FNX.ctipo==='despesa'?' selected':''}>Despesas</option></select></div></div><div class="tw">${lista.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:FNX.cats.length?vazio('Nenhuma categoria deste tipo.'):`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
     }
     return `${aviso()}${corpo}`;
   }
