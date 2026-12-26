@@ -325,9 +325,9 @@
         ${campo(valL,`<input name="valor" inputmode="decimal" value="${E(d.valor)}" placeholder="0,00" autocomplete="off">`)}
         ${campo('Data',`<input type="date" name="data" value="${E(d.data)}">`)}
         ${campo('Categoria',`<select name="categoria_id">${opcoes(cats,d.categoria_id,cats.length?'Sem categoria':'Sem categoria (cadastre em Categorias)')}</select>`)}
-        ${campo('Pago com',`<select name="pago_com">${pagoComOpts(d.pago_com,d.tipo)}</select>`)}
+        ${d.soCartao?'':campo('Pago com',`<select name="pago_com">${pagoComOpts(d.pago_com,d.tipo)}</select>`)}
         ${D.id?(d.grupoInfo?`<div class="muted" style="font-size:13px">${E(d.grupoInfo)}</div>`:''):`${campo('Repetição',`<div style="display:flex;gap:6px">${seg('repeticao','unica','Única')}${seg('repeticao','fixa','Fixa (mensal)')}${seg('repeticao','parcelada','Parcelada')}</div>`)}${extraF}${extraP}`}
-        ${campo('Situação',`<div style="display:flex;gap:6px">${seg('situacao','pago','Pago')}${seg('situacao','pendente','Pendente')}</div>`)}`;
+        ${d.soCartao?'':campo('Situação',`<div style="display:flex;gap:6px">${seg('situacao','pago','Pago')}${seg('situacao','pendente','Pendente')}</div>`)}`;
     }else if(D.k==='cat'){
       titulo=D.id?'Editar categoria':'Nova categoria';
       corpo=`${campo('Nome',`<input name="nome" value="${E(d.nome)}" autocomplete="off">`)}${campo('Tipo',`<div style="display:flex;gap:6px">${['despesa','receita'].map(v=>`<button type="button" class="btn sm${d.tipo===v?' pri':''}" data-fin="cTipo" data-v="${v}" style="flex:1${d.tipo===v?`;background:${c};border-color:${c}`:''}">${v==='despesa'?'Despesa':'Receita'}</button>`).join('')}</div>`)}`;
@@ -348,6 +348,7 @@
     const base={tipo:'despesa',descricao:'',valor:'',data:FNX.mes===hojeYM()?hoje:FNX.mes+'-01',categoria_id:'',pago_com:'Conta corrente',situacao:'pago',repeticao:'unica',dia:'',ate:'24',parcelas:'10',primeira:''};
     if(t){
       Object.assign(base,{tipo:t.tipo,descricao:t.descricao,valor:fmtIn(t.valor),data:t.data,categoria_id:t.categoria_id||'',pago_com:t.cartao_id?'cartao:'+t.cartao_id:(t.pago_com||'Conta corrente'),situacao:t.situacao,repeticao:t.repeticao});
+      if(t.cartao_id)base.soCartao=true;
       if(t.grupo_id)base.grupoInfo=t.repeticao==='parcelada'?`Parcela ${t.parcela_n} de ${t.parcela_total}. A alteração vale só para esta parcela.`:'Lançamento fixo mensal. A alteração vale só para este mês.';
     }else{base.dia=String(+base.data.slice(8,10));base.primeira=base.data}
     FNX.drw={k:'trans',id:t?t.id:null,d:base};desenharDrawer();
