@@ -1743,7 +1743,9 @@ function applyEvMove(ev,d,H){
 document.addEventListener('scroll',e=>{if(e.target&&e.target.classList){if(e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop;else if(e.target.classList.contains('ag-side'))ui.agSideST=e.target.scrollTop}},true);
 const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=today());
 const nLote=v=>nrm(loteSemPrefixo(v));
-const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name));
+// Só conta como "já tem serviço" o evento de início (Implante / Avaliação + Implante) deste ciclo do lote:
+// o nome do lote se repete a cada ciclo (VP04 de setembro x VP04 de novembro), então eventos antigos (DG, IA...) não podem esconder o lote novo.
+const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30)));
 // Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
 // última rodada já tem Inseminação mas ainda não tem Diagnóstico — mostrando Diagnóstico ou Ressincronização
 // conforme o campo "Faz Diagnóstico?" do lote. Some da lista assim que existir um evento no Calendário pra isso,
