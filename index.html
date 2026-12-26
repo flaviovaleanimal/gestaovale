@@ -1747,7 +1747,7 @@ const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||S.eventos.some(e=>e.farm
 // última rodada já tem Inseminação mas ainda não tem Diagnóstico — mostrando Diagnóstico ou Ressincronização
 // conforme o campo "Faz Diagnóstico?" do lote. Some da lista assim que existir um evento no Calendário pra isso,
 // não importa a data (ou seja, o critério é "já foi agendado", não prazo de dias).
-function progPendentes(){
+function progPendentes(raw){
   const porFarm={};
   const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
   S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
@@ -1770,13 +1770,20 @@ function progPendentes(){
       add(est.farm,{ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(lt.name)} - ${fmt(lt.total)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }
   });
-  return porFarm;
+  if(raw)return porFarm;
+  const pf=ui.lf.pfarm||'',q=nrm(ui.q.pg||''),out={};
+  Object.keys(porFarm).forEach(fid=>{if(pf&&fid!==pf)return;
+    const it=q?porFarm[fid].filter(x=>nrm([farmLbl(F(fid)),x.txt,x.ref].join(' ')).includes(q)):porFarm[fid];
+    if(it.length)out[fid]=it});
+  return out;
 }
 function vProgramacao(){
   const data=progPendentes();
   const farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
   const total=farmIds.reduce((a,f)=>a+data[f].length,0);
-  return `<div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
+  const fz=Object.keys(progPendentes(true)).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
+  return `<div class="filters" style="margin-bottom:8px">${fldHtml('Fazenda',`<select data-lf="pfarm">${opts(fz.map(x=>[x,farmLbl(F(x))]),ui.lf.pfarm||'','Todas')}</select>`)}${pqBox('pg')}</div>
+  <div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
     const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
     return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px">${esc(farmLbl(F(fid)))}</div>
     ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b>${it.ref?`<small>${esc(it.ref)}</small>`:''}</div></div></div>`).join('')}`;
