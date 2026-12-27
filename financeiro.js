@@ -137,7 +137,7 @@
       const des=EF.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+Number(t.valor),0);
       const pag=EF.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente').reduce((s,t)=>s+Number(t.valor),0);
       const st=(l,v,cl)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div></div>`;
-      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--fin-in)')}${st('Despesas',des,'var(--fin-out)')}${st('A pagar',pag,'var(--warn)')}</div>`;
+      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--fin-in)')}${st('Despesas',des,'var(--fin-out)')}${st('A pagar',pag,'var(--fin-out)')}</div>`;
       const L=listaFiltrada();
       const linhas=L.map(t=>{
         const ct=cat(t.categoria_id),cr=t.cartao_id&&cartao(t.cartao_id);
@@ -286,6 +286,7 @@
 .fd-r,.fd-li{display:grid;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;align-items:baseline}
 .fd-r{grid-template-columns:minmax(0,1fr) auto 44px 12px;gap:5px 10px;padding:11px 8px;font-size:14px}.fd-r small,.fd-sh small{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}.fd-r .fd-ct{grid-column:1/4}.fd-r b,.fd-li b,.fd-sh b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .fd-r:hover,.fd-li:hover{background:var(--navy-soft)}.fd-sx{color:var(--muted);font-weight:700}
+.fd-fat{display:flex;gap:10px;align-items:center;padding:10px 8px;margin:0 -8px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}.fd-fat:hover,.fd-fat:focus-visible{background:var(--navy-soft)}.fd-fat:hover .fd-ld{text-decoration:underline}.fd-fat b{white-space:nowrap}
 .fd-sh{display:flex;align-items:center;gap:10px;padding:16px 30px 8px 8px;font-size:14px;font-weight:700;border-bottom:2px solid var(--line)}.fd-sh>span{flex:1;min-width:0}.fd-sh .fd-ver{margin:0}
 .fd-li{grid-template-columns:48px minmax(0,1fr) auto 12px;gap:10px;padding:10px 8px;font-size:14px}.fd-li b{font-weight:600}.fd-ld{font-weight:700}.fd-li:hover .fd-ld{text-decoration:underline}.fd-ld small{display:inline-block;color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}`;
     document.head.appendChild(st);
@@ -345,7 +346,7 @@
     r.innerHTML=`<div class="modal fd-f" role="dialog" aria-modal="true" aria-label="${titulo}"><div class="fd-fh">${X?`<button type="button" class="btn sm" data-fin="ver" data-v="${k}" data-g="">‹ ${todas}</button>`:''}<h3>${titulo}</h3>${filtro}<button type="button" class="fd-x" data-x aria-label="Fechar">✕</button></div><div class="fd-fb">${corpo}</div><div class="fd-ff">${pe}</div></div>`;
     r.querySelector('.fd-fb').scrollTop=rol;if(!manter)r.querySelector('[data-x]').focus({preventScroll:true});
   }
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!FNX.drw&&!FNX.dlg)fechaTudo();if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fd-c,.fd-m')){e.preventDefault();abreTudo(e.target.dataset.v,e.target.dataset.g)}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!FNX.drw&&!FNX.dlg)fechaTudo();if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fd-c,.fd-m,.fd-fat')){e.preventDefault();e.target.click()}});
   function vDash(){
     estiloDash();
     if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
@@ -361,7 +362,7 @@
     const comp=(atual,antes,bom)=>{if(!antes&&!atual)return 'sem movimento';if(!antes)return 'sem dados em '+MABR[+ant.slice(5)-1].toLowerCase();const p=Math.round((atual-antes)/antes*100);return p===0?'igual ao mês anterior':(p>0?'+ ':'− ')+Math.abs(p)+'% vs. mês anterior'};
     const dif=(rec-des)-(recA-desA);
     const stat=(l,v,cl,sub)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div><div class="muted" style="font-size:12px;margin-top:2px">${sub}</div></div>`;
-    const cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${stat('Saldo',rec-des,'var(--ink)',(doAnt.length?((dif>=0?'+ ':'− ')+BRL(Math.abs(dif))+' vs. mês anterior'):'sem dados no mês anterior'))}${stat('Receitas',rec,'var(--fin-in)',comp(rec,recA))}${stat('Despesas',des,'var(--fin-out)',comp(des,desA))}${stat('A pagar',pag,'var(--warn)',nPend+(nPend===1?' lançamento pendente':' lançamentos pendentes'))}</div>`;
+    const cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${stat('Saldo',rec-des,'var(--ink)',(doAnt.length?((dif>=0?'+ ':'− ')+BRL(Math.abs(dif))+' vs. mês anterior'):'sem dados no mês anterior'))}${stat('Receitas',rec,'var(--fin-in)',comp(rec,recA))}${stat('Despesas',des,'var(--fin-out)',comp(des,desA))}${stat('A pagar',pag,'var(--fin-out)',nPend+(nPend===1?' lançamento pendente':' lançamentos pendentes'))}</div>`;
     // gráfico 6 meses
     const meses=[0,1,2,3,4,5].map(i=>addMes(mes,i-5));
     const serie=meses.map(ym=>{const L=efetivas(H,ym);return {ym,r:soma(L,t=>t.tipo==='receita'),d:soma(L,t=>t.tipo==='despesa')}});
@@ -391,10 +392,10 @@
     // despesas por meio de pagamento
     const meios={};abre(doMes).filter(t=>t.tipo==='despesa').forEach(t=>{const cr=t.cartao_id&&cartao(t.cartao_id),n=t.cartao_id?'Cartão'+(cr?' '+cr.nome:''):(t.pago_com||'Não informado'),x=meios[n]=meios[n]||{n,v:0,q:0,c:{},L:[]};x.L.push(t);x.v+=Number(t.valor);x.q++;const k=(cat(t.categoria_id)||{nome:'Sem categoria'}).nome;x.c[k]=(x.c[k]||0)+Number(t.valor)});
     const listaM=Object.values(meios).sort((a,b)=>b.v-a.v);
-    const linhasM=listaM.length?`<div class="fd-cs">${listaM.map(x=>{
+    const linhasM=listaM.length?`<div class="fd-cs">${listaM.map(x=>{const ct0=x.L[0].cartao_id&&cartao(x.L[0].cartao_id);
       let det=Object.entries(x.c).sort((a,b)=>b[1]-a[1]);if(det.length>5)det=[...det.slice(0,4),['Outras categorias',det.slice(4).reduce((s,i)=>s+i[1],0)]];
       const dica=dicaHTML(x.n,[[pct(x.v)+' das despesas',BRL(x.v),'var(--fd-cat)']],null,x.q+(x.q===1?' lançamento':' lançamentos'),'Principais categorias',det.map(([n,v])=>[n,BRL(v)]));
-      return `<div class="fd-c" tabindex="0" role="button" data-fin="ver" data-v="meio" data-g="${E(x.n)}" data-fin-tip="${E(dica)}" aria-label="${E(x.n)}: ${BRL(x.v)}, ${E(pct(x.v))} das despesas. Ver lançamentos"><span class="fd-cn">${E(x.n)}</span><b>${BRL(x.v)}</b><span class="fd-cp">${E(pct(x.v))}</span><div class="fd-ct"><i style="width:${Math.max(1,x.v/listaM[0].v*100)}%"></i></div></div>`}).join('')}</div>`:vazio('Nenhuma despesa neste mês.');
+      return `<div class="fd-c" tabindex="0" role="button" ${ct0?`data-fin="fatAbrir" data-v="${ct0.id}" data-fat="${fatM(x.L[0].data,ct0)}"`:`data-fin="ver" data-v="meio" data-g="${E(x.n)}"`} data-fin-tip="${E(dica)}" aria-label="${E(x.n)}: ${BRL(x.v)}, ${E(pct(x.v))} das despesas. Ver lançamentos"><span class="fd-cn">${E(x.n)}</span><b>${BRL(x.v)}</b><span class="fd-cp">${E(pct(x.v))}</span><div class="fd-ct"><i style="width:${Math.max(1,x.v/listaM[0].v*100)}%"></i></div></div>`}).join('')}</div>`:vazio('Nenhuma despesa neste mês.');
     FNX.full={mes,total:des,cat:todasCat,meio:listaM};
     if(FNX.jan)setTimeout(()=>{if(FNX.jan)abreTudo(FNX.jan.k,FNX.jan.g,true)},0);
     // vencimentos
@@ -402,7 +403,7 @@
     const linhasV=venc.length?venc.map(t=>`<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px"><span class="muted" style="width:42px">${t.data.slice(8,10)}/${t.data.slice(5,7)}</span><span style="flex:1;font-weight:600">${E(t.descricao)}</span><span class="${t.tipo==='receita'?'in-t':''}">${t.tipo==='receita'?'a receber ':''}${BRL(t.valor)}</span></div>`).join(''):vazio('Nada pendente neste mês.');
     // faturas
     const fat=doMes.filter(t=>t.agrupado);
-    const linhasF=fat.length?fat.map(t=>`<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;align-items:center"><span style="flex:1;font-weight:600">${E(t.descricao)}</span><span class="muted">vence ${t.data.slice(8,10)}/${t.data.slice(5,7)}</span><b class="out-t">${BRL(t.valor)}</b></div>`).join(''):vazio('Nenhuma fatura de cartão neste mês.');
+    const linhasF=fat.length?fat.map(t=>`<div class="fd-fat" role="button" tabindex="0" data-fin="fatAbrir" data-v="${t.cartao_id}" data-fat="${t.fat}" aria-label="Ver as despesas do ${E(t.descricao)}, ${BRL(t.valor)}"><span class="fd-ld" style="flex:1">${E(t.descricao)}</span><span class="muted">vence ${t.data.slice(8,10)}/${t.data.slice(5,7)}</span><b class="out-t">${BRL(t.valor)}</b><span class="fd-sx" aria-hidden="true">›</span></div>`).join(''):vazio('Nenhuma fatura de cartão neste mês.');
     const bloco=(t,h,ver)=>`<div class="card"><div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;min-height:20px"><h3 style="margin:0;font-size:14px;flex:1">${t}</h3>${ver?`<button type="button" class="fd-ver" data-fin="ver" data-v="${ver}" data-g="">Ver tudo</button>`:''}</div>${h}</div>`;
     return `${aviso()}${cab}${cards}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px">${bloco('Receitas x Despesas · últimos 6 meses',grafico)}${bloco('Despesas por categoria',linhasCat,lista.length?'cat':'')}</div>
@@ -581,7 +582,7 @@
     if(a==='ver'){abreTudo(v,b.dataset.g);return}
     if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();posMenu();return}
     if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
-    if(a==='fatAbrir'){const c=cartao(v);if(!c)return;fechaTudo();FNX.menu=null;FNX.cartaoSel=v;FNX.fm=b.dataset.fat;FNX.ok.fat='';FNX.fat=[];ui.tab='fin-cart';render();return}
+    if(a==='fatAbrir'){const c=cartao(v);if(!c)return;fechaTudo();FNX.menu=null;FNX.cartaoSel=v;FNX.fm=b.dataset.fat;escondeDica();FNX.ok.fat='';FNX.fat=[];ui.tab='fin-cart';render();return}
     if(a==='fatPagar'){FNX.menu=null;const g=efetivas(FNX.trans,FNX.mes).find(x=>x.id===v);render();if(g&&g.ids.length){const c=cartao(g.cartao_id),tot=FNX.trans.filter(t=>g.ids.includes(t.id)).reduce((x,t)=>x+Number(t.valor),0);FNX.dlg={titulo:'Pagar fatura',msg:`Marcar como paga a fatura de ${nomeMes(g.fat)} do cartão ${c.nome}? São ${g.ids.length} ${g.ids.length===1?'lançamento':'lançamentos'}, total de ${BRL(tot)}.`,botoes:[{l:'Cancelar',v:'x'},{l:'Pagar fatura',v:'sim',pri:true}],ids:g.ids,k:'pagar'};desenharDrawer()}return}
     if(a==='cartAbrir'){const c=cartao(v);if(!c)return;FNX.menu=null;const p=FNX.cpend.filter(t=>t.cartao_id===c.id);FNX.cartaoSel=c.id;FNX.fm=p.length?p.map(t=>fatM(t.data,c)).sort()[0]:fatM(hojeISO(),c);FNX.ok.fat='';FNX.fat=[];render();return}
     if(a==='cartVoltar'){FNX.cartaoSel=null;FNX.menu=null;FNX.ok.cart='';render();return}
