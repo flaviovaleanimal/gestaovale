@@ -287,7 +287,7 @@
 .fd-r{grid-template-columns:minmax(0,1fr) auto 44px 12px;gap:5px 10px;padding:11px 8px;font-size:14px}.fd-r small,.fd-sh small{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}.fd-r .fd-ct{grid-column:1/4}.fd-r b,.fd-li b,.fd-sh b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .fd-r:hover,.fd-li:hover{background:var(--navy-soft)}.fd-sx{color:var(--muted);font-weight:700}
 .fd-sh{display:flex;align-items:center;gap:10px;padding:16px 30px 8px 8px;font-size:14px;font-weight:700;border-bottom:2px solid var(--line)}.fd-sh>span{flex:1;min-width:0}.fd-sh .fd-ver{margin:0}
-.fd-li{grid-template-columns:48px minmax(0,1fr) auto 12px;gap:10px;padding:10px 8px;font-size:14px}.fd-li b{font-weight:600}.fd-ld{color:var(--fd-cat);font-weight:600}.fd-li:hover .fd-ld{text-decoration:underline}.fd-ld small{display:inline-block;color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}`;
+.fd-li{grid-template-columns:48px minmax(0,1fr) auto 12px;gap:10px;padding:10px 8px;font-size:14px}.fd-li b{font-weight:600}.fd-ld{font-weight:700}.fd-li:hover .fd-ld{text-decoration:underline}.fd-ld small{display:inline-block;color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}`;
     document.head.appendChild(st);
   }
   /* balão com os valores: mouse, toque e teclado */
