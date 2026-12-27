@@ -137,7 +137,7 @@
       const des=EF.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+Number(t.valor),0);
       const pag=EF.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente').reduce((s,t)=>s+Number(t.valor),0);
       const st=(l,v,cl)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div></div>`;
-      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--in)')}${st('Despesas',des,'var(--out)')}${st('A pagar',pag,'var(--warn)')}</div>`;
+      cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${st('Saldo',rec-des,'var(--ink)')}${st('Receitas',rec,'var(--fin-in)')}${st('Despesas',des,'var(--fin-out)')}${st('A pagar',pag,'var(--warn)')}</div>`;
       const L=listaFiltrada();
       const linhas=L.map(t=>{
         const ct=cat(t.categoria_id),cr=t.cartao_id&&cartao(t.cartao_id);
@@ -361,7 +361,7 @@
     const comp=(atual,antes,bom)=>{if(!antes&&!atual)return 'sem movimento';if(!antes)return 'sem dados em '+MABR[+ant.slice(5)-1].toLowerCase();const p=Math.round((atual-antes)/antes*100);return p===0?'igual ao mês anterior':(p>0?'+ ':'− ')+Math.abs(p)+'% vs. mês anterior'};
     const dif=(rec-des)-(recA-desA);
     const stat=(l,v,cl,sub)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:${cl}">${BRL(v)}</div><div class="muted" style="font-size:12px;margin-top:2px">${sub}</div></div>`;
-    const cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${stat('Saldo',rec-des,'var(--ink)',(doAnt.length?((dif>=0?'+ ':'− ')+BRL(Math.abs(dif))+' vs. mês anterior'):'sem dados no mês anterior'))}${stat('Receitas',rec,'var(--in)',comp(rec,recA))}${stat('Despesas',des,'var(--out)',comp(des,desA))}${stat('A pagar',pag,'var(--warn)',nPend+(nPend===1?' lançamento pendente':' lançamentos pendentes'))}</div>`;
+    const cards=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px">${stat('Saldo',rec-des,'var(--ink)',(doAnt.length?((dif>=0?'+ ':'− ')+BRL(Math.abs(dif))+' vs. mês anterior'):'sem dados no mês anterior'))}${stat('Receitas',rec,'var(--fin-in)',comp(rec,recA))}${stat('Despesas',des,'var(--fin-out)',comp(des,desA))}${stat('A pagar',pag,'var(--warn)',nPend+(nPend===1?' lançamento pendente':' lançamentos pendentes'))}</div>`;
     // gráfico 6 meses
     const meses=[0,1,2,3,4,5].map(i=>addMes(mes,i-5));
     const serie=meses.map(ym=>{const L=efetivas(H,ym);return {ym,r:soma(L,t=>t.tipo==='receita'),d:soma(L,t=>t.tipo==='despesa')}});
@@ -369,9 +369,9 @@
     const H6=272,marcas=[];for(let v=0;v<=teto+0.01;v+=passo)marcas.push(v);
     const grade=marcas.map(v=>`<div class="fd-gl" style="bottom:${v/teto*H6}px"><span>${curto(v)}</span></div>`).join('');
     const barras=serie.map(x=>{const s0=x.r-x.d,nome=nomeMes(x.ym),h=v=>v>0?Math.max(2,Math.round(v/teto*H6)):0;
-      const dica=dicaHTML(nome,[['Receitas',BRL(x.r),'var(--in)'],['Despesas',BRL(x.d),'var(--out)']],['Saldo',(s0<0?'− ':'')+BRL(Math.abs(s0))],x.r||x.d?'':'Sem lançamentos neste mês');
-      return `<div class="fd-m${x.ym===mes?' sel':''}" tabindex="0" role="button" data-fin="ver" data-v="mes" data-g="${x.ym}|" data-fin-tip="${E(dica)}" aria-label="${nome}: receitas ${BRL(x.r)}, despesas ${BRL(x.d)}, saldo ${s0<0?'menos ':''}${BRL(Math.abs(s0))}. Ver lançamentos"><div class="fd-bs" style="height:${H6}px"><i data-fin="ver" data-v="mes" data-g="${x.ym}|receita" style="height:${h(x.r)}px;background:var(--in)"></i><i data-fin="ver" data-v="mes" data-g="${x.ym}|despesa" style="height:${h(x.d)}px;background:var(--out)"></i></div><span class="fd-ml">${MABR[+x.ym.slice(5)-1]}</span></div>`}).join('');
-    const grafico=`<div class="fd-leg"><span><i style="background:var(--in)"></i>Receitas</span><span><i style="background:var(--out)"></i>Despesas</span></div><div class="fd-g"><div class="fd-ax" style="height:${H6}px">${grade}</div><div class="fd-ms">${barras}</div></div>`;
+      const dica=dicaHTML(nome,[['Receitas',BRL(x.r),'var(--fin-in)'],['Despesas',BRL(x.d),'var(--fin-out)']],['Saldo',(s0<0?'− ':'')+BRL(Math.abs(s0))],x.r||x.d?'':'Sem lançamentos neste mês');
+      return `<div class="fd-m${x.ym===mes?' sel':''}" tabindex="0" role="button" data-fin="ver" data-v="mes" data-g="${x.ym}|" data-fin-tip="${E(dica)}" aria-label="${nome}: receitas ${BRL(x.r)}, despesas ${BRL(x.d)}, saldo ${s0<0?'menos ':''}${BRL(Math.abs(s0))}. Ver lançamentos"><div class="fd-bs" style="height:${H6}px"><i data-fin="ver" data-v="mes" data-g="${x.ym}|receita" style="height:${h(x.r)}px;background:var(--fin-in)"></i><i data-fin="ver" data-v="mes" data-g="${x.ym}|despesa" style="height:${h(x.d)}px;background:var(--fin-out)"></i></div><span class="fd-ml">${MABR[+x.ym.slice(5)-1]}</span></div>`}).join('');
+    const grafico=`<div class="fd-leg"><span><i style="background:var(--fin-in)"></i>Receitas</span><span><i style="background:var(--fin-out)"></i>Despesas</span></div><div class="fd-g"><div class="fd-ax" style="height:${H6}px">${grade}</div><div class="fd-ms">${barras}</div></div>`;
     // despesas por categoria
     // compras do cartão entram na categoria de cada compra (no mês em que a fatura vence)
     const abre=L=>L.flatMap(t=>{if(!t.agrupado)return [t];const c=cartao(t.cartao_id);return H.filter(x=>x.cartao_id===t.cartao_id&&x.tipo==='despesa'&&c&&fatM(x.data,c)===t.fat)});
@@ -409,7 +409,16 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${bloco('Despesas por meio de pagamento',linhasM,listaM.length?'meio':'')}${bloco('Próximos vencimentos',linhasV)}${bloco('Faturas dos cartões',linhasF)}</div>`;
   }
 
-  FNX.view=k=>{try{return k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
+  /* cores do Financeiro: verde e vermelho vivos (textos pequenos um pouco mais escuros, para dar leitura) */
+  function estiloCores(){
+    if(document.getElementById('fin-cores'))return;
+    const st=document.createElement('style');st.id='fin-cores';
+    st.textContent=`:root{--fin-in:#4caf50;--fin-out:#f44336}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(.content:has(.fin-topo),#fin-full){--in:#27823a;--in-bg:#e6f5e7;--out:#d32f2f;--out-bg:#fdeae8}}
+:root[data-theme="light"] :is(.content:has(.fin-topo),#fin-full){--in:#27823a;--in-bg:#e6f5e7;--out:#d32f2f;--out-bg:#fdeae8}`;
+    document.head.appendChild(st);
+  }
+  FNX.view=k=>{try{estiloCores();return k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
 
   /* ---------- painel lateral ---------- */
   const campo=(l,h)=>`<div class="fld"><label>${l}</label>${h}</div>`;
