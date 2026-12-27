@@ -28,7 +28,8 @@
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
-  const nomeLanc=()=>(FNX.tipo==='receita'?'Receitas':FNX.tipo==='despesa'?'Despesas':'Lançamentos')+' '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal');
+  const nomeTipo=()=>FNX.tipo==='receita'?'Receitas':FNX.tipo==='despesa'?'Despesas':'Lançamentos';
+  const nomeLanc=()=>nomeTipo()+' '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal');
   FNX.title=()=>{const t=ui.tab,lado=FNX.escopoOk()==='empresa'?'Empresa':'Pessoal';
     if(t==='fin-cat'||t==='fin-cart'||t==='fin-dash')return 'Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?('Cartões de Crédito'+((FNX.cartaoSel&&cartao(FNX.cartaoSel))?' › '+cartao(FNX.cartaoSel).nome:'')):'Dashboard')+' · '+lado;
     return 'Financeiro › '+nomeLanc()};
@@ -82,24 +83,18 @@
 
   /* ---------- partes comuns da tela ---------- */
   const cor=()=>'var(--navy)';
+  /* topo único: nome da tela + Empresa/Pessoal | mês | botão principal */
   function seletorEsc(){
-    const esc=FNX.escopoOk(),c=cor();
-    const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
-    return adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:'';
+    const esc=FNX.escopoOk(),aberto=FNX.menu==='esc',nomes={empresa:'Empresa',pessoal:'Pessoal'};
+    if(!adm())return `<span class="pill" style="background:var(--navy-soft);color:var(--navy);font-size:13px;padding:7px 12px">Pessoal · só você vê</span>`;
+    const it=v=>`<button type="button" class="esc-item" role="menuitem" data-fin="escopo" data-v="${v}" style="display:block;width:100%;text-align:left;border:0;font:inherit;padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer;color:${esc===v?'var(--navy)':'var(--ink)'};background:${esc===v?'var(--navy-soft)':'transparent'};font-weight:${esc===v?700:400}">${esc===v?'✓ ':''}${nomes[v]}</button>`;
+    return `<span style="position:relative;display:inline-block"><button class="btn" data-fin="menu" data-v="esc" aria-haspopup="menu" aria-expanded="${aberto}" aria-label="Financeiro: ${nomes[esc]}. Trocar" style="padding:8px 14px;font-size:14px;font-weight:700;color:var(--navy);background:var(--navy-soft);border-color:transparent;display:inline-flex;align-items:center;gap:8px"><span>${nomes[esc]}</span><span aria-hidden="true">▾</span></button>${aberto?`<div class="esc-menu" role="menu" style="position:absolute;top:calc(100% + 4px);left:0;min-width:170px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:50">${it('empresa')}${it('pessoal')}</div>`:''}</span>`;
   }
-  function topo(){
-    const esc=FNX.escopoOk(),c=cor(),aberto=FNX.menu==='esc';
-    const nomes={empresa:'Empresa',pessoal:'Pessoal'};
-    const it=v=>`<div class="esc-item" role="menuitem" tabindex="0" data-fin="escopo" data-v="${v}" style="padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer;${esc===v?'background:var(--navy-soft);color:var(--navy);font-weight:700':''}">${esc===v?'✓ ':''}${nomes[v]}</div>`;
-    const sel=adm()?`<span style="position:relative;display:inline-block"><button class="btn pri" data-fin="menu" data-v="esc" aria-haspopup="menu" aria-expanded="${aberto}" style="min-width:190px;padding:10px 16px;font-size:15px;background:${c};border-color:${c};display:inline-flex;justify-content:space-between;align-items:center;gap:14px"><span>${nomes[esc]}</span><span>▾</span></button>${aberto?`<div class="esc-menu" role="menu" style="position:absolute;top:46px;left:0;min-width:190px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:50">${it('empresa')}${it('pessoal')}</div>`:''}</span>`:`<span class="pill" style="background:var(--navy-soft);color:var(--navy);font-size:14px;padding:8px 14px">Pessoal · só você vê</span>`;
-    return `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px"><span style="font-weight:700;font-size:15px;color:var(--navy)">Financeiro:</span>${sel}</div>`;
-  }
-  function cabecalho(titulo,acao,comMes,extra){
-    const esc=FNX.escopoOk(),c=cor();
-    const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
-    const seletor='';
+  const linhaTopo=h=>`<div class="fin-topo" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px">${h}</div>`;
+  const tituloTopo=t=>`<h2 style="margin:0;font-size:22px;color:var(--ink)">${t}</h2>`;
+  function cabecalho(titulo,acao,comMes){
     const mes=comMes?`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="mes" data-v="-1" aria-label="Mês anterior">‹</button><b style="min-width:132px;text-align:center">${nomeMes(FNX.mes)}</b><button class="btn sm" data-fin="mes" data-v="1" aria-label="Próximo mês">›</button></span>`:'';
-    return `<h3>${titulo}</h3>${seletor}${extra||''}${mes}<span style="flex:1"></span>${acao?`<button class="btn pri" data-fin="${acao.a}">${acao.l}</button>`:''}`;
+    return linhaTopo(`${tituloTopo(titulo)}${seletorEsc()}<span style="flex:1"></span>${mes}${acao?`<button class="btn pri" data-fin="${acao.a}">${acao.l}</button>`:''}`);
   }
   const aviso=()=>FNX.erro?`<div class="err" role="alert" style="margin-bottom:10px">${E(FNX.erro)}</div>`:'';
   const carregando=()=>`<div class="card"><div class="muted" style="padding:20px;text-align:center">Carregando…</div></div>`;
@@ -135,7 +130,7 @@
     const pronto=garantir(true);
     const esc=FNX.escopoOk(),c=cor();
     let cards='',tabela='';
-      const seg=(v,l)=>`<button class="btn sm${FNX.tipo===v?' pri':''}" data-fin="tipo" data-v="${v}" aria-pressed="${FNX.tipo===v}"${FNX.tipo===v?` style="background:${c};border-color:${c}"`:''}>${l}</button>`;
+      const seg=(v,l)=>`<button class="btn sm${FNX.tipo===v?' pri':''}" data-fin="tipo" data-v="${v}" aria-pressed="${FNX.tipo===v}" style="padding:8px 14px;${FNX.tipo===v?`background:${c};border-color:${c}`:''}">${l}</button>`;
     if(pronto){
       const EF=efetivas(FNX.trans,FNX.mes);
       const rec=EF.filter(t=>t.tipo==='receita').reduce((s,t)=>s+Number(t.valor),0);
@@ -156,9 +151,9 @@
       }).join('');
       tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento neste mês.')}</div>`;
     }
-    return `${aviso()}${pronto?cards:''}
-     <div class="card"><div class="card-h">${cabecalho(nomeLanc(),{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
-      <div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Categoria</label><select data-fin-cat>${optCat()}</select></div><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
+    return `${aviso()}${cabecalho(nomeTipo(),{a:'nova',l:'Novo lançamento'},true)}${pronto?cards:''}
+     <div class="card">
+      <div class="filters" style="margin-bottom:12px;align-items:center"><span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span><div class="fld" style="min-width:200px"><select data-fin-cat aria-label="Categoria">${optCat()}</select></div><div class="fld" style="flex:1;min-width:200px"><input type="search" data-fin-q aria-label="Pesquisar lançamento" placeholder="Pesquisar lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
 
@@ -171,9 +166,9 @@
       
       const lista=FNX.cats.filter(c=>!FNX.ctipo||c.tipo===FNX.ctipo);
       const linhas=lista.map(c=>`<tr><td><b data-fin="catEditar" data-v="${c.id}" style="cursor:pointer">${E(c.nome)}</b></td><td><span class="pill ${c.tipo==='receita'?'in':'out'}">${c.tipo==='receita'?'Receita':'Despesa'}</span></td><td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${c.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===c.id?`<div class="ng-menu" role="menu"><button data-fin="catEditar" data-v="${c.id}">Editar</button><button data-fin="catExcluir" data-v="${c.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`).join('');
-      corpo=`<div class="card"><div class="card-h">${cabecalho('Categorias',{a:'catNova',l:'Cadastrar categoria'},false)}</div><div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Tipo</label><select data-fin-ctipo><option value="receita"${FNX.ctipo==='receita'?' selected':''}>Receitas</option><option value="despesa"${FNX.ctipo==='despesa'?' selected':''}>Despesas</option></select></div></div><div class="tw">${lista.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:FNX.cats.length?vazio('Nenhuma categoria deste tipo.'):`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
+      corpo=`<div class="card"><div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Tipo</label><select data-fin-ctipo><option value="receita"${FNX.ctipo==='receita'?' selected':''}>Receitas</option><option value="despesa"${FNX.ctipo==='despesa'?' selected':''}>Despesas</option></select></div></div><div class="tw">${lista.length?`<table><thead><tr><th>Nome</th><th>Tipo</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:FNX.cats.length?vazio('Nenhuma categoria deste tipo.'):`<div style="padding:24px;text-align:center"><p class="muted">Nenhuma categoria ainda.</p><button class="btn pri" data-fin="catPadrao" style="background:${cor()};border-color:${cor()}">Criar categorias padrão</button></div>`}</div></div>`;
     }
-    return `${aviso()}${corpo}`;
+    return `${aviso()}${cabecalho('Categorias',{a:'catNova',l:'Cadastrar categoria'},false)}${corpo}`;
   }
 
   /* ---------- Cartões ---------- */
@@ -210,7 +205,7 @@
     if(FNX.cartaoSel)return vFatura();
     if(FNX.ok.cart!==esc&&!FNX.busy.cart&&FNX.ok.base===esc)carregarCart();
     const pronto=FNX.ok.base===esc&&FNX.ok.cart===esc;
-    const cab=`<div class="card"><div class="card-h">${cabecalho('Cartões de Crédito',{a:'carNovo',l:'Cadastrar cartão'},false)}</div></div>`;
+    const cab=cabecalho('Cartões de Crédito',{a:'carNovo',l:'Cadastrar cartão'},false);
     if(!pronto)return `${aviso()}${cab}${carregando()}`;
     if(!FNX.cartoes.length)return `${aviso()}${cab}<div class="card">${vazio('Nenhum cartão cadastrado.')}</div>`;
     const quadros=FNX.cartoes.map(c=>{
@@ -236,7 +231,7 @@
     const k=esc+'|'+c.id+'|'+M;
     if(FNX.ok.fat!==k&&!FNX.busy.fat)carregarFat();
     const nav=`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="fmes" data-v="-1" aria-label="Fatura anterior">‹</button><b style="min-width:176px;text-align:center">Fatura de ${nomeMes(M)}</b><button class="btn sm" data-fin="fmes" data-v="1" aria-label="Próxima fatura">›</button></span>`;
-    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Adicionar despesa</button></div></div>`;
+    const cab=linhaTopo(`<button class="btn sm" data-fin="cartVoltar">‹ Voltar</button>${tituloTopo(E(c.nome))}${seletorEsc()}<span style="flex:1"></span>${nav}<button class="btn pri" data-fin="cartLanc">Adicionar despesa</button>`);
     if(FNX.ok.fat!==k)return `${aviso()}${cab}${carregando()}`;
     const L=FNX.fat,total=soma(L,t=>t.tipo==='despesa'),venc=fatVence(M,c),st=statusFatura(L,venc);
     const box=(l,v)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:var(--ink)">${v}</div></div>`;
@@ -267,7 +262,7 @@
     if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
     const pronto=garantirDash();
     const emp=FNX.escopoOk()==='empresa';
-    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px">${cabecalho('Dashboard',null,true)}</div></div>`;
+    const cab=cabecalho('Dashboard',null,true);
     if(!pronto)return `${aviso()}${cab}${carregando()}`;
     const mes=FNX.mes,ant=addMes(mes,-1),H=FNX.hist;
     const doMes=efetivas(H,mes),doAnt=efetivas(H,ant);
@@ -303,7 +298,7 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${bloco('Próximos vencimentos',linhasV)}${bloco('Faturas dos cartões',linhasF)}</div>`;
   }
 
-  FNX.view=k=>{try{return topo()+(k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans())}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
+  FNX.view=k=>{try{return k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
 
   /* ---------- painel lateral ---------- */
   const campo=(l,h)=>`<div class="fld"><label>${l}</label>${h}</div>`;
