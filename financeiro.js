@@ -85,9 +85,10 @@
     return adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:'';
   }
   function topo(){
-    const esc=FNX.escopoOk(),c=cor();
-    const sw=(v,l)=>`<button class="btn" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="min-width:120px;padding:10px 18px;font-size:15px;${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
-    const sel=adm()?`<span class="ag-seg" style="display:inline-flex">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill" style="background:var(--navy-soft);color:var(--navy);font-size:14px;padding:8px 14px">Pessoal · só você vê</span>`;
+    const esc=FNX.escopoOk(),c=cor(),aberto=FNX.menu==='esc';
+    const nomes={empresa:'Empresa',pessoal:'Pessoal'};
+    const it=v=>`<div class="esc-item" role="menuitem" tabindex="0" data-fin="escopo" data-v="${v}" style="padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer;${esc===v?'background:var(--navy-soft);color:var(--navy);font-weight:700':''}">${esc===v?'✓ ':''}${nomes[v]}</div>`;
+    const sel=adm()?`<span style="position:relative;display:inline-block"><button class="btn pri" data-fin="menu" data-v="esc" aria-haspopup="menu" aria-expanded="${aberto}" style="min-width:190px;padding:10px 16px;font-size:15px;background:${c};border-color:${c};display:inline-flex;justify-content:space-between;align-items:center;gap:14px"><span>${nomes[esc]}</span><span>▾</span></button>${aberto?`<div class="esc-menu" role="menu" style="position:absolute;top:46px;left:0;min-width:190px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:50">${it('empresa')}${it('pessoal')}</div>`:''}</span>`:`<span class="pill" style="background:var(--navy-soft);color:var(--navy);font-size:14px;padding:8px 14px">Pessoal · só você vê</span>`;
     return `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px"><span style="font-weight:700;font-size:15px;color:var(--navy)">Financeiro:</span>${sel}</div>`;
   }
   function cabecalho(titulo,acao,comMes,extra){
