@@ -116,7 +116,9 @@
   }
   function listaFiltrada(){
     const q=FNX.q.trim().toLowerCase();
-    return efetivas(FNX.trans,FNX.mes).filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!FNX.cat||t.categoria_id===FNX.cat)&&(!q||String(t.descricao).toLowerCase().includes(q)));
+    // com categoria escolhida, a linha agrupada do cartão soma só as compras daquela categoria
+    const base=FNX.cat?FNX.trans.filter(t=>t.categoria_id===FNX.cat):FNX.trans;
+    return efetivas(base,FNX.mes).filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!q||String(t.descricao).toLowerCase().includes(q)));
   }
   function vTrans(){
     if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
@@ -137,7 +139,7 @@
         const parc=t.parcela_total?` <span class="muted">${t.parcela_n}/${t.parcela_total}</span>`:'';
         const fx=t.repeticao==='fixa'?' <span class="pill ok" style="font-size:11px">fixa</span>':'';
         const rc=t.tipo==='receita';
-        if(t.agrupado)return `<tr><td>${dataBR(t.data)}</td><td><b data-fin="fatAbrir" data-v="${t.cartao_id}" data-fat="${t.fat}" style="cursor:pointer">${E(t.descricao)}</b></td><td>Agrupada cartão</td><td class="num out-t"><b>− ${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?'Pago':'Pendente'}</span></td>
+        if(t.agrupado)return `<tr><td>${dataBR(t.data)}</td><td><b data-fin="fatAbrir" data-v="${t.cartao_id}" data-fat="${t.fat}" style="cursor:pointer">${E(t.descricao)}</b></td><td>${FNX.cat&&cat(FNX.cat)?E(cat(FNX.cat).nome):'Agrupada cartão'}</td><td class="num out-t"><b>− ${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?'Pago':'Pendente'}</span></td>
          <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="fatAbrir" data-v="${t.cartao_id}" data-fat="${t.fat}">Ver fatura</button>${t.ids.length?`<button data-fin="fatPagar" data-v="${t.id}">Pagar fatura</button>`:''}</div>`:''}</td></tr>`;
         return `<tr><td>${dataBR(t.data)}</td><td><b data-fin="editar" data-v="${t.id}" style="cursor:pointer">${E(t.descricao)}</b>${parc}${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num ${rc?'in-t':'out-t'}"><b>${rc?'+':'−'} ${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?(rc?'Recebido':'Pago'):'Pendente'}</span></td>
          <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`;
@@ -146,7 +148,7 @@
     }
     return `${aviso()}${pronto?cards:''}
      <div class="card"><div class="card-h">${cabecalho('Lançamentos',{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
-      <div class="filters" style="margin-bottom:12px"><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
+      <div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Categoria</label><select data-fin-cat>${optCat()}</select></div><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
 
