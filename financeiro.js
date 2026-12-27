@@ -84,10 +84,16 @@
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
     return adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:'';
   }
+  function topo(){
+    const esc=FNX.escopoOk(),c=cor();
+    const sw=(v,l)=>`<button class="btn" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="min-width:120px;padding:10px 18px;font-size:15px;${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
+    const sel=adm()?`<span class="ag-seg" style="display:inline-flex">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill" style="background:var(--navy-soft);color:var(--navy);font-size:14px;padding:8px 14px">Pessoal · só você vê</span>`;
+    return `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px"><span style="font-weight:700;font-size:15px;color:var(--navy)">Financeiro:</span>${sel}</div>`;
+  }
   function cabecalho(titulo,acao,comMes,extra){
     const esc=FNX.escopoOk(),c=cor();
     const sw=(v,l)=>`<button class="btn sm" data-fin="escopo" data-v="${v}" aria-pressed="${esc===v}" style="${esc===v?`background:${c};color:#fff;border-color:${c}`:''}">${l}</button>`;
-    const seletor=adm()?`<span class="ag-seg">${sw('empresa','Empresa')}${sw('pessoal','Pessoal')}</span>`:`<span class="pill" style="background:var(--navy-soft);color:var(--navy)">Pessoal · só você vê</span>`;
+    const seletor='';
     const mes=comMes?`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="mes" data-v="-1" aria-label="Mês anterior">‹</button><b style="min-width:132px;text-align:center">${nomeMes(FNX.mes)}</b><button class="btn sm" data-fin="mes" data-v="1" aria-label="Próximo mês">›</button></span>`:'';
     return `<h3>${titulo}</h3>${seletor}${extra||''}${mes}<span style="flex:1"></span>${acao?`<button class="btn pri" data-fin="${acao.a}">${acao.l}</button>`:''}`;
   }
@@ -226,7 +232,7 @@
     const k=esc+'|'+c.id+'|'+M;
     if(FNX.ok.fat!==k&&!FNX.busy.fat)carregarFat();
     const nav=`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="fmes" data-v="-1" aria-label="Fatura anterior">‹</button><b style="min-width:176px;text-align:center">Fatura de ${nomeMes(M)}</b><button class="btn sm" data-fin="fmes" data-v="1" aria-label="Próxima fatura">›</button></span>`;
-    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${seletorEsc()}${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Adicionar despesa</button></div></div>`;
+    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Adicionar despesa</button></div></div>`;
     if(FNX.ok.fat!==k)return `${aviso()}${cab}${carregando()}`;
     const L=FNX.fat,total=soma(L,t=>t.tipo==='despesa'),venc=fatVence(M,c),st=statusFatura(L,venc);
     const box=(l,v)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:var(--ink)">${v}</div></div>`;
@@ -293,7 +299,7 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${bloco('Próximos vencimentos',linhasV)}${bloco('Faturas dos cartões',linhasF)}</div>`;
   }
 
-  FNX.view=k=>{try{return k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
+  FNX.view=k=>{try{return topo()+(k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans())}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
 
   /* ---------- painel lateral ---------- */
   const campo=(l,h)=>`<div class="fld"><label>${l}</label>${h}</div>`;
