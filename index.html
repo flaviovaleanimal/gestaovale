@@ -521,8 +521,8 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=fin27"></script>
-<script src="financeiro.js?v=fin27"></script>
+<script src="cloud.js?v=fin28"></script>
+<script src="financeiro.js?v=fin28"></script>
 <script>
 const KEY='gs-semen-v1';
 const brGrp=b=>/^Nelore\b/.test(b||'')?'Nelore':(b||'');
@@ -3605,8 +3605,17 @@ document.addEventListener('click',e=>{if(ui.agMore&&!(e.target.closest&&e.target
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ui.agDlg){ui.agDlg=null;render()}else if(ui.agCor){ui.agCor=null;render()}else if(ui.agMore){ui.agMore=null;render()}else if(ui.agFull&&!ui.modal){ui.agFull=false;render()}}});
 window.addEventListener('scroll',e=>{if(ui.agCor&&!(e.target&&e.target.closest&&e.target.closest('.ag-cor'))){ui.agCor=null;render();return}if(ui.agMore&&!(e.target&&e.target.closest&&e.target.closest('.ag-pop'))){ui.agMore=null;render()}},true);
 window.addEventListener('resize',()=>{if(ui.agMore){ui.agMore=null;render()}else agFit()});
+// "+N mais": no computador abre ao passar o mouse por cima e fecha ao sair (se não foi fixado com clique)
+let _agT=null;
+document.addEventListener('pointerdown',e=>{if(ui._agHov&&e.target.closest&&e.target.closest('.ag-pop'))ui._agHov=false},true);
+document.addEventListener('mouseover',e=>{if(!window.matchMedia('(hover:hover)').matches)return;const t=e.target.closest?e.target:null;if(!t)return;
+  const more=t.closest('[data-a="agMore"]'),inPop=t.closest('.ag-pop');
+  if(more||inPop){clearTimeout(_agT);_agT=null}
+  if(more){const v=more.dataset.v;if(ui.agMore&&ui.agMore.day===v)return;const r=more.getBoundingClientRect();ui.agMore={day:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};ui._agHov=true;render();return}
+  if(ui.agMore&&ui._agHov&&!inPop&&!_agT){_agT=setTimeout(()=>{_agT=null;if(ui.agMore&&ui._agHov){ui.agMore=null;ui._agHov=false;render()}},220)}
+});
 // "+N mais" do calendário abre já ao apertar o mouse: se a tela se atualizar (sincronização) entre apertar e soltar, o clique se perdia
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const b=e.target.closest&&e.target.closest('[data-a="agMore"]');if(!b)return;const r=b.getBoundingClientRect();ui._agPd=b.dataset.v;ui._agPdT=Date.now();ui.agMore={day:b.dataset.v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render()},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const b=e.target.closest&&e.target.closest('[data-a="agMore"]');if(!b)return;const r=b.getBoundingClientRect();ui._agPd=b.dataset.v;ui._agPdT=Date.now();ui._agHov=false;ui.agMore={day:b.dataset.v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render()},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   if(!isAdm()&&ADM_ACTS.includes(b.dataset.a)){toast('Somente o administrador pode fazer isso.');return}
