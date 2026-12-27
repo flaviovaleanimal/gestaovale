@@ -521,8 +521,8 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=fin25"></script>
-<script src="financeiro.js?v=fin25"></script>
+<script src="cloud.js?v=fin26"></script>
+<script src="financeiro.js?v=fin26"></script>
 <script>
 const KEY='gs-semen-v1';
 const brGrp=b=>/^Nelore\b/.test(b||'')?'Nelore':(b||'');
@@ -1766,7 +1766,7 @@ function progPendentes(raw){
     const etapa=Number(l.etapa)||1;
     const lt=S.lotes.find(x=>x.id===l.lote);if(!lt)return;
     const est=S.estacoes.find(x=>x.id===l.est);if(!est)return;
-    const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nLote(loteInfo(e).lote)===nLote(lt.name)&&((e.rodada||1)===rodada||(e.date||'')>=l.ia));
+    const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nLote(loteInfo(e).lote)===nLote(lt.name)&&(e.date||'')>=l.ia); // o evento precisa ser DEPOIS da Inseminação desta rodada: o nome do lote se repete a cada ciclo (VP03 de setembro x VP03 de novembro) e um DG antigo não pode esconder o novo
     const qtdRod=Number(l.ins)||Number(l.impl)||Number(lt.total)||0; // animais da última rodada (inseminados), não o total do lote
     const maxR=Number(lt.maxIatf)||3;
     if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
