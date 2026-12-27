@@ -224,7 +224,7 @@
     const k=esc+'|'+c.id+'|'+M;
     if(FNX.ok.fat!==k&&!FNX.busy.fat)carregarFat();
     const nav=`<span style="display:inline-flex;align-items:center;gap:4px"><button class="btn sm" data-fin="fmes" data-v="-1" aria-label="Fatura anterior">‹</button><b style="min-width:176px;text-align:center">Fatura de ${nomeMes(M)}</b><button class="btn sm" data-fin="fmes" data-v="1" aria-label="Próxima fatura">›</button></span>`;
-    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${seletorEsc()}${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Novo lançamento no cartão</button></div></div>`;
+    const cab=`<div class="card"><div class="card-h" style="flex-wrap:wrap;row-gap:8px"><button class="btn sm" data-fin="cartVoltar">‹ Voltar</button><h3>${E(c.nome)}</h3>${seletorEsc()}${nav}<span style="flex:1"></span><button class="btn pri" data-fin="cartLanc">Adicionar despesa</button></div></div>`;
     if(FNX.ok.fat!==k)return `${aviso()}${cab}${carregando()}`;
     const L=FNX.fat,total=soma(L,t=>t.tipo==='despesa'),venc=fatVence(M,c),st=statusFatura(L,venc);
     const box=(l,v)=>`<div class="card stat" style="padding:12px"><div class="l" style="margin:0;font-size:12px">${l}</div><div style="font-size:22px;font-weight:700;color:var(--ink)">${v}</div></div>`;
@@ -313,7 +313,7 @@
     const d=D.d,c=cor();
     let titulo='',corpo='';
     if(D.k==='trans'){
-      titulo=D.id?'Editar lançamento':'Novo lançamento';
+      titulo=D.id?(d.soCartao?'Editar despesa':'Editar lançamento'):(d.soCartao?'Adicionar despesa':'Novo lançamento');
       const seg=(n,v,l)=>`<button type="button" class="btn sm${d[n]===v?' pri':''}" data-fin="${n==='tipo'?'fTipo':n==='situacao'?'fSit':'fRep'}" data-v="${v}" style="flex:1${d[n]===v?`;background:${c};border-color:${c}`:''}">${l}</button>`;
       const cats=FNX.cats.filter(x=>x.tipo===d.tipo).map(x=>[x.id,x.nome]);
       const rep=d.repeticao,valL=rep==='fixa'?'Valor mensal':rep==='parcelada'?'Valor total':'Valor';
