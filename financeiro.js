@@ -188,12 +188,18 @@
     catch(e){FNX.erro='Não foi possível carregar os cartões. '+(e.message||'')}
     FNX.ok.cart=esc;FNX.busy.cart=false;render();
   }
+  // 6 faturas do gráfico: terminam na última fechada (ou na que está aberta na tela, se for mais nova)
+  const fatMeses=(M,c)=>{let fim=addMes(fatM(hojeISO(),c),-1);if(M>fim)fim=M;if(M<addMes(fim,-5))fim=addMes(M,5);return [-5,-4,-3,-2,-1,0].map(i=>addMes(fim,i))};
   async function carregarFat(){
     const sb=sbc(),c=cartao(FNX.cartaoSel);if(!sb||!c)return;const esc=FNX.escopoOk(),k=esc+'|'+c.id+'|'+FNX.fm;
     if(FNX.busy.fat)return;FNX.busy.fat=true;
     const [ini,fim]=fatIntervalo(FNX.fm,c);
-    try{const r=await sb.from('fin_transacoes').select('*').eq('escopo',esc).eq('cartao_id',c.id).eq('tipo','despesa').gte('data',ini).lte('data',fim).order('data',{ascending:true});
-      if(r.error)throw r.error;FNX.fat=r.data||[];FNX.erro=''}
+    // junto com a fatura, os totais das outras 5 do gráfico (uma consulta por fatura)
+    const fm=FNX.fm,outras=fatMeses(fm,c).filter(M=>M!==fm);
+    const totais=outras.map(M=>{const [i,f]=fatIntervalo(M,c);return sb.from('fin_transacoes').select('valor').eq('escopo',esc).eq('cartao_id',c.id).eq('tipo','despesa').gte('data',i).lte('data',f)});
+    try{const [r,...T]=await Promise.all([sb.from('fin_transacoes').select('*').eq('escopo',esc).eq('cartao_id',c.id).eq('tipo','despesa').gte('data',ini).lte('data',fim).order('data',{ascending:true}),...totais]);
+      const ruim=[r,...T].find(x=>x.error);if(ruim)throw ruim.error;FNX.fat=r.data||[];FNX.erro='';
+      FNX.fatTot={};T.forEach((x,i)=>{FNX.fatTot[outras[i]]=(x.data||[]).reduce((a,t)=>a+Number(t.valor),0)})}
     catch(e){FNX.erro='Não foi possível carregar a fatura. '+(e.message||'')}
     FNX.ok.fat=k;FNX.busy.fat=false;render();
   }
@@ -226,6 +232,21 @@
         <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px;text-align:right"><button class="btn sm" data-fin="cartPagar" data-v="${c.id}" style="border-color:transparent;background:none;color:#2f5fc4;font-weight:800;letter-spacing:.04em"${total>0?'':' disabled'}>PAGAR FATURA</button></div></div>`}).join('');
     return `${aviso()}${cab}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px">${quadros}</div><div class="muted" style="font-size:12px;margin-top:12px">Clique em um cartão para ver os lançamentos dele.</div>`;
   }
+  function graficoFatura(c,M,total){
+    estiloDash();
+    const S=fatMeses(M,c).map(ym=>({ym,v:ym===M?total:Number((FNX.fatTot||{})[ym]||0)})),com=S.filter(x=>x.v>0);
+    if(!com.length)return '';
+    const HF=170,[passo,teto]=escala(Math.max(...S.map(x=>x.v))*1.1),marcas=[];for(let v=0;v<=teto+0.01;v+=passo)marcas.push(v);
+    const grade=marcas.map(v=>`<div class="fd-gl" style="bottom:${v/teto*HF}px"><span>${curto(v)}</span></div>`).join('');
+    const mesTx=ym=>nomeMes(ym).split(' ')[0].toLowerCase();
+    const dif=i=>{if(i<1||!(S[i].v>0)||!(S[i-1].v>0))return '';const p=Math.round((S[i].v-S[i-1].v)/S[i-1].v*100);return (p===0?'igual a ':(p>0?'+ ':'− ')+Math.abs(p)+'% vs. ')+mesTx(S[i-1].ym)};
+    const barras=S.map((x,i)=>{const venc=fatVence(x.ym,c),nome='Fatura de '+nomeMes(x.ym),d=dif(i);
+      const dica=x.v?dicaHTML(nome,[['Total',BRL(x.v),'var(--fd-cat)']],null,[d,venc?'vence em '+dataBR(venc):''].filter(Boolean).join(' · ')):dicaHTML(nome,[],null,'Sem lançamentos nesta fatura');
+      return `<div class="fd-m${x.ym===M?' sel':''}" tabindex="0" role="button" data-fin="fatAbrir" data-v="${c.id}" data-fat="${x.ym}" data-fin-tip="${E(dica)}" aria-label="${nome}: ${x.v?BRL(x.v):'sem lançamentos'}. Abrir fatura"><div class="fd-bs fd-b1" style="height:${HF}px">${x.v?`<span class="fd-bv"><span>${BRL(x.v)}</span><span>${curto(x.v)}</span></span><i style="height:${Math.max(2,Math.round(x.v/teto*HF))}px"></i>`:'<span class="fd-bn">sem dados</span>'}</div><span class="fd-ml">${MABR[+x.ym.slice(5)-1]}</span></div>`}).join('');
+    const media=com.reduce((a,x)=>a+x.v,0)/com.length,dM=dif(S.findIndex(x=>x.ym===M));
+    const resumo=[com.length>1?`Média <b>${BRL(media)}</b>`:'',dM?`${nomeMes(M).split(' ')[0]} <b>${dM.split('% vs. ').length>1?dM.replace(/^(.*%)(.*)$/,'$1</b>$2'):dM+'</b>'}`:''].filter(Boolean).join(' · ');
+    return `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0;flex:1 1 auto;font-size:14px">Gastos do cartão mês a mês</h3><span class="fd-rs">${resumo}</span></div><div class="fd-g"><div class="fd-ax" style="height:${HF}px">${grade}</div><div class="fd-ms">${barras}</div></div></div>`;
+  }
   function vFatura(){
     const c=cartao(FNX.cartaoSel),esc=FNX.escopoOk(),M=FNX.fm;
     const k=esc+'|'+c.id+'|'+M;
@@ -244,7 +265,7 @@
         <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`}).join('');
     const pend=L.filter(t=>t.tipo==='despesa'&&t.situacao==='pendente');
     const rodape=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px 2px"><span class="muted" style="font-size:13px">${L.length} ${L.length===1?'lançamento':'lançamentos'} nesta fatura · Total <b style="color:var(--ink)">${BRL(total)}</b></span>${pend.length?`<button class="btn pri" data-fin="cartPagar" data-v="${c.id}" data-fat="1">Pagar fatura</button>`:''}</div>`;
-    return `${aviso()}${cab}${cards}<div class="card"><div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento nesta fatura.')}</div>${rodape}</div>`;
+    return `${aviso()}${cab}${cards}${graficoFatura(c,M,total)}<div class="card"><div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento nesta fatura.')}</div>${rodape}</div>`;
   }
   function pedirPagarFatura(c,doDetalhe){
     let ids,total,M;
@@ -270,6 +291,9 @@
 .fd-gl{position:absolute;left:52px;right:0;border-top:1px solid var(--line)}.fd-gl span{position:absolute;right:100%;top:-8px;margin-right:8px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}
 .fd-ms{position:relative;display:flex}.fd-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;border-radius:8px;outline:0;cursor:pointer}
 .fd-bs{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%}.fd-bs i{display:block;width:min(22px,34%);border-radius:4px 4px 0 0;transition:opacity .15s}
+.fd-b1{flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.fd-b1 i{width:min(44px,60%);background:var(--fd-cat);opacity:.55}.fd-m.sel .fd-b1 i{opacity:1}
+.fd-bv{font-size:12px;font-weight:700;white-space:nowrap;background:var(--surface);padding:0 3px;border-radius:3px}.fd-bv span+span{display:none}.fd-bn{font-size:11px;color:var(--muted)}.fd-rs{font-size:13px;color:var(--muted)}.fd-rs b{color:var(--ink)}
+@media (max-width:760px){.fd-bv{font-size:11px}.fd-bv span{display:none}.fd-bv span+span{display:inline}}
 .fd-ml{font-size:12px;color:var(--muted);margin-top:7px}.fd-m.sel .fd-ml{color:var(--ink);font-weight:700}
 .fd-m:hover,.fd-m:focus-visible{background:color-mix(in srgb,var(--navy-soft) 65%,transparent)}.fd-ms:hover .fd-m:not(:hover) .fd-bs i{opacity:.4}
 .fd-cs{margin:0 -8px}.fd-c{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:4px 8px;align-items:baseline;padding:6px 8px;border-radius:8px;font-size:13px;outline:0;cursor:pointer}
