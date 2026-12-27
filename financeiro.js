@@ -324,19 +324,20 @@
       return `<div class="fd-m${x.ym===mes?' sel':''}" tabindex="0" role="img" data-fin-tip="${E(dica)}" aria-label="${nome}: receitas ${BRL(x.r)}, despesas ${BRL(x.d)}, saldo ${s0<0?'menos ':''}${BRL(Math.abs(s0))}"><div class="fd-bs" style="height:${H6}px"><i style="height:${h(x.r)}px;background:var(--in)"></i><i style="height:${h(x.d)}px;background:var(--out)"></i></div><span class="fd-ml">${MABR[+x.ym.slice(5)-1]}</span></div>`}).join('');
     const grafico=`<div class="fd-leg"><span><i style="background:var(--in)"></i>Receitas</span><span><i style="background:var(--out)"></i>Despesas</span></div><div class="fd-g"><div class="fd-ax" style="height:${H6}px">${grade}</div><div class="fd-ms">${barras}</div></div>`;
     // despesas por categoria
-    const agrupa=L=>{const o={};L.filter(t=>t.tipo==='despesa').forEach(t=>{const n=t.agrupado?'Agrupada cartão':(cat(t.categoria_id)||{nome:'Sem categoria'}).nome,x=o[n]=o[n]||{n,v:0,q:0,fats:[]};x.v+=Number(t.valor);x.q++;if(t.agrupado)x.fats.push(t)});return o};
+    // compras do cartão entram na categoria de cada compra (no mês em que a fatura vence)
+    const abre=L=>L.flatMap(t=>{if(!t.agrupado)return [t];const c=cartao(t.cartao_id);return H.filter(x=>x.cartao_id===t.cartao_id&&x.tipo==='despesa'&&c&&fatM(x.data,c)===t.fat)});
+    const agrupa=L=>{const o={};abre(L).filter(t=>t.tipo==='despesa').forEach(t=>{const n=(cat(t.categoria_id)||{nome:'Sem categoria'}).nome,x=o[n]=o[n]||{n,v:0,q:0,k:0};x.v+=Number(t.valor);x.q++;if(t.cartao_id)x.k+=Number(t.valor)});return o};
     const porCat=agrupa(doMes),porAnt=agrupa(doAnt);
     let lista=Object.values(porCat).sort((a,b)=>b.v-a.v);
-    if(lista.length>8){const r=lista.slice(7);lista=[...lista.slice(0,7),{n:'Outras categorias',v:r.reduce((s,x)=>s+x.v,0),q:r.reduce((s,x)=>s+x.q,0),fats:[],itens:r}]}
+    if(lista.length>8){const r=lista.slice(7);lista=[...lista.slice(0,7),{n:'Outras categorias',v:r.reduce((s,x)=>s+x.v,0),q:r.reduce((s,x)=>s+x.q,0),k:0,itens:r}]}
     const pct=v=>{const p=v/des*100;return (p>0&&p<1?'<1':Math.round(p))+'%'};
     const maior=lista.length?lista[0].v:1;
     const linhasCat=lista.length?`<div class="fd-cs">${lista.map(x=>{
-      let det=x.itens?x.itens.map(i=>[i.n,i.v]):[],sub='',tit='';
-      if(x.fats.length){const o={};x.fats.forEach(f=>{const c=cartao(f.cartao_id);H.forEach(t=>{if(t.cartao_id===f.cartao_id&&t.tipo==='despesa'&&c&&fatM(t.data,c)===f.fat){const n=(cat(t.categoria_id)||{nome:'Sem categoria'}).nome;o[n]=(o[n]||0)+Number(t.valor)}})});det=Object.entries(o).sort((a,b)=>b[1]-a[1]);tit='Dentro da fatura'}
+      let det=x.itens?x.itens.map(i=>[i.n,i.v]):x.k>0?[['No cartão',x.k],...(x.v-x.k>0.004?[['Fora do cartão',x.v-x.k]]:[])]:[];
       if(det.length>6){const r=det.slice(5);det=[...det.slice(0,5),['Outras',r.reduce((s,i)=>s+i[1],0)]]}
       const av=porAnt[x.n]?porAnt[x.n].v:0;
-      sub=x.itens||x.fats.length?'':x.q+(x.q===1?' lançamento':' lançamentos')+(av?' · mês anterior '+BRL(av):'');
-      const dica=dicaHTML(x.n,[[pct(x.v)+' das despesas',BRL(x.v),'var(--fd-cat)']],null,sub,tit,det.map(([n,v])=>[n,BRL(v)]));
+      const sub=x.itens?'':x.q+(x.q===1?' lançamento':' lançamentos')+(av?' · mês anterior '+BRL(av):'');
+      const dica=dicaHTML(x.n,[[pct(x.v)+' das despesas',BRL(x.v),'var(--fd-cat)']],null,sub,'',det.map(([n,v])=>[n,BRL(v)]));
       return `<div class="fd-c" tabindex="0" role="img" data-fin-tip="${E(dica)}" aria-label="${E(x.n)}: ${BRL(x.v)}, ${E(pct(x.v))} das despesas"><span class="fd-cn">${E(x.n)}</span><b>${BRL(x.v)}</b><span class="fd-cp">${E(pct(x.v))}</span><div class="fd-ct"><i style="width:${Math.max(1,x.v/maior*100)}%"></i></div></div>`}).join('')}</div>`:vazio('Nenhuma despesa neste mês.');
     // vencimentos
     const venc=doMes.filter(t=>t.situacao==='pendente').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0).slice(0,6);
