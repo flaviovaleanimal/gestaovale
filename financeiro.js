@@ -115,7 +115,7 @@
     });
     Object.values(grp).forEach(g=>{
       const ven=fatVence(g.M,g.c)||fatFecha(g.M,g.c);if(ven.slice(0,7)!==ym)return;
-      out.push({id:'fat:'+g.c.id+':'+g.M,agrupado:true,cartao_id:g.c.id,fat:g.M,ids:g.L.filter(x=>x.situacao==='pendente').map(x=>x.id),data:ven,descricao:'Cartão '+g.c.nome,tipo:'despesa',valor:g.L.reduce((a,x)=>a+Number(x.valor),0),situacao:g.L.every(x=>x.situacao==='pago')?'pago':'pendente',categoria_id:null,repeticao:'unica'});
+      out.push({id:'fat:'+g.c.id+':'+g.M,agrupado:true,n:g.L.length,cartao_id:g.c.id,fat:g.M,ids:g.L.filter(x=>x.situacao==='pendente').map(x=>x.id),data:ven,descricao:'Cartão '+g.c.nome,tipo:'despesa',valor:g.L.reduce((a,x)=>a+Number(x.valor),0),situacao:g.L.every(x=>x.situacao==='pago')?'pago':'pendente',categoria_id:null,repeticao:'unica'});
     });
     return out.sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:0);
   }
@@ -124,6 +124,16 @@
     // com categoria escolhida, a linha agrupada do cartão soma só as compras daquela categoria
     const base=FNX.cat?FNX.trans.filter(t=>t.categoria_id===FNX.cat):FNX.trans;
     return efetivas(base,FNX.mes).filter(t=>(!FNX.tipo||t.tipo===FNX.tipo)&&(!q||String(t.descricao).toLowerCase().includes(q)));
+  }
+  // rodapé da lista: total do que está filtrado
+  function totalLista(L){
+    if(!L.length)return '';
+    const s=f=>L.filter(f).reduce((a,t)=>a+Number(t.valor),0),R=s(t=>t.tipo==='receita'),D=s(t=>t.tipo==='despesa'),K=s(t=>t.agrupado);
+    const nK=L.reduce((a,t)=>a+(t.agrupado?t.n:0),0),nF=L.filter(t=>!t.agrupado).length,pl=(n,a,b)=>n+' '+(n===1?a:b),ct=FNX.cat&&cat(FNX.cat);
+    const v=(l,x,cl,g)=>`<span style="white-space:nowrap">${l} <b style="color:${cl};font-size:${g?20:15}px;margin-left:4px">${x<0?'− ':''}${BRL(Math.abs(x))}</b></span>`;
+    const tot=R&&D?v('Receitas',R,'var(--in)')+v('Despesas',D,'var(--out)')+v('Saldo',R-D,'var(--ink)',1):v('Total'+(ct?' '+E(ct.nome):D?' de despesas':' de receitas'),D||R,D?'var(--out)':'var(--in)',1);
+    const det=nK&&R?`${pl(nF,'lançamento','lançamentos')} e ${pl(nK,'compra','compras')} no cartão`:nK?[nF?`${pl(nF,'lançamento','lançamentos')} fora do cartão: ${BRL(D-K)}`:'',`${pl(nK,'compra','compras')} no cartão: ${BRL(K)}`].filter(Boolean).join(' · '):pl(nF,'lançamento','lançamentos');
+    return `<div class="fin-tot" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;border-top:2px solid var(--line);margin-top:4px;padding:14px 10px 2px;font-size:14px;font-weight:600"><span class="muted" style="flex:1 1 220px;font-size:13px;font-weight:400">${det}</span>${tot}</div>`;
   }
   function vTrans(){
     if(!sbc())return `<div class="card">${vazio('O financeiro precisa da conexão com o banco na nuvem. Se você já está conectado, atualize a página (Ctrl + Shift + R) para baixar a versão nova.')}</div>`;
@@ -149,7 +159,7 @@
         return `<tr><td>${dataBR(t.data)}</td><td><b data-fin="editar" data-v="${t.id}" style="cursor:pointer">${E(t.descricao)}</b>${parc}${fx}</td><td>${ct?E(ct.nome):'<span class="muted">—</span>'}</td><td class="num ${rc?'in-t':'out-t'}"><b>${rc?'+':'−'} ${BRL(t.valor)}</b></td><td><span class="pill ${t.situacao==='pago'?'in':'warn'}">${t.situacao==='pago'?(rc?'Recebido':'Pago'):'Pendente'}</span></td>
          <td style="position:relative;text-align:right;width:64px"><button class="btn sm" data-fin="menu" data-v="${t.id}" aria-label="Ações" aria-haspopup="menu" style="font-size:18px;font-weight:700;line-height:1;border-color:transparent">⋮</button>${FNX.menu===t.id?`<div class="ng-menu" role="menu"><button data-fin="editar" data-v="${t.id}">Editar</button><button data-fin="excluir" data-v="${t.id}" style="color:var(--danger,#b3261e)">Excluir</button></div>`:''}</td></tr>`;
       }).join('');
-      tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento neste mês.')}</div>`;
+      tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento neste mês.')}</div>${totalLista(L)}`;
     }
     return `${aviso()}${cabecalho(nomeTipo(),{a:'nova',l:'Novo lançamento'},true)}${pronto?cards:''}
      <div class="card">
