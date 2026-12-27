@@ -339,6 +339,13 @@
       const sub=x.itens?'':x.q+(x.q===1?' lançamento':' lançamentos')+(av?' · mês anterior '+BRL(av):'');
       const dica=dicaHTML(x.n,[[pct(x.v)+' das despesas',BRL(x.v),'var(--fd-cat)']],null,sub,'',det.map(([n,v])=>[n,BRL(v)]));
       return `<div class="fd-c" tabindex="0" role="img" data-fin-tip="${E(dica)}" aria-label="${E(x.n)}: ${BRL(x.v)}, ${E(pct(x.v))} das despesas"><span class="fd-cn">${E(x.n)}</span><b>${BRL(x.v)}</b><span class="fd-cp">${E(pct(x.v))}</span><div class="fd-ct"><i style="width:${Math.max(1,x.v/maior*100)}%"></i></div></div>`}).join('')}</div>`:vazio('Nenhuma despesa neste mês.');
+    // despesas por meio de pagamento
+    const meios={};abre(doMes).filter(t=>t.tipo==='despesa').forEach(t=>{const cr=t.cartao_id&&cartao(t.cartao_id),n=t.cartao_id?'Cartão'+(cr?' '+cr.nome:''):(t.pago_com||'Não informado'),x=meios[n]=meios[n]||{n,v:0,q:0,c:{}};x.v+=Number(t.valor);x.q++;const k=(cat(t.categoria_id)||{nome:'Sem categoria'}).nome;x.c[k]=(x.c[k]||0)+Number(t.valor)});
+    const listaM=Object.values(meios).sort((a,b)=>b.v-a.v);
+    const linhasM=listaM.length?`<div class="fd-cs">${listaM.map(x=>{
+      let det=Object.entries(x.c).sort((a,b)=>b[1]-a[1]);if(det.length>5)det=[...det.slice(0,4),['Outras categorias',det.slice(4).reduce((s,i)=>s+i[1],0)]];
+      const dica=dicaHTML(x.n,[[pct(x.v)+' das despesas',BRL(x.v),'var(--fd-cat)']],null,x.q+(x.q===1?' lançamento':' lançamentos'),'Principais categorias',det.map(([n,v])=>[n,BRL(v)]));
+      return `<div class="fd-c" tabindex="0" role="img" data-fin-tip="${E(dica)}" aria-label="${E(x.n)}: ${BRL(x.v)}, ${E(pct(x.v))} das despesas"><span class="fd-cn">${E(x.n)}</span><b>${BRL(x.v)}</b><span class="fd-cp">${E(pct(x.v))}</span><div class="fd-ct"><i style="width:${Math.max(1,x.v/listaM[0].v*100)}%"></i></div></div>`}).join('')}</div>`:vazio('Nenhuma despesa neste mês.');
     // vencimentos
     const venc=doMes.filter(t=>t.situacao==='pendente').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0).slice(0,6);
     const linhasV=venc.length?venc.map(t=>`<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px"><span class="muted" style="width:42px">${t.data.slice(8,10)}/${t.data.slice(5,7)}</span><span style="flex:1;font-weight:600">${E(t.descricao)}</span><span class="${t.tipo==='receita'?'in-t':''}">${t.tipo==='receita'?'a receber ':''}${BRL(t.valor)}</span></div>`).join(''):vazio('Nada pendente neste mês.');
@@ -348,7 +355,7 @@
     const bloco=(t,h)=>`<div class="card"><h3 style="margin:0 0 12px;font-size:14px">${t}</h3>${h}</div>`;
     return `${aviso()}${cab}${cards}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px">${bloco('Receitas x Despesas · últimos 6 meses',grafico)}${bloco('Despesas por categoria',linhasCat)}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${bloco('Próximos vencimentos',linhasV)}${bloco('Faturas dos cartões',linhasF)}</div>`;
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${bloco('Despesas por meio de pagamento',linhasM)}${bloco('Próximos vencimentos',linhasV)}${bloco('Faturas dos cartões',linhasF)}</div>`;
   }
 
   FNX.view=k=>{try{return k==='dash'?vDash():k==='cat'?vCat():k==='cart'?vCart():vTrans()}catch(e){return `<div class="card"><div class="err">Erro na tela do financeiro: ${E(e.message)}</div></div>`}};
