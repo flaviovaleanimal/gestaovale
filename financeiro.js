@@ -326,7 +326,7 @@
         ${campo('Data',`<input type="date" name="data" value="${E(d.data)}">`)}
         ${campo('Categoria',`<select name="categoria_id">${opcoes(cats,d.categoria_id,cats.length?'Sem categoria':'Sem categoria (cadastre em Categorias)')}</select>`)}
         ${d.soCartao?'':campo('Pago com',`<select name="pago_com">${pagoComOpts(d.pago_com,d.tipo)}</select>`)}
-        ${D.id?(d.grupoInfo?`<div class="muted" style="font-size:13px">${E(d.grupoInfo)}</div>`:''):`${campo('Repetição',`<div style="display:flex;gap:6px">${seg('repeticao','unica','Única')}${seg('repeticao','fixa','Fixa (mensal)')}${seg('repeticao','parcelada','Parcelada')}</div>`)}${extraF}${extraP}`}
+        ${D.id?(d.grupoInfo?`<div class="muted" style="font-size:13px">${E(d.grupoInfo)}</div>`:''):`${campo('Repetição',`<div style="display:flex;gap:6px">${seg('repeticao','unica','Única')}${seg('repeticao','fixa','Fixa (mensal)')}${seg('repeticao','parcelada','Parcelado')}</div>`)}${extraF}${extraP}`}
         ${d.soCartao?'':campo('Situação',`<div style="display:flex;gap:6px">${seg('situacao','pago','Pago')}${seg('situacao','pendente','Pendente')}</div>`)}`;
     }else if(D.k==='cat'){
       titulo=D.id?'Editar categoria':'Nova categoria';
