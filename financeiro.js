@@ -313,7 +313,7 @@
     const d=D.d,c=cor();
     let titulo='',corpo='';
     if(D.k==='trans'){
-      titulo=D.id?(d.soCartao?'Editar despesa':'Editar lançamento'):(d.soCartao?'Adicionar despesa':'Novo lançamento');
+      titulo=D.id?(d.soCartao?'Editar despesa':'Editar lançamento'):(d.soCartao?'Nova despesa':'Novo lançamento');
       const seg=(n,v,l)=>`<button type="button" class="btn sm${d[n]===v?' pri':''}" data-fin="${n==='tipo'?'fTipo':n==='situacao'?'fSit':'fRep'}" data-v="${v}" style="flex:1${d[n]===v?`;background:${c};border-color:${c}`:''}">${l}</button>`;
       const cats=FNX.cats.filter(x=>x.tipo===d.tipo).map(x=>[x.id,x.nome]);
       const rep=d.repeticao,valL=rep==='fixa'?'Valor mensal':rep==='parcelada'?'Valor total':'Valor';
