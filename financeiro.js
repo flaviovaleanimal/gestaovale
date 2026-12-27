@@ -28,7 +28,10 @@
   window.FNX=FNX;
 
   FNX.escopoOk=()=>{if(!adm()&&FNX.escopo==='empresa')FNX.escopo='pessoal';return FNX.escopo};
-  FNX.title=()=>{const t=ui.tab;return ('Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?('Cartões de Crédito'+((FNX.cartaoSel&&cartao(FNX.cartaoSel))?' › '+cartao(FNX.cartaoSel).nome:'')):t==='fin-dash'?'Dashboard':'Lançamentos'))+' · '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal')};
+  const nomeLanc=()=>(FNX.tipo==='receita'?'Receitas':FNX.tipo==='despesa'?'Despesas':'Lançamentos')+' '+(FNX.escopoOk()==='empresa'?'Empresa':'Pessoal');
+  FNX.title=()=>{const t=ui.tab,lado=FNX.escopoOk()==='empresa'?'Empresa':'Pessoal';
+    if(t==='fin-cat'||t==='fin-cart'||t==='fin-dash')return 'Financeiro › '+(t==='fin-cat'?'Categorias':t==='fin-cart'?('Cartões de Crédito'+((FNX.cartaoSel&&cartao(FNX.cartaoSel))?' › '+cartao(FNX.cartaoSel).nome:'')):'Dashboard')+' · '+lado;
+    return 'Financeiro › '+nomeLanc()};
 
   /* ---------- dados ---------- */
   async function carregarBase(){
@@ -154,7 +157,7 @@
       tabela=`<div class="tw">${L.length?`<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>${linhas}</tbody></table>`:vazio('Nenhum lançamento neste mês.')}</div>`;
     }
     return `${aviso()}${pronto?cards:''}
-     <div class="card"><div class="card-h">${cabecalho('Lançamentos',{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
+     <div class="card"><div class="card-h">${cabecalho(nomeLanc(),{a:'nova',l:'Novo lançamento'},true,`<span class="ag-seg">${seg('','Todos')}${seg('receita','Receitas')}${seg('despesa','Despesas')}</span>`)}</div>
       <div class="filters" style="margin-bottom:12px"><div class="fld" style="min-width:200px"><label>Categoria</label><select data-fin-cat>${optCat()}</select></div><div class="fld" style="flex:1"><label>Pesquisar</label><input type="search" data-fin-q placeholder="Descrição do lançamento" value="${E(FNX.q)}" autocomplete="off"></div></div>
       ${pronto?tabela:carregando()}</div>`;
   }
