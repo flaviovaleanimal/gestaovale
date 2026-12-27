@@ -428,6 +428,18 @@
     if(g.k==='car'){const r=await sb.from('fin_cartoes').delete().eq('id',g.id);if(r.error)return say('Não foi possível excluir. '+r.error.message);FNX.ok.base='';FNX.ok.trans='';FNX.ok.dash='';FNX.ok.cart='';FNX.ok.fat='';render();say('Cartão excluído.')}
   }
 
+  /* o menu ⋮ fica solto na tela (fixed) para a tabela não cortar Editar/Excluir */
+  function posMenu(){
+    const m=document.querySelector('#app .ng-menu');if(!m)return;
+    const b=m.parentElement.querySelector('[data-fin=menu]');if(!b)return;
+    const r=b.getBoundingClientRect();
+    m.style.position='fixed';m.style.left='auto';m.style.bottom='auto';m.style.zIndex='50';
+    m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+    const h=m.getBoundingClientRect().height;
+    m.style.top=((r.bottom+4+h>window.innerHeight)?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+  }
+  window.addEventListener('scroll',()=>{if(FNX.menu){FNX.menu=null;render()}},true);
+
   /* ---------- eventos ---------- */
   document.addEventListener('click',e=>{
     const m=FNX.menu;
@@ -439,7 +451,7 @@
     if(a==='escopo'){if(v==='empresa'&&!adm())return;FNX.escopo=v;FNX.cat='';FNX.menu=null;FNX.ok={base:'',trans:'',dash:'',cart:'',fat:''};FNX.hist=[];FNX.cartaoSel=null;FNX.cpend=[];FNX.fat=[];FNX.cats=[];FNX.cartoes=[];FNX.trans=[];render();return}
     if(a==='mes'){FNX.mes=addMes(FNX.mes,+v);FNX.menu=null;FNX.ok.trans='';FNX.ok.dash='';FNX.ok.cart='';FNX.ok.fat='';render();return}
     if(a==='tipo'){FNX.tipo=v;if(FNX.cat){const c=FNX.cats.find(x=>x.id===FNX.cat);if(!c||(v&&c.tipo!==v))FNX.cat=''}render();return}
-    if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();return}
+    if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();posMenu();return}
     if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
     if(a==='fatAbrir'){const c=cartao(v);if(!c)return;FNX.menu=null;FNX.cartaoSel=v;FNX.fm=b.dataset.fat;FNX.ok.fat='';FNX.fat=[];ui.tab='fin-cart';render();return}
     if(a==='fatPagar'){FNX.menu=null;const g=efetivas(FNX.trans,FNX.mes).find(x=>x.id===v);render();if(g&&g.ids.length){const c=cartao(g.cartao_id),tot=FNX.trans.filter(t=>g.ids.includes(t.id)).reduce((x,t)=>x+Number(t.valor),0);FNX.dlg={titulo:'Pagar fatura',msg:`Marcar como paga a fatura de ${nomeMes(g.fat)} do cartão ${c.nome}? São ${g.ids.length} ${g.ids.length===1?'lançamento':'lançamentos'}, total de ${BRL(tot)}.`,botoes:[{l:'Cancelar',v:'x'},{l:'Pagar fatura',v:'sim',pri:true}],ids:g.ids,k:'pagar'};desenharDrawer()}return}
