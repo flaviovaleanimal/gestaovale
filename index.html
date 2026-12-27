@@ -392,7 +392,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .ag-cols{display:flex;gap:8px;flex-wrap:wrap}.ag-cols label{cursor:pointer}.ag-cols input{position:absolute;opacity:0;width:0;height:0}
 .ag-cols span{display:block;width:28px;height:28px;border-radius:50%;border:3px solid transparent;box-sizing:border-box}
 .ag-cols input:checked+span{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}.ag-cols input:focus-visible+span{outline:2px solid var(--head);outline-offset:2px}
-@media(max-width:640px){.ag-day{min-height:78px}.ag-chip{font-size:10px;padding:0 4px}.ag-title{flex-basis:100%;order:-1}}
+@media(max-width:640px){.agc .ag-more{min-height:26px;line-height:26px!important}.ag-day{min-height:78px}.ag-chip{font-size:10px;padding:0 4px}.ag-title{flex-basis:100%;order:-1}}
 
 .ini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .kpi.kc{border:0;color:#fff;box-shadow:0 2px 6px rgba(20,39,90,.18)}
@@ -521,8 +521,8 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=fin26"></script>
-<script src="financeiro.js?v=fin26"></script>
+<script src="cloud.js?v=fin27"></script>
+<script src="financeiro.js?v=fin27"></script>
 <script>
 const KEY='gs-semen-v1';
 const brGrp=b=>/^Nelore\b/.test(b||'')?'Nelore':(b||'');
@@ -3605,6 +3605,8 @@ document.addEventListener('click',e=>{if(ui.agMore&&!(e.target.closest&&e.target
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ui.agDlg){ui.agDlg=null;render()}else if(ui.agCor){ui.agCor=null;render()}else if(ui.agMore){ui.agMore=null;render()}else if(ui.agFull&&!ui.modal){ui.agFull=false;render()}}});
 window.addEventListener('scroll',e=>{if(ui.agCor&&!(e.target&&e.target.closest&&e.target.closest('.ag-cor'))){ui.agCor=null;render();return}if(ui.agMore&&!(e.target&&e.target.closest&&e.target.closest('.ag-pop'))){ui.agMore=null;render()}},true);
 window.addEventListener('resize',()=>{if(ui.agMore){ui.agMore=null;render()}else agFit()});
+// "+N mais" do calendário abre já ao apertar o mouse: se a tela se atualizar (sincronização) entre apertar e soltar, o clique se perdia
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const b=e.target.closest&&e.target.closest('[data-a="agMore"]');if(!b)return;const r=b.getBoundingClientRect();ui._agPd=b.dataset.v;ui._agPdT=Date.now();ui.agMore={day:b.dataset.v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render()},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   if(!isAdm()&&ADM_ACTS.includes(b.dataset.a)){toast('Somente o administrador pode fazer isso.');return}
@@ -3613,7 +3615,7 @@ document.addEventListener('click',e=>{
   if(a!=='agMore')ui.agMore=null;
   if(a!=='agCorMenu')ui.agCor=null;
   switch(a){
-   case 'agMore':{const r=b.getBoundingClientRect();ui.agMore={day:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render();break}
+   case 'agMore':{if(ui._agPd===v&&Date.now()-ui._agPdT<900){ui._agPd=null;break}const r=b.getBoundingClientRect();ui.agMore={day:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render();break}
    case 'agMoreX':render();break;
    case 'agCorMenu':{const r=b.getBoundingClientRect();ui.agCor={t:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render();break}
    case 'agDlgOpen':ui.agDlg={t:v,...agHex2hsv(tecCol(v))};render();break;
