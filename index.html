@@ -499,7 +499,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .ag-dl-hex{display:block;position:relative;border:1px solid #747775;border-radius:6px;padding:14px 12px 6px}.ag-dl-hex span{position:absolute;top:-8px;left:10px;background:#edf1f9;padding:0 4px;font-size:12px;color:#444746}
 .ag-dl-hex input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;color:#1f1f1f;outline:none;padding:0}
 .ag-dl-f{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.ag-dl-f button{border:0;border-radius:20px;padding:10px 20px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.ag-dl-c{background:transparent;color:#0b57d0}.ag-dl-c:hover{background:#dde3ee}.ag-dl-s{background:#c2e7ff;color:#001d35}.ag-dl-s:hover{background:#b0d9f5}
-.ag-tip{position:fixed;z-index:80;width:340px;max-width:calc(100vw - 16px);background:#edf1f9;color:#202124;border-radius:8px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:12px 14px;font-family:Roboto,'Segoe UI',Arial,sans-serif;font-size:13px}
+.ag-tip{position:fixed;z-index:80;pointer-events:none;width:340px;max-width:calc(100vw - 16px);background:#edf1f9;color:#202124;border-radius:8px;box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3);padding:12px 14px;font-family:Roboto,'Segoe UI',Arial,sans-serif;font-size:13px}
 .ag-tt{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.ag-tt>i{width:14px;height:14px;border-radius:4px;flex:none;margin-top:4px}
 .ag-tn{font-size:16px;line-height:1.3;font-weight:500}.ag-td{color:#5f6368;font-size:13px;margin-top:2px}
 .ag-tr{display:flex;gap:8px;padding:2px 0 2px 24px;line-height:1.4}.ag-tr span{flex:0 0 66px;color:#5f6368}.ag-tr b{font-weight:400;min-width:0}
@@ -1090,13 +1090,20 @@ function agTipHtml(e){const dd=Dt(e.date),de=Dt(e.end||e.date),same=(e.end||e.da
 let agTipEl=null,agTipOut=null;
 function agTipShow(el,e){agTipHide();agTipEl=el;const r=el.getBoundingClientRect(),d=document.createElement('div');d.id='ag-tip';d.className='ag-tip';d.innerHTML=agTipHtml(e);document.body.appendChild(d);
   const w=d.offsetWidth,h=d.offsetHeight;let x=r.left+r.width/2-w/2,y=r.bottom+2;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-2);x=Math.max(8,Math.min(innerWidth-w-8,x));d.style.left=x+'px';d.style.top=y+'px'}
-const agTipIn=n=>!!(n&&n.closest&&(n.closest('#ag-tip')||(agTipEl&&agTipEl.contains(n))));
-document.addEventListener('mouseout',ev=>{if(!document.getElementById('ag-tip'))return;if(agTipIn(ev.relatedTarget))return;clearTimeout(agTipOut);agTipOut=setTimeout(agTipHide,250)});
-document.addEventListener('mouseover',ev=>{if(agTipIn(ev.target))clearTimeout(agTipOut)});
+// abre ao passar o mouse (com um instante de espera) e fecha ao sair; o balão não recebe o mouse, para não tampar os eventos de baixo
+document.addEventListener('mouseover',ev=>{if(!matchMedia('(hover:hover)').matches)return;const t=ev.target.closest?ev.target:null,x=t&&t.closest('.ag-x'),el=t&&!x&&t.closest('[data-a="agTipE"]');
+  if(el&&el===agTipEl){clearTimeout(agTipOut);agTipOut=null;return}
+  clearTimeout(agTipT);
+  if(!el){agTipEl=null;if(!agTipOut)agTipOut=setTimeout(()=>{agTipOut=null;agTipHide()},120);return}
+  clearTimeout(agTipOut);agTipOut=null;const ja=!!document.getElementById('ag-tip');agTipEl=el;
+  agTipT=setTimeout(()=>{const e=S.eventos.find(q=>q.id===el.dataset.v);if(e&&el.isConnected&&!ui.modal)agTipShow(el,e)},ja?60:300)});
+document.documentElement.addEventListener('mouseleave',()=>{agTipEl=null;agTipHide()});
+['dragstart','pointerdown'].forEach(n=>document.addEventListener(n,()=>agTipHide(),true));
 document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('#ag-tip')))agTipHide()},true);
 document.addEventListener('click',e=>{const op=e.target.closest&&e.target.closest('details.msel');document.querySelectorAll('details.msel[open]').forEach(d=>{if(d!==op)d.open=false})},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.classList.contains('msel')&&d.open){const f=d.closest('form');f&&f.querySelectorAll('details.msel').forEach(o=>{if(o!==d)o.open=false})}},true);
-document.addEventListener('dblclick',ev=>{const el=ev.target.closest&&ev.target.closest('.ag-chip,.ag-ev,.ag-li');if(!el||el.dataset.a!=='agTipE')return;if(ev.target.closest('.ag-x'))return;const e=S.eventos.find(x=>x.id===(el.dataset.ev||el.dataset.v));if(!e)return;agTipHide();ui.modal={type:'ev',data:{...e}};render()});
+// quem ainda clica duas vezes: o segundo clique não pode acertar nada dentro da edição que acabou de abrir
+let agOpenAt=0;document.addEventListener('click',ev=>{if(ev.detail>1&&Date.now()-agOpenAt<500){ev.preventDefault();ev.stopImmediatePropagation()}},true);
 window.addEventListener('scroll',agTipHide,true);
 function agMorePop(){const m=ui.agMore;if(!m||ui.ag.view!=='month')return '';
   const L=evOn(m.day),dd=Dt(m.day),r=m.r,W=Math.min(230,innerWidth-16),
@@ -3616,11 +3623,11 @@ document.addEventListener('pointerdown',e=>{if(ui._agHov&&e.target.closest&&e.ta
 document.addEventListener('mouseover',e=>{if(!window.matchMedia('(hover:hover)').matches)return;const t=e.target.closest?e.target:null;if(!t)return;
   const more=t.closest('[data-a="agMore"]'),inPop=t.closest('.ag-pop');
   if(more||inPop){clearTimeout(_agT);_agT=null}
-  if(more){const v=more.dataset.v;if(ui.agMore&&ui.agMore.day===v)return;const r=more.getBoundingClientRect();ui.agMore={day:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};ui._agHov=true;render();return}
+  if(more){const v=more.dataset.v;if(ui.agMore&&ui.agMore.day===v)return;const r=more.getBoundingClientRect();ui.agMore={day:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};ui._agHov=true;ui._agPopAt=Date.now();render();return}
   if(ui.agMore&&ui._agHov&&!inPop&&!_agT){_agT=setTimeout(()=>{_agT=null;if(ui.agMore&&ui._agHov){ui.agMore=null;ui._agHov=false;render()}},220)}
 });
 // "+N mais" do calendário abre já ao apertar o mouse: se a tela se atualizar (sincronização) entre apertar e soltar, o clique se perdia
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const b=e.target.closest&&e.target.closest('[data-a="agMore"]');if(!b)return;const r=b.getBoundingClientRect();ui._agPd=b.dataset.v;ui._agPdT=Date.now();ui._agHov=false;ui.agMore={day:b.dataset.v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render()},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const b=e.target.closest&&e.target.closest('[data-a="agMore"]');if(!b)return;const r=b.getBoundingClientRect();ui._agPd=b.dataset.v;ui._agPdT=ui._agPopAt=Date.now();ui._agHov=false;ui.agMore={day:b.dataset.v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render()},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   if(!isAdm()&&ADM_ACTS.includes(b.dataset.a)){toast('Somente o administrador pode fazer isso.');return}
@@ -3869,7 +3876,7 @@ document.addEventListener('click',e=>{
    case 'delProc':{const c=procDefs().find(x=>x.id===v);ask(`Excluir o procedimento ${c.name}?`,()=>{S.procs=S.procs.filter(x=>x.id!==v);done('Procedimento excluído.')});break}
    case 'agDelAll':document.querySelectorAll('form[data-form=agdelm] input[name=rel]').forEach(c=>c.checked=true);break
    case 'agMovConfirm':{const m=ui.modal,x=S.eventos.find(q=>q.id===m.id);ui.modal=null;if(x)applyEvMove(x,m.date,m.hour);else render();break}
-   case 'agTipE':{const e=S.eventos.find(x=>x.id===v);if(!e)break;if(matchMedia('(hover:none)').matches){ui.modal={type:'ev',data:{...e}};render()}else agTipShow(b,e);break}
+   case 'agTipE':{const e=S.eventos.find(x=>x.id===v);if(!e)break;/* clicou em "+N mais" e o balão abriu embaixo do mouse: não é clique no evento */if(b.closest('.ag-pop')&&Date.now()-(ui._agPopAt||0)<600)break;agTipHide();agOpenAt=Date.now();ui.modal={type:'ev',data:{...e}};render();break}
    case 'agEdit':ui.modal={type:'ev',data:{...S.eventos.find(x=>x.id===v)}};render();break;
    case 'agDel':{const x=S.eventos.find(q=>q.id===v);if(!x)break;
      if(evRel(x).length){ui.modal={type:'agdelm',id:v};render();break}
