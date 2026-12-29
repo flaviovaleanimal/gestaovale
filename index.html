@@ -993,11 +993,15 @@ const agFarms=()=>[...new Set(S.eventos.map(e=>e.farm).filter(Boolean))].map(id=
 const agFilList=()=>{const f=ui.ag.f;return [ui.ag.tecs.length&&'Profissional: '+ui.ag.tecs.map(firstName).join(', '),ui.ag.farms.length&&'Fazenda: '+ui.ag.farms.map(farmShort).join(', '),f.title&&'Procedimento: '+svn(f.title),f.periodo&&'Período: '+f.periodo,f.lote&&'Lote: '+f.lote,f.cat&&'Categoria: '+f.cat,f.q&&'Pesquisa: '+f.q].filter(Boolean)};
 const evTecIx=e=>{const i=profNames().findIndex(t=>(e.tecs||[]).length?e.tecs[0]===t:evTec(e,t));return i<0?99:i};
 const evOn=d=>S.eventos.filter(e=>e.date<=d&&(e.end||e.date)>=d&&(!ui.ag.tecs.length||ui.ag.tecs.some(t=>evTec(e,t)))&&(e.title!=='Entourar'||ui.ag.farms.length)&&agMatch(e)).sort((a,b)=>(b.allday?1:0)-(a.allday?1:0)||evTecIx(a)-evTecIx(b)||(a.start||'').localeCompare(b.start||'')||farmShort(a.farm).localeCompare(farmShort(b.farm))||String(a.lote||'').localeCompare(String(b.lote||''),'pt-BR',{numeric:true,sensitivity:'base'})||a.title.localeCompare(b.title));
-const PROC_DEF=[['Implante','IM'],['Avaliação + Implante','AV + IM'],['Retirada','RE'],['Inseminação','IA'],['Diagnóstico','DG'],['Diagnóstico Final','DG Final'],['Ressincronização','RES'],['Entourar','Entourar'],['Indução','Indução'],['Aplicação','AP'],['Andrológico','Andrológico']];
+const PROC_DEF=[['Implante','IM'],['Avaliação + Implante','AV + IM'],['Retirada','RE'],['Inseminação','IA'],['Diagnóstico','DG'],['Diagnóstico Final','DG Final'],['Ressincronização','RES'],['Ressincronização Precoce','RES Precoce'],['Diagnóstico + Retirada','DG + RE'],['Entourar','Entourar'],['Indução','Indução'],['Aplicação','AP'],['Andrológico','Andrológico']];
 const PROC_ORDER=PROC_DEF.map(x=>x[1]);
-const procDefs=()=>{if(!S.procs)S.procs=[];if(!S.procs.length){S.procs=PROC_DEF.map(([name,sigla])=>({id:nid('pc'),name,sigla}));save()}return S.procs};
+const procDefs=()=>{if(!S.procs)S.procs=[];if(!S.procs.length){S.procs=PROC_DEF.map(([name,sigla])=>({id:nid('pc'),name,sigla}));save()}
+  if(!S._pre){Object.defineProperty(S,'_pre',{value:1,enumerable:false});PROC_DEF.filter(x=>x[1]==='RES Precoce'||x[1]==='DG + RE').forEach(([name,sigla])=>{if(!S.procs.some(p=>p.sigla===sigla))S.procs.push({id:nid('pc'),name,sigla})})}
+  return S.procs};
 const EVTIT=()=>{const sg=[...new Set(procDefs().map(p=>p.sigla).filter(Boolean))];return sg.sort((a,b)=>{const ia=PROC_ORDER.indexOf(a),ib=PROC_ORDER.indexOf(b);if(ia<0&&ib<0)return a.localeCompare(b);if(ia<0)return 1;if(ib<0)return -1;return ia-ib})};
-const LOTE_PROC_OCULTOS=['RE','IA','Entourar'];
+const LOTE_PROC_OCULTOS=['RE','IA','Entourar','DG + RE'];
+// Ressincronização Precoce: implante em todo o lote 22 dias após a IA; na retirada faz o diagnóstico (DG + RE) e só as vazias vão para a IA 48 h depois
+const DIAS_PRE=22,evLoteRec=ev=>ev&&ev.lote?S.lotes.filter(l=>l.farm===ev.farm&&nLote(l.name)===nLote(loteInfo(ev).lote)).pop():null,evPre=ev=>ev.title==='RES Precoce'||!!(evLoteRec(ev)||{}).resPre;
 const loteProcOpts=()=>EVTIT().filter(x=>!LOTE_PROC_OCULTOS.includes(x));
 const AVCATS=['Novilhas Nelore','Novilhas Angus','Vacas Solteiras'];
 const NCATS=['Novilhas Nelore','Novilhas Angus','Vacas Primíparas','Vacas Secundíparas','Vacas Multíparas','Vacas Solteiras'];
@@ -1024,7 +1028,7 @@ const loteInfo=e=>{const lote=loteSemPrefixo(e.lote);if(e.rodada)return{lote,rod
   return{lote,rodada:null}};
 // Estação de Monta é a fonte do dado real: ao salvar um lançamento, empurra as quantidades
 // pro Total do evento correspondente no Calendário (só atualiza se o evento já existir, não cria nada)
-const lancSyncCal=(est,loteId,etapa,nums)=>{
+const lancSyncCal=(est,loteId,etapa,nums,rec)=>{
   const farmId=(S.estacoes.find(x=>x.id===est)||{}).farm,lt=S.lotes.find(x=>x.id===loteId);
   if(!farmId||!lt)return;
   const upd=(titulo,rodada,val)=>{if(val===undefined||val===null||val==='')return;
@@ -1034,6 +1038,13 @@ const lancSyncCal=(est,loteId,etapa,nums)=>{
   upd('IA',etapa,nums.ins);
   upd('DG',etapa,nums.diag);
   upd('RES',Number(etapa)+1,nums.diag);
+  if(!rec)return;
+  const updP=(titulo,rodada,val,de,ate)=>{if(val===undefined||val===null||val===''||!de)return;
+    S.eventos.filter(e=>e.farm===farmId&&e.title===titulo&&nLote(loteInfo(e).lote)===nLote(lt.name)&&(loteInfo(e).rodada||1)===rodada&&e.date>=de&&e.date<=ate).forEach(ev=>{ev.total=val})};
+  if(Number(etapa)>1)updP('RES Precoce',Number(etapa),nums.impl,addDays(rec.im,-3),addDays(rec.im,3));
+  else updP('RES Precoce',2,nums.ins,rec.ia,addDays(rec.ia,40));
+  if(Number(etapa)===2)updP('RES Precoce',3,nums.ins,rec.ia,addDays(rec.ia,40));
+  updP('DG + RE',Number(etapa)+1,nums.diag,rec.ia,addDays(rec.ia,45));
 };
 const evRel=x=>S.eventos.filter(q=>q.id!==x.id&&q.farm===x.farm&&(x.lote?loteBase(q.lote)===loteBase(x.lote):Math.abs(Dt(q.date)-Dt(x.date))<=60*864e5)).sort((a,b)=>a.date.localeCompare(b.date));
 const evTeamNames=t=>String(t||'').split(/\s*(?:,|;|\/|\+)\s*|\s+e\s+/i).map(x=>nrm(nomeAg(x).split(/\s+/)[0])).filter(Boolean);
@@ -1050,10 +1061,11 @@ const evHint=(farm,x)=>{return '';if(!farm||!x)return '';const c=(S.farms.find(f
   return (perto.length?'<span style="color:#1d6b52">✔ Já há evento próximo neste dia: '+esc([...new Set(perto.map(nm))].join(', '))+'.</span> ':'')+(longe.length?'<span style="color:#b45309">⚠ Outras cidades neste dia: '+esc([...new Set(longe.map(nm))].join(', '))+'.</span>':'')};
 const pertoDe=(base,ok,farm)=>{const cand=[0,-1,1,-2,2].map(k=>addDays(base,k)).filter(ok);if(!cand.length)return base;if(!farm)return cand[0];
   let best=cand[0],bs=agrup(farm,best);cand.forEach(x=>{const s=agrup(farm,x);if(s>bs){best=x;bs=s}});return best};
-const evPlano=(im,p,n,farm,baseRodada)=>{const L=[];let ia=null,dom=[];baseRodada=Number(baseRodada)||1;
+const evPlano=(im,p,n,farm,baseRodada,pre,tit)=>{const L=[];let ia=null,dom=[];baseRodada=Number(baseRodada)||1;
   for(let r=1;r<=n;r++){let s=im;const rodada=baseRodada+r-1;
-    if(r>1){const base=addDays(ia,30);s=pertoDe(base,x=>!isDom(x)&&!isSab(x)&&!isDom(addDays(x,p))&&!isDom(addDays(x,p+2)),farm);L.push(['RES',s,rodada])}
-    const re=addDays(s,p);ia=addDays(re,2);L.push(['RE',re,rodada]);L.push(['IA',ia,rodada]);if(isDom(re))dom.push('RE');if(isDom(ia))dom.push('IA')}
+    if(r>1&&pre){s=addDays(ia,DIAS_PRE);L.push(['RES Precoce',s,rodada]);if(isDom(s))dom.push('RES Precoce')}
+    else if(r>1){const base=addDays(ia,30);s=pertoDe(base,x=>!isDom(x)&&!isSab(x)&&!isDom(addDays(x,p))&&!isDom(addDays(x,p+2)),farm);L.push(['RES',s,rodada])}
+    const re=addDays(s,p);ia=addDays(re,2);const tr=(r>1?pre:tit==='RES Precoce')?'DG + RE':'RE';L.push([tr,re,rodada]);L.push(['IA',ia,rodada]);if(isDom(re))dom.push(tr);if(isDom(ia))dom.push('IA')}
   L.dom=dom;return L};
 const farmShort=id=>tc(evFarm({farm:id}).replace(/^\s*fazenda\s+/i,''));
 const firstNames=t=>String(t||'').split(/[,;\/]|\se\s/i).map(firstName).filter(Boolean).join(', ');
@@ -1061,7 +1073,7 @@ const SVN={'AV + IM':'Avaliação + Implante','IM':'Implante','RE':'Retirada','I
 const evLabel=(e,full)=>{const li=loteInfo(e);return [farmShort(e.farm),(full?svn(e.title||''):(e.title||'')),li.lote?`Lote ${loteFmt(li.lote)}${li.rodada?` (IATF ${li.rodada})`:''}`:'',firstNames((e.tecs||[]).join(', '))].filter(Boolean).join(' - ')};
 // mesma ideia do evLabel, mas com a Equipe (quem vai) em vez de só o Profissional — usado no card "Eventos de hoje" do Início
 const evLabelIni=e=>{const li=loteInfo(e);return [farmShort(e.farm),svn(e.title||''),li.lote?`Lote ${loteFmt(li.lote)}${li.rodada?` (IATF ${li.rodada})`:''}`:'',e.team||firstNames((e.tecs||[]).join(', '))].filter(Boolean).join(' - ')};
-const evpPrev=(im,p,n,farm,baseRodada)=>{p=Number(p)||0;n=Number(n)||0;if(!n||!p)return 'Escolha a quantidade de IATF e o protocolo para ver as datas.';const L=evPlano(im,p,n,farm,baseRodada);return L.map(([t,x,rodada])=>`${t}: <b>${dt(x)}</b> (${WDS[Dt(x).getDay()]})${rodada?` · IATF <b>${rodada}</b>`:''}`).join(' · ')+(L.dom.length?`<br><b style="color:var(--dng,#b42318)">Aviso: ${L.dom.join(' e ')} cai no domingo. Você pode criar assim e ajustar a data depois, ou escolher outro protocolo.</b>`:'')};
+const evpPrev=(im,p,n,farm,baseRodada,pre,tit)=>{p=Number(p)||0;n=Number(n)||0;if(!n||!p)return 'Escolha a quantidade de IATF e o protocolo para ver as datas.';const L=evPlano(im,p,n,farm,baseRodada,pre,tit);return L.map(([t,x,rodada])=>`${t}: <b>${dt(x)}</b> (${WDS[Dt(x).getDay()]})${rodada?` · IATF <b>${rodada}</b>`:''}`).join(' · ')+(L.dom.length?`<br><b style="color:var(--dng,#b42318)">Aviso: ${L.dom.join(' e ')} cai no domingo. Você pode criar assim e ajustar a data depois, ou escolher outro protocolo.</b>`:'')};
 const evTime=e=>e.allday?'Dia inteiro':e.periodo||((e.start||'')+(e.etime?' – '+e.etime:''));
 const agTitle=()=>{const {view,date}=ui.ag,d=Dt(date);
   if(view==='day')return `${WDL[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
@@ -1783,7 +1795,8 @@ function progPendentes(raw){
       if(jaAgendado('DG',etapa))return;
       add(est.farm,{proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }else{
-      if(jaAgendado('RES',etapa+1))return;
+      if(jaAgendado('RES',etapa+1)||jaAgendado('RES Precoce',etapa+1))return;
+      if(lt.resPre){add(est.farm,{proc:'Ressincronização Precoce',ord:1,cor:'#c2410c',txt:`Ressincronização Precoce - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Implante previsto ${dt(addDays(l.ia,DIAS_PRE))}`});return}
       add(est.farm,{proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
     }
   });
@@ -1799,7 +1812,7 @@ function vProgramacao(){
   const farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
   const total=farmIds.reduce((a,f)=>a+data[f].length,0);
   const fz=Object.keys(progPendentes(true)).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
-  return `<div class="filters" style="margin-bottom:8px">${fldHtml('Fazenda',`<select data-lf="pfarm">${opts(fz.map(x=>[x,farmLbl(F(x))]),ui.lf.pfarm||'','Todas')}</select>`)}${fldHtml('Procedimento',`<select data-lf="pproc">${opts(['Implante','Avaliação + Implante','Ressincronização','Diagnóstico','Diagnóstico Final','Andrológico'].map(x=>[x,x]),ui.lf.pproc||'','Todos')}</select>`)}${pqBox('pg')}</div>
+  return `<div class="filters" style="margin-bottom:8px">${fldHtml('Fazenda',`<select data-lf="pfarm">${opts(fz.map(x=>[x,farmLbl(F(x))]),ui.lf.pfarm||'','Todas')}</select>`)}${fldHtml('Procedimento',`<select data-lf="pproc">${opts(['Implante','Avaliação + Implante','Ressincronização','Ressincronização Precoce','Diagnóstico','Diagnóstico Final','Andrológico'].map(x=>[x,x]),ui.lf.pproc||'','Todos')}</select>`)}${pqBox('pg')}</div>
   ${total?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:2px 2px 4px;font-size:13.5px"><b>Total: ${fmt(total)} ${total===1?'serviço':'serviços'}</b>${(()=>{const c={};farmIds.forEach(f=>data[f].forEach(x=>{c[x.proc]=(c[x.proc]||0)+1}));return Object.keys(c).map(k=>`<span class="muted">${esc(k)}: ${fmt(c[k])}</span>`).join('')})()}<span class="muted">${fmt(farmIds.length)} ${farmIds.length===1?'fazenda':'fazendas'}</span></div>`:''}
   <div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
     const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
@@ -2278,7 +2291,7 @@ function modalHtml(){
     <div class="drs"></div>
     <div class="form">${fObs}</div>
     </div>
-    <div class="mf">${e.id?`<button class="btn dng" type="button" data-a="agDel" data-v="${e.id}" style="margin-right:auto">Excluir</button>`:''}${e.id&&(e.title==='IM'||e.title==='AV + IM'||e.title==='RES')?`<button class="btn" type="button" data-a="agProto" data-v="${e.id}">Protocolo</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
+    <div class="mf">${e.id?`<button class="btn dng" type="button" data-a="agDel" data-v="${e.id}" style="margin-right:auto">Excluir</button>`:''}${e.id&&(e.title==='IM'||e.title==='AV + IM'||e.title==='RES'||e.title==='RES Precoce')?`<button class="btn" type="button" data-a="agProto" data-v="${e.id}">Protocolo</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
   if(m.type==='agfil'){const f=ui.ag.f;
     body=`<h3>Filtrar Calendário</h3><form data-form="agfil" novalidate><div class="form">
     ${fldHtml('Profissional',`<select name="tec"${ui.ag.farms.length?' disabled':''}>${opts(profNames(ui.ag.tecs).map(x=>[x,firstName(x)]),ui.ag.farms.length?'':(ui.ag.tecs[0]||''),'Todos')}</select>`)}
@@ -2298,7 +2311,7 @@ function modalHtml(){
     const farmLbl2=ui.ag.farms.length?'Fazenda '+ui.ag.farms.map(farmShort).join(', '):'Todas as Fazendas';
     const per=`${farmLbl2} - Calendário da IATF Mês de ${tc(MESES[d.getMonth()])}`;
     const fs=(()=>{try{const c=document.createElement('canvas').getContext('2d');c.font='8px '+getComputedStyle(document.body).fontFamily;
-      const w=Math.max(0,...rows.map(([x,e])=>c.measureText((view==='week'&&!e.allday?perOf(e)+' ':'')+evLabel(e,false)).width)),av=118;
+      const w=Math.max(0,...rows.map(([x,e])=>c.measureText((view==='week'&&!e.allday?perOf(e)+' ':'')+evLabel(e,false)).width)),av=132;
       return w>av?Math.max(4.5,Math.floor(80*av/w)/10):8}catch(err){return 8}})();
     const pc=(e,wk)=>`<div style="background:${evCol(e)};color:#fff;border-radius:3px;padding:1px 2px;margin-top:2px;font-size:${fs}px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:clip;-webkit-print-color-adjust:exact;print-color-adjust:exact">${wk&&!e.allday?`<small style="font-size:${Math.max(4,fs-1)}px;opacity:.9">${esc(perOf(e))}</small> `:''}${esc(evLabel(e,false))}</div>`;
     const bd='1px solid #888',hd=x=>`style="padding:2px;text-align:center;font-size:8px;font-weight:700;text-transform:uppercase;border-right:${bd};border-bottom:${bd};background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact"`;
@@ -2348,10 +2361,10 @@ function modalHtml(){
     <div class="mf" style="margin-top:20px"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="button" data-a="agMovConfirm">Mover os ${rel.length+1} eventos</button></div>`}}
   if(m.type==='evproto'){const ev=m.ev,sel=m.sel||{};
     body=`<h3>Protocolo IATF</h3>${err}<p style="margin:0 0 12px">Evento <b>${esc(evLabel(ev))}</b> salvo em ${dt(ev.date)}. Deseja criar os próximos eventos automaticamente?</p>
-    <form data-form="evproto" data-im="${ev.date}" data-farm="${ev.farm}" data-rodada="${ev.rodada||1}" novalidate><div class="form">
+    <form data-form="evproto" data-im="${ev.date}" data-farm="${ev.farm}" data-rodada="${ev.rodada||1}" data-pre="${evPre(ev)?1:''}" data-tit="${esc(ev.title||'')}" novalidate><div class="form">
     ${fldHtml('Quantas IATF?',`<select name="niatf">${opts([[1,'1 IATF'],[2,'2 IATF (com 1 ressincronização)'],[3,'3 IATF (com 2 ressincronizações)']],sel.niatf,'Não criar outros eventos')}</select>`)}
     ${fldHtml('Protocolo (IM até a RE)',`<select name="prot">${opts([[7,'7 dias'],[8,'8 dias'],[9,'9 dias']],sel.prot,'Selecione…')}</select>`)}
-    </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm,ev.rodada||1)}</div>
+    </div><div id="evp-prev" class="muted" style="margin:12px 0 0;font-size:13px">${evpPrev(ev.date,sel.prot,sel.niatf,ev.farm,ev.rodada||1,evPre(ev),ev.title)}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Agora não</button><button class="btn pri" type="submit">Criar eventos</button></div></form>`}
   if(m.type==='finpdf'){
     const k=m.kind,c=FIN[k],f=ui.ff[k],list=finList(k),arq=ui.fa[k]==='p',isC=k==='comis';
@@ -4038,7 +4051,7 @@ document.addEventListener('input',e=>{
   if(t.name==='phone'&&t.closest&&t.closest('form[data-form=contact],form[data-form=prof],form[data-form=dia]')){t.value=fmtFone(t.value)}
   if(t.name==='allday'&&t.closest&&t.closest('form[data-form=ev]')){const a=document.getElementById('ev-times'),b=document.getElementById('ev-endd');if(a)a.style.display=t.checked?'none':'contents';if(b)b.style.display=t.checked?'contents':'none'}
   if(t.name==='lote'&&t.closest&&t.closest('form[data-form=ev]')){const p=t.selectionStart;t.value=t.value.toUpperCase();try{t.setSelectionRange(p,p)}catch(e){}}
-  if(t.closest&&t.closest('form[data-form=evproto]')){const fm=t.closest('form'),f=fm.elements,o=document.getElementById('evp-prev');if(o)o.innerHTML=evpPrev(fm.dataset.im,f.prot.value,f.niatf.value,fm.dataset.farm,fm.dataset.rodada)}
+  if(t.closest&&t.closest('form[data-form=evproto]')){const fm=t.closest('form'),f=fm.elements,o=document.getElementById('evp-prev');if(o)o.innerHTML=evpPrev(fm.dataset.im,f.prot.value,f.niatf.value,fm.dataset.farm,fm.dataset.rodada,!!fm.dataset.pre,fm.dataset.tit)}
   if(t.closest&&t.closest('form[data-form=ev]')){const en=t.closest('form').elements.end;if(t.name==='end')t.dataset.touched='1';if(t.name==='date'&&en&&(!en.dataset.touched||en.value<t.value))en.value=t.value}
   if(t.dataset.agfs!==undefined){ui.ag.fs=t.value;const b=document.getElementById('ag-farmlist');if(b)b.innerHTML=agFarmList();return}
   if(t.dataset.agq){ui.ag.f.q=t.value;const b=document.getElementById('ag-list');if(b){b.innerHTML=agList();return}clearTimeout(window._agqT);window._agqT=setTimeout(()=>{render();const i=document.querySelector('[data-agq]');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}},300);return}
@@ -4076,7 +4089,7 @@ document.addEventListener('input',e=>{
 });
 const carOpts=cur=>{const c=String(cur||'').trim(),L=Array.from({length:12},(_,i)=>String(i+1));return `<option value="">Selecione…</option>${[...L,...(c&&!L.includes(c)?[c]:[])].map(x=>`<option value="${esc(x)}"${x===c?' selected':''}>${esc(x)}</option>`).join('')}`};
 
-const loteDiagHtml=l=>fldHtml('Faz Diagnóstico?',`<select name="diag">${opts([['s','Sim'],['n','Ressincronização']],l.diag===false?'n':'s')}</select>`);
+const loteDiagHtml=l=>fldHtml('Faz Diagnóstico?',`<select name="diag">${opts([['s','Sim'],['n','Ressincronização'],['p','Ressincronização Precoce (22 dias)']],l.resPre||l.diag==='p'?'p':l.diag===false||l.diag==='n'?'n':'s')}</select>`);
 const loteIatfHtml=l=>fldHtml('Quantas IATF esse lote faz?',`<select name="maxiatf">${opts([[1,'1 IATF'],[2,'2 IATF'],[3,'3 IATF']],Number(l.maxIatf)||3)}</select>`);
 const loteObsHtml=l=>fldHtml('Observação',`<input name="obs" value="${esc(l.obs||'')}" autocomplete="off">`);
 const loteRowHtml=(l,x,combo)=>`<div class="lrow" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px"><div class="form c4">
@@ -4222,15 +4235,19 @@ document.addEventListener('submit',e=>{
     Object.keys(rec).forEach(k2=>{if(rec[k2]===undefined)delete rec[k2]});
     const oldDg=id?(S.lancs.find(x=>x.id===id)||{}).dg||'':'';
     if(id){const o=S.lancs.find(x=>x.id===id);['ret','ins','diag','pren'].forEach(k2=>delete o[k2]);Object.assign(o,rec)}else S.lancs.push({id:nid('la'),...rec});
-    lancSyncCal(est,rec.lote,etapa,nums);
+    lancSyncCal(est,rec.lote,etapa,nums,rec);
     done('Lançamento salvo.');
     if(rec.dg&&etapa<3&&rec.dg!==oldDg){
       const lt=S.lotes.find(x=>x.id===rec.lote),nx=etapa+1,nome=lt?lt.name:'';
-      ask(`Foi feita a ressincronização do Lote "${nome}"? Se sim, o sistema cria a IATF ${nx} com o lote ${nome}, categoria ${rec.cat}, protocolo de ${rec.prot} dias e data do implante em ${dt(rec.dg)} (a data do DG).`,()=>{
+      // precoce: o implante já foi feito 22 dias após a IA e o DG é no dia da retirada
+      let imN=rec.dg,prN=rec.prot;
+      if(lt&&lt.resPre){const fe=(S.estacoes.find(x=>x.id===est)||{}).farm,evs=S.eventos.filter(e=>e.farm===fe&&e.title==='RES Precoce'&&nLote(loteInfo(e).lote)===nLote(lt.name)&&e.date>rec.ia&&e.date<=rec.dg);
+        imN=evs.length?evs[evs.length-1].date:addDays(rec.ia,DIAS_PRE);prN=Math.round((Dt(rec.dg)-Dt(imN))/864e5);if(![7,8,9].includes(prN)){prN=rec.prot;imN=addDays(rec.dg,-prN)}}
+      ask(`Foi feita a ressincronização do Lote "${nome}"? Se sim, o sistema cria a IATF ${nx} com o lote ${nome}, categoria ${rec.cat}, protocolo de ${prN} dias e data do implante em ${dt(imN)}${imN===rec.dg?' (a data do DG)':` (Ressincronização Precoce), com retirada em ${dt(rec.dg)}`}.`,()=>{
         if(S.lancs.some(x=>x.est===est&&x.lote===rec.lote&&Number(x.etapa)===nx)){done(`O lote ${nome} já tem lançamento na IATF ${nx}. Nada foi criado.`);return}
-        const re2=addDays(rec.dg,rec.prot);
-        S.lancs.push({id:nid('la'),est,etapa:nx,lote:rec.lote,cat:rec.cat,carimbo:rec.carimbo,prot:rec.prot,im:rec.dg,re:re2,ia:addDays(re2,2),dg:''});
-        done(`IATF ${nx} criada para o lote ${nome}, com implante em ${dt(rec.dg)}. Abra a aba IATF ${nx} para lançar as implantadas.`)},{title:'Ressincronização',ok:'Sim, ressincronizar',cancel:'Não'})}
+        const re2=addDays(imN,prN);
+        S.lancs.push({id:nid('la'),est,etapa:nx,lote:rec.lote,cat:rec.cat,carimbo:rec.carimbo,prot:prN,im:imN,re:re2,ia:addDays(re2,2),dg:''});
+        done(`IATF ${nx} criada para o lote ${nome}, com implante em ${dt(imN)}. Abra a aba IATF ${nx} para lançar as implantadas.`)},{title:'Ressincronização',ok:'Sim, ressincronizar',cancel:'Não'})}
     return}
   if(k==='lote'&&form.dataset.multi){
     if(!fd.farm)return modalErr('Selecione a fazenda.');
@@ -4242,7 +4259,7 @@ document.addEventListener('submit',e=>{
       if(!x.name||!x.category||(par&&(!x.start||!x.end)))return modalErr(w+(par?'preencha lote, categoria e as datas da parição.':'preencha lote e categoria.'));
       if(!(tot>0)||!Number.isInteger(tot))return modalErr(w+'o total deve ser um número inteiro maior que zero.');
       if(par&&x.end<x.start)return modalErr(w+'o final da parição não pode ser antes do início.');
-      recs.push({farm:fd.farm,proc:fd.proc||'',obs:x.obs,name:x.name,total:tot,category:x.category,carimbo:x.carimbo,start:par?x.start:'',end:par?x.end:'',status:'Aberto',diag:x.diag!=='n',maxIatf:Number(x.maxiatf)||3})}
+      recs.push({farm:fd.farm,proc:fd.proc||'',obs:x.obs,name:x.name,total:tot,category:x.category,carimbo:x.carimbo,start:par?x.start:'',end:par?x.end:'',status:'Aberto',diag:x.diag!=='n'&&x.diag!=='p',resPre:x.diag==='p',maxIatf:Number(x.maxiatf)||3})}
     recs.forEach(rc=>S.lotes.push({id:nid('l'),...rc}));
     return done(recs.length>1?recs.length+' lotes salvos.':'Lote salvo.')}
   if(k==='lote'){
@@ -4251,7 +4268,7 @@ document.addEventListener('submit',e=>{
     if(!fd.farm||!name||!fd.category||(par&&(!fd.start||!fd.end)))return modalErr(par?'Preencha fazenda, lote, categoria e as datas da parição.':'Preencha fazenda, lote e categoria.');
     if(!(total>0)||!Number.isInteger(total))return modalErr('O total deve ser um número inteiro maior que zero.');
     if(par&&fd.end<fd.start)return modalErr('O final da parição não pode ser antes do início.');
-    const rec={farm:fd.farm,proc:fd.proc||'',obs:(fd.obs||'').trim(),name,total,category:fd.category,carimbo:(fd.carimbo||'').trim(),start:par?fd.start:'',end:par?fd.end:'',status:fd.status||'Aberto',diag:fd.diag!=='n',maxIatf:Number(fd.maxiatf)||3};
+    const rec={farm:fd.farm,proc:fd.proc||'',obs:(fd.obs||'').trim(),name,total,category:fd.category,carimbo:(fd.carimbo||'').trim(),start:par?fd.start:'',end:par?fd.end:'',status:fd.status||'Aberto',diag:fd.diag!=='n'&&fd.diag!=='p',resPre:fd.diag==='p',maxIatf:Number(fd.maxiatf)||3};
     if(id)Object.assign(S.lotes.find(x=>x.id===id),rec);else S.lotes.push({id:nid('l'),...rec});
     return done('Lote salvo.')}
   if(k==='product'){
@@ -4360,7 +4377,7 @@ document.addEventListener('submit',e=>{
     const msg='Evento salvo.'+ajuste+(lt?` O lote ${lt.name} foi marcado como Agendado.`:'');
     if(id){Object.assign(S.eventos.find(x=>x.id===id),rec);return done(msg)}
     const ne={id:nid('e'),...rec};S.eventos.push(ne);
-    if(rec.title==='IM'||rec.title==='AV + IM'||rec.title==='RES'){save();ui.modal={type:'evproto',ev:ne,sel:{prot:'',niatf:''}};render();toast(msg);return}
+    if(rec.title==='IM'||rec.title==='AV + IM'||rec.title==='RES'||rec.title==='RES Precoce'){save();ui.modal={type:'evproto',ev:ne,sel:{prot:'',niatf:''}};render();toast(msg);return}
     return done(msg)}
   if(k==='agfil'){ui.ag.farms=fd.farm?[fd.farm]:[];ui.ag.tecs=fd.farm?[]:(fd.tec?[fd.tec]:[]);ui.ag.f={farm:'',title:fd.title||'',cat:fd.cat||'',periodo:fd.periodo||'',lote:(fd.lote||'').trim().toUpperCase(),q:(fd.q||'').trim()};ui.modal=null;render();return}
   if(k==='agdelm'){
@@ -4374,7 +4391,7 @@ document.addEventListener('submit',e=>{
     if(!prot){m0.sel={prot:'',niatf:n};m0.err='Escolha o protocolo (7, 8 ou 9 dias) para calcular as datas.';return render()}
     const base={title:'',date:'',end:'',allday:ev.allday,periodo:ev.periodo,start:ev.start||'',etime:ev.etime||'',cat:ev.cat||'',color:ev.color,farm:ev.farm,total:ev.total,lote:ev.lote,team:ev.team,tecs:ev.tecs||[],desc:ev.desc};
     const rOrig=S.eventos.find(x=>x.id===ev.id);if(rOrig&&rOrig.rodada===undefined)rOrig.rodada=ev.rodada||1;
-    const pl=evPlano(ev.date,prot,n,ev.farm,ev.rodada||1);
+    const pl=evPlano(ev.date,prot,n,ev.farm,ev.rodada||1,evPre(ev),ev.title);
     pl.forEach(([t,x,rodada])=>S.eventos.push({id:nid('e'),...base,team:t==='Entourar'?'':base.team,tecs:t==='Entourar'?[]:base.tecs,title:t,date:x,end:x,color:t==='Entourar'?ENTCOL:base.color,rodada}));
     // IATF 1 (primeira rodada): se o lote já está cadastrado em Agendamentos e a fazenda já tem uma Estação de Monta
     // cobrindo essa data, lança automaticamente na Estação (sem a quantidade implantada — isso o técnico preenche depois)
