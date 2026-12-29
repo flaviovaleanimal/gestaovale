@@ -175,7 +175,7 @@ textarea[data-fatc=desc]{border:1px solid var(--line);border-radius:10px;padding
 .ev-seg{display:flex;height:38px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.modal.drw .ev-seg label{flex:1 1 0;margin:0;cursor:pointer;position:relative;display:flex}.modal.drw .fld .ev-seg input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;padding:0;cursor:pointer}.ev-seg span{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}.ev-seg label+label span{border-left:1px solid var(--line)}.ev-seg input:checked+span{background:var(--navy);color:#fff}.ev-seg input:focus-visible+span{outline:2px solid var(--navy);outline-offset:-4px}
 .ev-lb{font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.ev-nt{font-size:12.5px;color:var(--muted);margin-top:6px}
 .ev-pd{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ev-pi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;background:var(--surface);border:0;border-top:1px solid var(--line);padding:9px 12px;cursor:pointer;color:var(--ink)}.ev-pi:first-child{border-top:0}.ev-pi:hover{background:var(--navy-soft)}.ev-pi i{width:9px;height:9px;border-radius:50%;flex:none}.ev-pi span{min-width:0}.ev-pi b{display:block;font-size:13.5px}.ev-pi small{display:block;font-size:12px;color:var(--muted);font-weight:500}.ev-pi .d{margin-left:auto;text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap}.ev-pi .d.at,.ev-pi .d.at small{color:#c62828}
-@media(max-width:640px){.col{grid-template-columns:minmax(0,1fr)}}tr.ln-row{cursor:pointer}@media(hover:hover){tr.ln-row:hover>td{background:var(--navy-soft)}}form[data-form=ev] [hidden]{display:none!important}#ev-volta{background:none;border:0;padding:0;margin:0 0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer}#ev-ok:disabled{opacity:.45;cursor:default}
+@media(max-width:640px){.col{grid-template-columns:minmax(0,1fr)}}tr.ln-row{cursor:pointer}.ln-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.ln-res>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.ln-res small{display:block;font-size:12px;color:var(--muted)}.ln-res b{font-size:21px;color:var(--ink)}.ln-res b.fa{color:#8a5200}@media(hover:hover){tr.ln-row:hover>td{background:var(--navy-soft)}}form[data-form=ev] [hidden]{display:none!important}#ev-volta{background:none;border:0;padding:0;margin:0 0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer}#ev-ok:disabled{opacity:.45;cursor:default}
 @media(max-width:520px){.modal.drw{width:100%;max-width:100%}}
 @media(max-width:400px){.modal.drw .form.dr3{grid-template-columns:1fr 1fr}}
 
@@ -2554,7 +2554,7 @@ function modalHtml(){
       tbl=list.length?`<table><thead><tr><th>Lote</th><th>Data IM</th><th>Data RE</th><th>Data IA</th><th>Data DG</th><th>Categoria</th><th>Carimbo</th><th class="num">Implantadas</th><th class="num">Retiradas</th><th class="num">Inseminadas</th><th class="num">Diagnósticos</th><th class="num">Prenhas</th><th class="num">Vazias</th><th class="num">Concepção</th></tr></thead><tbody>
       ${list.map(l=>{const lt=S.lotes.find(x=>x.id===l.lote),vz=l.diag!==undefined&&l.pren!==undefined?l.diag-l.pren:undefined;
        return `<tr><td>${esc(lt?lt.name:'?')}</td><td>${dt(l.im)||'—'}</td><td>${dt(l.re)||'—'}</td><td>${dt(l.ia)||'—'}</td><td>${dt(l.dg)||'—'}</td><td>${esc(l.cat)}</td><td>${esc(l.carimbo||'—')}</td>
-       <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num">${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</td></tr>`}).join('')}
+       <td class="num">${n(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num">${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</td></tr>`}).join('')}
       </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td></tr></tfoot></table>`:'<p>Nenhum lançamento nesta IATF.</p>';
     }
     const ttl='Relatório '+(tab==='G'?'Geral IATF':'IATF '+tab+(ui.est.cat?' - '+ui.est.cat:''));
@@ -2583,8 +2583,15 @@ function modalHtml(){
     ${fldHtml('Data DG',`<input name="dg" type="date" value="${l.dg||''}">`)}
     </div><p class="muted" style="font-size:13px;margin:8px 0 0">RE = IM + dias do protocolo · IA = RE + 2 dias. As duas se calculam sozinhas e mudam se você trocar o protocolo ou a data IM.</p>
     ${sec('Resultados')}<div class="form c5">
-    ${nm('impl','Implantadas',l.impl,1)}${nm('ret','Retiradas',l.ret)}${nm('ins','Inseminadas',l.ins)}${nm('diag','Diagnósticos',l.diag)}${nm('pren','Prenhas',l.pren)}
-    </div><p class="muted" style="font-size:13px;margin:10px 0 0">Vazias = Diagnósticos − Prenhas · Concepção = Prenhas ÷ Inseminadas. Deixe em branco o que ainda não aconteceu.</p>${foot('Salvar')}</form>`}
+    ${nm('impl','Implantadas',l.impl,1)}${nm('ret','Retiradas',l.ret)}${nm('ins','Inseminadas',l.ins)}${nm('diag','Diagnósticos',l.diag)}${nm('vaz','Vazias',l.vaz!==undefined?l.vaz:(l.diag!==undefined&&l.pren!==undefined&&l.diag!==''?l.diag-l.pren:undefined))}
+    </div><div class="ln-res" id="ln-res"></div>${foot('Salvar')}</form>`}
+  if(m.type==='lnprox'){const x=m.data||{};
+    body=`<h3>Criar a IATF ${x.nx}</h3>${err}<p style="margin:0 0 14px">${x.diag!==undefined&&x.vaz!==undefined?`Das ${fmt(x.diag)} fêmeas diagnosticadas do <b>${esc(x.nome)}</b>, ${fmt(x.diag-x.vaz)} ${x.diag-x.vaz===1?'está prenha':'estão prenhas'} e ${fmt(x.vaz)} ${x.vaz===1?'está vazia':'estão vazias'}.`:`Diagnóstico do <b>${esc(x.nome)}</b> em ${dt(x.dg)}.`} ${x.pre?'O implante da Ressincronização Precoce já foi feito no lote. As vazias foram retiradas para a IA?':'As vazias foram ressincronizadas?'}</p>
+    <form data-form="lnprox" novalidate><div class="form c2">
+    ${fldHtml(`Implantadas na IATF ${x.nx}`,`<input name="impl" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.impl??'')}">`)}
+    ${x.pre?fldHtml('Retiradas (vazias)',`<input name="ret" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.ret??'')}">`):fldHtml('Protocolo',`<select name="prot">${opts(PROTS.map(p=>[p,p+' dias']),x.prot)}</select>`)}
+    </div><p class="muted" id="lnp-dt" style="font-size:13px;margin:10px 0 0">${lnpTxt(x.im,x.prot)}</p>
+    <div class="mf"><button class="btn" type="button" data-a="close">Não</button><button class="btn pri" type="submit">Criar IATF ${x.nx}</button></div></form>`}
   if(m.type==='lote'&&!(m.data||{}).id){
     body=`<h3>Agendar lote</h3>${err}<form data-form="lote" data-id="" data-multi="1" novalidate>
     <div class="form c2">${fldHtml('Fazenda',`<select name="farm" required>${opts(FZC().map(f=>[f.id,farmLbl(f)]),(m.data||{}).farm,FZC().length?'Selecione…':'Nenhuma fazenda cadastrada')}</select>`)}
@@ -3090,6 +3097,12 @@ function vEstacao(){
    <td><div class="acts"><button class="btn sm pri" data-a="lancEst" data-v="${e.id}">Lançar</button><button class="btn sm" data-a="editEst" data-v="${e.id}">Editar</button><button class="btn sm dng" data-a="delEst" data-v="${e.id}">Excluir</button></div></td></tr>`}).join('')}
   </tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${fmt(totMz)}</b></td><td class="num"><b>${fmt(totIns)}</b></td><td class="num"><b>${fmt(totDiag)}</b></td><td class="num"><b>${fmt(totPren)}</b></td><td class="num"><b>${totConc}</b></td><td></td></tr></tfoot></table>`:empty('Nenhuma estação criada. Clique em Nova estação para começar.')}</div></div>`;
 }
+const lnpTxt=(im,p)=>{const re=addDays(im,Number(p)||0),d=x=>dt(x).slice(0,5);return `Implante ${d(im)} · Retirada ${d(re)} · IA ${d(addDays(re,2))}`};
+// tela do lançamento: digita as vazias; prenhas, concepção e sem diagnóstico saem da conta
+const lnRes=()=>{const f=document.querySelector('form[data-form=lanc]'),o=document.getElementById('ln-res');if(!f||!o)return;const g=k=>{const v=f.elements[k].value;return v===''?undefined:Number(v)},ins=g('ins'),dg=g('diag'),vz=g('vaz'),ok=dg!==undefined&&vz!==undefined&&vz>=0&&vz<=dg,falta=ins!==undefined&&dg!==undefined&&ins>=dg?ins-dg:undefined;
+  o.innerHTML=[['Prenhas',ok?fmt(dg-vz):'—'],['Concepção',ok&&dg?pct(dg-vz,dg):'—'],['Sem diagnóstico',falta===undefined?'—':fmt(falta),falta>0]].map(x=>`<div><small>${x[0]}</small><b${x[2]?' class="fa"':''}>${x[1]}</b></div>`).join('')};
+document.addEventListener('input',e=>{const f=e.target.form;if(f&&f.dataset.form==='lanc')lnRes()});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='prot'&&t.form&&t.form.dataset.form==='lnprox'&&ui.modal&&ui.modal.data){const o=document.getElementById('lnp-dt');if(o)o.textContent=lnpTxt(ui.modal.data.im,t.value)}});
 const lcalc=a=>{const d=hasN(a,'diag')&&hasN(a,'pren');
   return {impl:sumL(a,'impl'),ret:hasN(a,'ret')?sumL(a,'ret'):undefined,ins:hasN(a,'ins')?sumL(a,'ins'):undefined,diag:hasN(a,'diag')?sumL(a,'diag'):undefined,pren:hasN(a,'pren')?sumL(a,'pren'):undefined,
     vaz:d?sumL(a,'diag')-sumL(a,'pren'):undefined,conc:hasN(a,'pren')&&hasN(a,'diag')?pct(sumL(a,'pren'),sumL(a,'diag')):'—'}};
@@ -3117,7 +3130,7 @@ function vEstLanc(){
   <div class="tw cmp">${list.length?`<table><thead><tr>${eth('lote','Lote')}${eth('im','Data IM')}${eth('re','Data RE')}${eth('ia','Data IA')}${eth('dg','Data DG')}${eth('cat','Categoria')}${eth('carimbo','Carimbo')}${eth('impl','Implantadas','num')}${eth('ret','Retiradas','num')}${eth('ins','Inseminadas','num')}${eth('diag','Diagnósticos','num')}${eth('pren','Prenhas','num')}${eth('vaz','Vazias','num')}${eth('conc','Concepção','num')}<th>Ações</th></tr></thead><tbody>
   ${list.map(l=>{const lt=S.lotes.find(x=>x.id===l.lote),vz=l.diag!==undefined&&l.pren!==undefined?l.diag-l.pren:undefined;
    return `<tr class="ln-row" data-a="lnRow" data-v="${l.id}" title="Clique para lançar ou editar"><td><b>${esc(lt?lt.name:'?')}</b></td><td>${dt(l.im)||'—'}</td><td>${dt(l.re)||'—'}</td><td>${dt(l.ia)||'—'}</td><td>${dt(l.dg)||'—'}</td><td>${esc(l.cat)}</td><td>${esc(l.carimbo||'—')}</td>
-   <td class="num">${fmt(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num"><b>${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</b></td>
+   <td class="num">${n(l.impl)}</td><td class="num">${n(l.ret)}</td><td class="num">${n(l.ins)}</td><td class="num">${n(l.diag)}</td><td class="num">${n(l.pren)}</td><td class="num">${n(vz)}</td><td class="num"><b>${l.pren!==undefined&&l.diag?pct(l.pren,l.diag):'—'}</b></td>
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="lnDm" data-v="${l.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.lnDm===l.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editLanc" data-v="${l.id}">Editar</button><button type="button" data-a="delLanc" data-v="${l.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`}).join('')}
   </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td><td></td></tr></tfoot></table>`:empty('Nenhum lançamento na IATF '+tab+'. Clique em Novo Lançamento IATF.')}</div></div>`;
 }
@@ -4274,9 +4287,13 @@ document.addEventListener('submit',e=>{
     const id=form.dataset.id,est=form.dataset.est,etapa=Number(form.dataset.etapa);
     if(!fd.lote||!fd.cat||!fd.prot||!fd.im||fd.impl==='')return modalErr('Preencha lote, categoria, protocolo, data IM e implantadas.');
     fd.re=addDays(fd.im,Number(fd.prot));fd.ia=addDays(fd.re,2);
-    const nums={};for(const k2 of ['impl','ret','ins','diag','pren']){
+    const nums={};let vaz;for(const k2 of ['impl','ret','ins','diag','vaz']){
       if(fd[k2]===''||fd[k2]===undefined){nums[k2]=undefined;continue}
       const n=Number(fd[k2]);if(!Number.isInteger(n)||n<0)return modalErr('Use números inteiros, sem negativos.');nums[k2]=n}
+    vaz=nums.vaz;delete nums.vaz;
+    if(vaz!==undefined&&nums.diag===undefined)return modalErr('Preencha os diagnósticos para lançar as vazias.');
+    if(vaz!==undefined&&vaz>nums.diag)return modalErr('As vazias não podem ser mais que os diagnósticos.');
+    nums.pren=vaz===undefined?undefined:nums.diag-vaz;
     const chain=[['ret','impl','As retiradas não podem ser mais que as implantadas.'],['ins','ret','As inseminadas não podem ser mais que as retiradas.'],['diag','ins','Os diagnósticos não podem ser mais que as inseminadas.'],['pren','diag','As prenhas não podem ser mais que os diagnósticos.']];
     for(const [a,b2,msg] of chain)if(nums[a]!==undefined&&nums[b2]!==undefined&&nums[a]>nums[b2])return modalErr(msg);
     const dts=[['im',fd.im],['re',fd.re],['ia',fd.ia],['dg',fd.dg]].filter(x=>x[1]);
@@ -4284,22 +4301,27 @@ document.addEventListener('submit',e=>{
     if(fd.dg&&fd.dg<addDays(fd.ia,26))return modalErr(`Data DG inválida: o diagnóstico precisa ser feito com 26 dias ou mais após a inseminação. Com a inseminação em ${dt(fd.ia)}, a Data DG deve ser a partir de ${dt(addDays(fd.ia,26))}.`);
     const rec={est,etapa,lote:fd.lote,cat:fd.cat,carimbo:(fd.carimbo||'').trim(),prot:Number(fd.prot),im:fd.im,re:fd.re,ia:fd.ia,dg:fd.dg||'',...nums};
     Object.keys(rec).forEach(k2=>{if(rec[k2]===undefined)delete rec[k2]});
-    const oldDg=id?(S.lancs.find(x=>x.id===id)||{}).dg||'':'';
+    const antes=id?(S.lancs.find(x=>x.id===id)||{}):{},oldDg=antes.dg||'',semNum=antes.pren===undefined;
     if(id){const o=S.lancs.find(x=>x.id===id);['ret','ins','diag','pren'].forEach(k2=>delete o[k2]);Object.assign(o,rec)}else S.lancs.push({id:nid('la'),...rec});
     lancSyncCal(est,rec.lote,etapa,nums,rec);
     done('Lançamento salvo.');
-    if(rec.dg&&etapa<3&&rec.dg!==oldDg){
+    if(rec.dg&&etapa<3&&vaz!==0&&(rec.dg!==oldDg||(semNum&&rec.pren!==undefined))&&!S.lancs.some(x=>x.est===est&&x.lote===rec.lote&&Number(x.etapa)===etapa+1)){
       const lt=S.lotes.find(x=>x.id===rec.lote),nx=etapa+1,nome=lt?lt.name:'';
       // precoce: o implante já foi feito 22 dias após a IA e o DG é no dia da retirada
       let imN=rec.dg,prN=rec.prot;
       if(lt&&lt.resPre){const fe=(S.estacoes.find(x=>x.id===est)||{}).farm,evs=S.eventos.filter(e=>e.farm===fe&&e.title==='RES Precoce'&&nLote(loteInfo(e).lote)===nLote(lt.name)&&e.date>rec.ia&&e.date<=rec.dg);
         imN=evs.length?evs[evs.length-1].date:addDays(rec.ia,DIAS_PRE);prN=Math.round((Dt(rec.dg)-Dt(imN))/864e5);if(![7,8,9].includes(prN)){prN=rec.prot;imN=addDays(rec.dg,-prN)}}
-      ask(`Foi feita a ressincronização do Lote "${nome}"? Se sim, o sistema cria a IATF ${nx} com o lote ${nome}, categoria ${rec.cat}, protocolo de ${prN} dias e data do implante em ${dt(imN)}${imN===rec.dg?' (a data do DG)':` (Ressincronização Precoce), com retirada em ${dt(rec.dg)}`}.`,()=>{
-        if(S.lancs.some(x=>x.est===est&&x.lote===rec.lote&&Number(x.etapa)===nx)){done(`O lote ${nome} já tem lançamento na IATF ${nx}. Nada foi criado.`);return}
-        const re2=addDays(imN,prN);
-        S.lancs.push({id:nid('la'),est,etapa:nx,lote:rec.lote,cat:rec.cat,carimbo:rec.carimbo,prot:prN,im:imN,re:re2,ia:addDays(re2,2),dg:''});
-        done(`IATF ${nx} criada para o lote ${nome}, com implante em ${dt(imN)}. Abra a aba IATF ${nx} para lançar as implantadas.`)},{title:'Ressincronização',ok:'Sim, ressincronizar',cancel:'Não'})}
+      const pre=!!(lt&&lt.resPre);
+      ui.modal={type:'lnprox',data:{est,nx,lote:rec.lote,nome:/^lote/i.test(nome)?nome:'Lote '+nome,cat:rec.cat,carimbo:rec.carimbo,dg:rec.dg,im:imN,prot:prN,pre,diag:nums.diag,vaz,impl:pre?nums.ins:vaz,ret:pre?vaz:undefined}};render()}
     return}
+  if(k==='lnprox'){const x=ui.modal.data,pn=Number(fd.prot)||x.prot,num={};x.prot=pn;
+    for(const q of ['impl','ret']){if(fd[q]===undefined||fd[q]==='')continue;const v=Number(fd[q]);if(!Number.isInteger(v)||v<0)return modalErr('Use números inteiros, sem negativos.');num[q]=v}
+    if(num.ret!==undefined&&num.impl===undefined)return modalErr('Preencha as implantadas.');
+    if(num.ret!==undefined&&num.ret>num.impl)return modalErr('As retiradas não podem ser mais que as implantadas.');
+    if(S.lancs.some(y=>y.est===x.est&&y.lote===x.lote&&Number(y.etapa)===x.nx))return done(`O ${x.nome} já tem lançamento na IATF ${x.nx}. Nada foi criado.`);
+    const re2=addDays(x.im,pn);
+    S.lancs.push({id:nid('la'),est:x.est,etapa:x.nx,lote:x.lote,cat:x.cat,carimbo:x.carimbo,prot:pn,im:x.im,re:re2,ia:addDays(re2,2),dg:'',...num});
+    return done(`IATF ${x.nx} criada para o ${x.nome}.`)}
   if(k==='lote'&&form.dataset.multi){
     if(!fd.farm)return modalErr('Selecione a fazenda.');
     const rows=[...form.querySelectorAll('.lrow')].map(rw=>{const g=n=>{const e=rw.querySelector('[name='+n+']');return e?String(e.value||'').trim():''};return {name:g('name'),total:g('total'),category:g('category'),carimbo:g('carimbo'),start:g('start'),end:g('end'),obs:g('obs'),diag:g('diag'),maxiatf:g('maxiatf')}});
@@ -4655,6 +4677,7 @@ function menuPos(){document.querySelectorAll('.tw .ng-menu').forEach(m=>{const b
 // balão "+N mais" do calendário: posição pela altura real (os textos podem quebrar em duas linhas), sempre inteiro na tela
 function agPopPos(){const d=document.querySelector('.ag-pop'),m=ui.agMore;if(d&&m)d.style.top=Math.max(8,Math.min(m.r.t-6,Math.min(innerHeight,document.documentElement.clientHeight)-d.offsetHeight-8))+'px'}
 {const _rm=render;render=function(){const ap=document.getElementById('app'),t0=ui._rTab,sa=ap?ap.scrollTop:0,o=_rm.apply(this,arguments);/* o calendário só ganha a altura final depois de montado: repõe a rolagem de novo */if(ap&&ui.tab==='agenda'&&t0==='agenda'&&ap.scrollTop!==sa)ap.scrollTop=sa;ui._rTab=ui.tab;menuPos();agPopPos();return o}}
+{const _rl=render;render=function(){const o=_rl.apply(this,arguments);lnRes();return o}}
 addEventListener('scroll',menuPos,true);addEventListener('resize',menuPos);
 render();
 init();
