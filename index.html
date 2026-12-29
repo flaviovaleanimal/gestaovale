@@ -1793,11 +1793,11 @@ function progPendentes(raw){
     const maxR=Number(lt.maxIatf)||3;
     if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
       if(jaAgendado('DG',etapa))return;
-      add(est.farm,{proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
+      add(est.farm,{proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Diagnóstico previsto ${dt(addDays(l.ia,30))}`});
     }else{
       if(jaAgendado('RES',etapa+1)||jaAgendado('RES Precoce',etapa+1))return;
       if(lt.resPre){add(est.farm,{proc:'Ressincronização Precoce',ord:1,cor:'#c2410c',txt:`Ressincronização Precoce - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Implante previsto ${dt(addDays(l.ia,DIAS_PRE))}`});return}
-      add(est.farm,{proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`});
+      add(est.farm,{proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Implante previsto ${dt(addDays(l.ia,30))}`});
     }
   });
   if(raw)return porFarm;
