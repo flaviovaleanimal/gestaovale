@@ -1800,9 +1800,10 @@ function vProgramacao(){
   const total=farmIds.reduce((a,f)=>a+data[f].length,0);
   const fz=Object.keys(progPendentes(true)).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
   return `<div class="filters" style="margin-bottom:8px">${fldHtml('Fazenda',`<select data-lf="pfarm">${opts(fz.map(x=>[x,farmLbl(F(x))]),ui.lf.pfarm||'','Todas')}</select>`)}${fldHtml('Procedimento',`<select data-lf="pproc">${opts(['Implante','Avaliação + Implante','Ressincronização','Diagnóstico','Diagnóstico Final','Andrológico'].map(x=>[x,x]),ui.lf.pproc||'','Todos')}</select>`)}${pqBox('pg')}</div>
+  ${total?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:2px 2px 4px;font-size:13.5px"><b>Total: ${fmt(total)} ${total===1?'serviço':'serviços'}</b>${(()=>{const c={};farmIds.forEach(f=>data[f].forEach(x=>{c[x.proc]=(c[x.proc]||0)+1}));return Object.keys(c).map(k=>`<span class="muted">${esc(k)}: ${fmt(c[k])}</span>`).join('')})()}<span class="muted">${fmt(farmIds.length)} ${farmIds.length===1?'fazenda':'fazendas'}</span></div>`:''}
   <div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
     const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-    return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px">${esc(farmLbl(F(fid)))}</div>
+    return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px">${esc(farmLbl(F(fid)))} <span style="font-weight:400;font-size:12.5px;opacity:.8">· ${fmt(items.length)}</span></div>
     ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b>${it.ref?`<small>${esc(it.ref)}</small>`:''}</div></div></div>`).join('')}`;
   }).join(''):empty('Nada pendente no momento.')}</div>`;
 }
