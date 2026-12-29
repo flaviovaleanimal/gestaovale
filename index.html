@@ -170,6 +170,12 @@ textarea[data-fatc=desc]{border:1px solid var(--line);border-radius:10px;padding
 .modal.drw .msel-pop input{width:auto}
 .modal.drw .eq-view{min-height:34px;display:flex;align-items:center;padding:0 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px;color:var(--muted);background:var(--bg)}
 .modal.drw .eq-view b{color:var(--ink);font-weight:600}
+.modal.drw .form.ev-g{grid-template-columns:.85fr 1.15fr}
+.modal.drw .fld .msel>summary,.modal.drw .form.ev-g input[type=date]{height:38px}.modal.drw [data-form=ev] .fld input:not([type=radio]):not([type=checkbox]),.modal.drw [data-form=ev] .fld select{height:38px;box-sizing:border-box}
+.ev-seg{display:flex;height:38px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.modal.drw .ev-seg label{flex:1 1 0;margin:0;cursor:pointer;position:relative;display:flex}.modal.drw .fld .ev-seg input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;padding:0;cursor:pointer}.ev-seg span{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}.ev-seg label+label span{border-left:1px solid var(--line)}.ev-seg input:checked+span{background:var(--navy);color:#fff}.ev-seg input:focus-visible+span{outline:2px solid var(--navy);outline-offset:-4px}
+.ev-lb{font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.ev-nt{font-size:12.5px;color:var(--muted);margin-top:6px}
+.ev-pd{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ev-pi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;background:var(--surface);border:0;border-top:1px solid var(--line);padding:9px 12px;cursor:pointer;color:var(--ink)}.ev-pi:first-child{border-top:0}.ev-pi:hover{background:var(--navy-soft)}.ev-pi i{width:9px;height:9px;border-radius:50%;flex:none}.ev-pi span{min-width:0}.ev-pi b{display:block;font-size:13.5px}.ev-pi small{display:block;font-size:12px;color:var(--muted);font-weight:500}.ev-pi .d{margin-left:auto;text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap}.ev-pi .d.at,.ev-pi .d.at small{color:#c62828}
+@media(max-width:640px){.col{grid-template-columns:minmax(0,1fr)}}form[data-form=ev] [hidden]{display:none!important}#ev-volta{background:none;border:0;padding:0;margin:0 0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer}#ev-ok:disabled{opacity:.45;cursor:default}
 @media(max-width:520px){.modal.drw{width:100%;max-width:100%}}
 @media(max-width:400px){.modal.drw .form.dr3{grid-template-columns:1fr 1fr}}
 
@@ -1203,7 +1209,7 @@ function vAgenda(){
   const FS=!!ui.agFull;
   const vsel=`<select data-agview aria-label="Visão do calendário" class="ag-vsel">${[['week','Semana'],['month','Mês'],['list','Lista'],['trash','Lixeira'+(S.eventos_lixo.length?' ('+S.eventos_lixo.length+')':'')]].map(([v,l])=>`<option value="${v}"${view===v?' selected':''}>${l}</option>`).join('')}</select>`;
   const srch=view==='trash'?'':`<div class="ag-sq"><input type="search" data-agq="1" value="${esc(ui.ag.f.q)}" placeholder="Digite para pesquisar…" autocomplete="off" aria-label="Pesquisar">${ui.ag.f.q?'<button type="button" data-a="agSqX" aria-label="Limpar pesquisa">✕</button>':''}</div>`;
-  return `<div class="card agc${FS?' ag-fullc':''}"><div class="ag-bar">${view==='trash'?'':`<button class="btn ag-ham${ui.ag.side?' pri':''}" data-a="agSideT" aria-label="Mostrar ou esconder profissionais e fazendas" title="Profissionais e fazendas">☰</button>`}<button class="btn pri" data-a="agNew" data-v="${date}">Criar</button><button class="btn" data-a="agToday">Hoje</button><span class="ag-seg"><button class="btn" data-a="agPrev" aria-label="Anterior">‹</button><button class="btn" data-a="agNext" aria-label="Próximo">›</button></span>
+  return `<div class="card agc${FS?' ag-fullc':''}"><div class="ag-bar">${view==='trash'?'':`<button class="btn ag-ham${ui.ag.side?' pri':''}" data-a="agSideT" aria-label="Mostrar ou esconder profissionais e fazendas" title="Profissionais e fazendas">☰</button>`}<button class="btn pri" data-a="agNew" data-v="${date}|c">Criar</button><button class="btn" data-a="agToday">Hoje</button><span class="ag-seg"><button class="btn" data-a="agPrev" aria-label="Anterior">‹</button><button class="btn" data-a="agNext" aria-label="Próximo">›</button></span>
    <h3 class="ag-title">${agTitle()}</h3>${srch}<button class="btn" data-a="agFull" aria-label="Tela cheia" style="padding:0 12px;display:inline-flex;align-items:center;color:var(--navy)" title="${FS?'Sair da tela cheia (Esc)':'Esconder o cabeçalho e as barras para ver o calendário maior'}">${FS?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>'}</button>${vsel}${FS?'':'<button class="btn" data-a="agPrint">Imprimir</button>'}</div>
    ${!FS&&view!=='trash'&&agFilList().length?`<div class="ag-bar" style="margin-top:-2px"><span class="muted" style="font-size:13px"><b>Filtros:</b> ${esc(agFilList().join(' · '))}</span><button class="btn sm" data-a="agFilClear">Limpar filtros</button></div>`:''}${view!=='trash'&&ui.ag.side?`<div class="ag-lay">${agSide()}<div class="ag-main">${body}</div></div>`:body}${agCorPop()}${agCorDlg()}</div>`}
 function agAfter(){const e=document.querySelector('.ag-scroll');if(e)e.scrollTop=ui.agST??(7*48-8);const sd=document.querySelector('.ag-side');if(sd&&ui.agSideST)sd.scrollTop=ui.agSideST;agFit()}
@@ -1779,7 +1785,7 @@ function progPendentes(raw){
   const porFarm={};
   const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
   S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
-    add(l.farm,{proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:'',...(l.end?{prev:addDays(l.end,30),prevL:'Implante previsto'}:{})});
+    add(l.farm,{ag:{t:['IM','AV + IM'].includes(l.proc)?l.proc:'IM',lote:loteSemPrefixo(l.name),total:l.total,cat:l.category,rod:1,base:l.end||'',baseL:'última parição'},proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:'',...(l.end?{prev:addDays(l.end,30),prevL:'Implante previsto'}:{})});
   });
   const ult={};
   S.lancs.forEach(x=>{const c=ult[x.lote];if(!c||Number(x.etapa)>Number(c.etapa))ult[x.lote]=x});
@@ -1795,11 +1801,11 @@ function progPendentes(raw){
       if(jaAgendado('DG',etapa))return;
       // DG Final, DG + RE e Ressincronização também fazem o diagnóstico; só valem a partir de 26 dias da IA, para um DG Final do ciclo anterior (mesmo nome de lote) não esconder o atual
       if(S.eventos.some(e=>e.farm===est.farm&&['DG Final','DG + RE','RES'].includes(e.title)&&nLote(loteInfo(e).lote)===nLote(lt.name)&&(e.date||'')>=addDays(l.ia,26)))return;
-      add(est.farm,{proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,30),prevL:'Diagnóstico previsto'});
+      add(est.farm,{ag:{t:'DG',lote:loteSemPrefixo(lt.name),total:qtdRod,cat:l.cat||lt.category,rod:etapa,base:l.ia,baseL:'última IA'},proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,30),prevL:'Diagnóstico previsto'});
     }else{
       if(jaAgendado('RES',etapa+1)||jaAgendado('RES Precoce',etapa+1))return;
-      if(lt.resPre){add(est.farm,{proc:'Ressincronização Precoce',ord:1,cor:'#c2410c',txt:`Ressincronização Precoce - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,DIAS_PRE),prevL:'Implante previsto'});return}
-      add(est.farm,{proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,30),prevL:'Implante previsto'});
+      if(lt.resPre){add(est.farm,{ag:{t:'RES Precoce',lote:loteSemPrefixo(lt.name),total:qtdRod,cat:l.cat||lt.category,rod:etapa+1,base:l.ia,baseL:'última IA'},proc:'Ressincronização Precoce',ord:1,cor:'#c2410c',txt:`Ressincronização Precoce - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,DIAS_PRE),prevL:'Implante previsto'});return}
+      add(est.farm,{ag:{t:'RES',lote:loteSemPrefixo(lt.name),total:qtdRod,cat:l.cat||lt.category,rod:etapa+1,base:l.ia,baseL:'última IA'},proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,30),prevL:'Implante previsto'});
     }
   });
   if(raw)return porFarm;
@@ -1822,6 +1828,33 @@ function progLista(data,farmIds,total){
     ${items.map(it=>`<div class="ini-row" style="break-inside:avoid"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact"></i><div><b>${esc(it.txt)}</b>${it.ref||it.prev?`<small>${progRef(it,'#c62828')}</small>`:''}</div></div></div>`).join('')}`;
   }).join(''):empty('Nada pendente no momento.')}</div>`;
 }
+// ===== Novo agendamento: serviços pendentes da fazenda preenchem o formulário =====
+const evPendL=fid=>fid?(progPendentes(true)[fid]||[]).filter(x=>x.ag).sort((a,b)=>(a.prev||'9999').localeCompare(b.prev||'9999')||a.txt.localeCompare(b.txt,'pt-BR',{numeric:true})):[];
+const evPendHtml=fid=>{const L=evPendL(fid);
+  return `<div class="ev-lb">Serviços pendentes da fazenda</div>${!fid?'<div class="ev-nt">Selecione a fazenda para ver os serviços pendentes.</div>':L.length?`<div class="ev-pd">${L.map((x,i)=>{const n=progAtraso(x);return `<button type="button" class="ev-pi" data-a="evPick" data-v="${i}"><i style="background:${x.cor}"></i><span><b>${esc(svn(x.ag.t))} · Lote ${esc(loteFmt(x.ag.lote))}</b><small>${fmt(x.ag.total)} ${esc(x.ag.cat||'')}</small></span><span class="d${n?' at':''}">${x.prev?dt(x.prev).slice(0,5):'Sem data'}${n?`<small>Atrasado ${fmt(n)} ${n===1?'dia':'dias'}</small>`:''}</span></button>`}).join('')}</div><div class="ev-nt">Toque em um serviço para preencher tudo.</div>`:'<div class="ev-nt">Nenhum serviço pendente nesta fazenda.</div>'}
+  <button type="button" class="btn" data-a="evManual" style="width:100%;margin-top:14px">Preencher outro serviço</button>`};
+const evLotesDl=fid=>[...new Set(S.lotes.filter(l=>l.farm===fid).map(l=>loteFmt(loteSemPrefixo(l.name)).toUpperCase()))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true})).map(x=>`<option value="${esc(x)}">`).join('');
+const evDtTxt=(d,base,baseL)=>{if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return '';const w=Dt(d).toLocaleDateString('pt-BR',{weekday:'long'}),n=base?Math.round((Dt(d)-Dt(base))/864e5):null;return `${w.charAt(0).toUpperCase()+w.slice(1)}${n!==null&&n>=0?`, ${fmt(n)} ${n===1?'dia':'dias'} após a ${baseL} (${dt(base)})`:''}`};
+const evForm=()=>document.querySelector('form[data-form=ev]');
+// guarda o que está na tela para não perder se ela for redesenhada (outro usuário salvando ao mesmo tempo)
+const evSync=form=>{const m=ui.modal;if(!m||m.type!=='ev'||!form)return;const fd=Object.fromEntries(new FormData(form));delete fd.tecs;delete fd.hlp;m.data={...(m.data||{}),...fd,rodada:Number(fd.rodada)||1,tecs:[...form.querySelectorAll('input[name=tecs]:checked')].map(x=>x.value)}};
+const evDtUp=form=>{const o=document.getElementById('ev-hint'),m=ui.modal||{};if(o)o.textContent=evDtTxt(form.elements['date'].value,m.base,m.baseL)};
+const evShow=cmp=>{const m=ui.modal,p=document.getElementById('ev-pend'),c=document.getElementById('ev-cmp'),k=document.getElementById('ev-ok'),v=document.getElementById('ev-volta');if(!p||!c)return;m.cmp=cmp;p.hidden=cmp;c.hidden=!cmp;if(k)k.disabled=!cmp;if(v)v.hidden=!cmp;const d=p.closest('.drb');if(d)d.scrollTop=0};
+const evPick=i=>{const form=evForm();if(!form)return;const el=form.elements,x=evPendL(el['farm'].value)[i],m=ui.modal;if(!x)return;
+  el['title'].value=x.ag.t;el['lote'].value=loteFmt(x.ag.lote).toUpperCase();el['total'].value=x.ag.total||'';el['cat'].value=NCATS.includes(x.ag.cat)?x.ag.cat:'';el['rodada'].value=String(x.ag.rod);
+  if(!m.dia&&x.prev)el['date'].value=x.prev<today()?today():x.prev;
+  m.base=x.ag.base;m.baseL=x.ag.baseL;evDtUp(form);evShow(true);evSync(form)};
+document.addEventListener('change',e=>{const t=e.target,form=t.form;if(!form||form.dataset.form!=='ev'||!ui.modal||ui.modal.type!=='ev')return;const m=ui.modal,el=form.elements;
+  if(t.name==='farm'){const veio=!!m.base;m.base='';const p=document.getElementById('ev-pend');if(p)p.innerHTML=evPendHtml(t.value);const dl=document.getElementById('ev-dl');if(dl)dl.innerHTML=evLotesDl(t.value);
+    if(!form.dataset.id){['lote','total','cat'].forEach(k=>{el[k].value=''});if(veio||!m.cmp){el['title'].value='';evShow(false)}}}
+  if(t.name==='lote'){m.base='';const l=S.lotes.filter(x=>x.farm===el['farm'].value&&nLote(x.name)===nLote(t.value)).pop();
+    if(l&&!form.dataset.id){const u=S.lancs.filter(x=>x.lote===l.id).sort((a,b)=>Number(b.etapa)-Number(a.etapa))[0];el['total'].value=(u&&(Number(u.ins)||Number(u.impl)))||l.total||'';if(NCATS.includes(l.category))el['cat'].value=l.category}}
+  if(t.name==='tecs'){// quem é o profissional sai da lista do Vai junto
+    const sel=[...form.querySelectorAll('input[name=tecs]:checked')].map(x=>nrm(firstName(x.value)));form.querySelectorAll('input[name=hlp]').forEach(h=>{const me=sel.includes(nrm(firstName(h.value)));if(me)h.checked=false;h.closest('label').hidden=me})}
+  setTimeout(()=>{if(ui.modal===m&&document.contains(form)){if(t.name==='tecs'){const hp=[...form.querySelectorAll('input[name=hlp]:checked')].map(x=>x.value),tc2=[...form.querySelectorAll('input[name=tecs]:checked')].map(x=>x.value);el['team'].value=evTeamCalc(tc2,hp,'');const ts=form.querySelector('.ev-tec>summary');if(ts&&el['title'].value!=='Entourar')ts.textContent=hp.length?evJoin(hp.map(firstName)):'Ninguém';const ps=form.querySelector('.ev-prof>summary');if(ps)ps.innerHTML=evProfSum(tc2);const pd=form.querySelector('.ev-prof');if(pd)pd.open=false}
+    evDtUp(form);evSync(form)}},0)});
+const evProfSum=sel=>sel.length?`<i style="width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none;background:${tecCol(sel[0])||'#1f2328'}"></i>${esc(evJoin(sel.map(firstName)))}`:'Selecione…';
+const evSeg=(name,L,cur)=>`<div class="ev-seg">${L.map(([v,l])=>`<label><input type="radio" name="${name}" value="${esc(v)}"${String(v)===String(cur)?' checked':''}><span>${esc(l)}</span></label>`).join('')}</div>`;
 function vProgramacao(){
   const data=progPendentes();
   const farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
@@ -2272,36 +2305,42 @@ function modalHtml(){
   if(m.type==='ev'){const e=m.data||{},lk=!!e.lock,per=e.id||e.periodo||e.allday!==undefined?perOf(e):'Dia Inteiro',tits=[...EVTIT(),...(e.title&&!EVTIT().includes(e.title)?[e.title]:[])];
     const ent=e.title==='Entourar',eLi=loteInfo(e);
     const fFarm=lk?fldHtml('Fazenda',`<input type="hidden" name="farm" value="${esc(e.farm)}"><input value="${esc(F(e.farm).name)}" readonly>`):fldHtml('Fazenda',`<select name="farm" required>${opts(FZC(e.farm).map(f=>[f.id,farmLbl(f)]),e.farm,FZC().length?'Selecione…':'Nenhum cliente ativo')}</select>`);
-    const fDate=fldHtml('Data',`<input name="date" type="date" value="${esc(e.date||today())}" required><div id="ev-hint" class="muted" style="font-size:12px;margin-top:4px">${evHint(e.farm,e.date||today())}</div>`);
-    const fPer=fldHtml('Período',`<select name="periodo">${opts(PERIODOS.map(x=>[x,x]),per)}</select>`);
+    const fDate=fldHtml('Data',`<input name="date" type="date" value="${esc(e.date||today())}" required>`);
+    const fPer=fldHtml('Período',evSeg('periodo',PERIODOS.map(x=>[x,x==='Dia Inteiro'?'Dia todo':x]),per));
     const fTit=fldHtml('Procedimento',`<select name="title" required>${opts(tits.map(x=>[x,svn(x)]),e.title,'Selecione…')}</select>`);
-    const fLote=lk?fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(eLi.lote||''))}" readonly>`):fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(eLi.lote||''))}" autocomplete="off">`);
+    const fLote=lk?fldHtml('Lote',`<input name="lote" value="${esc(loteFmt(eLi.lote||''))}" readonly>`):fldHtml('Lote',`<input name="lote" list="ev-dl" value="${esc(loteFmt(eLi.lote||''))}" autocomplete="off"><datalist id="ev-dl">${evLotesDl(e.farm)}</datalist>`);
     const fTot=lk?fldHtml('Total',`<input name="total" value="${e.total??''}" readonly>`):fldHtml('Total',`<input name="total" type="number" min="0" step="1" inputmode="numeric" value="${e.total??''}">`);
     const fCat=lk?fldHtml('Categoria',`<input name="cat" value="${esc(e.cat||'')}" readonly>`):fldHtml('Categoria',`<select name="cat">${opts(EVCATS.map(x=>[x,x]),e.cat||'','')}</select>`);
-    const fIatf=fldHtml('IATF',`<select name="rodada">${opts([[1,'IATF 1'],[2,'IATF 2'],[3,'IATF 3']],eLi.rodada||1)}</select>`);
+    const fIatf=fldHtml('IATF',evSeg('rodada',[[1,'1'],[2,'2'],[3,'3']],eLi.rodada||1));
     const profSel=ent?[]:(e.tecs||[]);
-    const teamFirst=evTeamNames(e.team);
-    const diaSel=ent?[]:(S.diaristas||[]).filter(d=>teamFirst.includes(nrm(firstName(d.name))));
-    const fProf=fldHtml('Profissional',`<details class="msel ev-prof"${ent?' data-dis="1"':''}><summary>${ent?'Entourar não tem Profissional':(profSel.length?esc(evJoin(profSel.map(firstName))):'Selecione…')}</summary><div class="msel-pop">${profNames(profSel).map(t=>`<label><input type="checkbox" name="tecs" value="${t}"${ent?' disabled':profSel.includes(t)?' checked':''}> ${esc(firstName(t))}</label>`).join('')}</div></details>`);
-    const fTec=fldHtml('Técnico',(S.diaristas||[]).length?`<details class="msel ev-tec"${ent?' data-dis="1"':''}><summary>${ent?'Entourar não tem Técnico':(diaSel.length?esc(evJoin(diaSel.map(d=>firstName(d.name)))):'Selecione…')}</summary><div class="msel-pop">${S.diaristas.map(d=>`<label><input type="checkbox" name="hlp" value="${esc(d.name)}"${ent?' disabled':diaSel.includes(d)?' checked':''}> ${esc(firstName(d.name))}</label>`).join('')}</div></details>`:`<div class="muted" style="font-size:13px">Nenhum técnico cadastrado em Configurações.</div>`)
-      +`<input type="hidden" name="team" value="${esc(ent?'':evTeamIni(e))}">`;
-    const fEquipe=fldHtml('Equipe',`<div class="eq-view" id="ev-eqv">Vai:&nbsp;<b>${esc(evTeamIni(e)||'Ninguém selecionado')}</b></div>`);
-    const fObs=fldHtml('Observação',`<textarea name="desc" rows="4" style="min-height:96px;resize:vertical">${esc(e.desc||'')}</textarea>`);
+    const profN=profSel.map(x=>nrm(firstName(x)));
+    const junto=ent?[]:[...new Set(String(e.team||'').split(/\s*(?:,|;|\/|\+)\s*|\s+e\s+/i).map(firstName).filter(Boolean))].filter(x=>!profN.includes(nrm(x)));
+    const dNomes=(S.diaristas||[]).map(d=>firstName(d.name)),juntoOp=[...dNomes,...junto.filter(x=>!dNomes.some(y=>nrm(y)===nrm(x)))];
+    const emJunto=x=>junto.some(y=>nrm(y)===nrm(x));
+    const fProf=fldHtml('Profissional',`<details class="msel ev-prof"${ent?' data-dis="1"':''}><summary>${ent?'Entourar não tem Profissional':evProfSum(profSel)}</summary><div class="msel-pop">${profNames(profSel).map(t=>`<label><input type="checkbox" name="tecs" value="${t}"${ent?' disabled':profSel.includes(t)?' checked':''}> ${esc(firstName(t))}</label>`).join('')}</div></details>`);
+    const fTec=fldHtml('Vai junto',`<details class="msel ev-tec"${ent?' data-dis="1"':''}><summary>${ent?'Entourar não tem equipe':(junto.length?esc(evJoin(junto)):'Ninguém')}</summary><div class="msel-pop">${juntoOp.map(n=>`<label${profN.includes(nrm(n))?' hidden':''}><input type="checkbox" name="hlp" value="${esc(n)}"${ent?' disabled':emJunto(n)?' checked':''}> ${esc(n)}</label>`).join('')||'<div class="muted" style="padding:8px 10px;font-size:13px">Nenhum técnico cadastrado em Configurações.</div>'}</div></details><input type="hidden" name="team" value="${esc(ent?'':evTeamIni(e))}">`);
+    const cmp=!!(e.id||lk||m.cmp||e.title);
+    if(cmp)m.cmp=true;
+    const fObs=fldHtml('Observação',`<textarea name="desc" rows="3" style="min-height:70px;resize:vertical">${esc(e.desc||'')}</textarea>`);
     body=`<form data-form="ev" data-id="${e.id||''}" class="drf" novalidate>
     <div class="drh"><h3>${e.id?'EDITAR AGENDAMENTO':'NOVO AGENDAMENTO'}</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
     <div class="drb">${err}
     <div class="form">${fFarm}</div>
-    <div class="form c2" style="margin-top:10px">${fDate}${fPer}</div>
+    <div class="form ev-g" style="margin-top:12px">${fDate}${fPer}</div>
+    <div id="ev-hint" class="ev-nt">${esc(evDtTxt(e.date||today(),m.base,m.baseL))}</div>
     <div class="drs"></div>
-    <div class="form dr3">${fTit}${fLote}${fTot}</div>
-    <div class="form c2" style="margin-top:10px">${fCat}${fIatf}</div>
-    <div class="form" style="margin-top:10px">${fProf}</div>
-    <div class="form" style="margin-top:10px">${fTec}</div>
-    <div class="form" style="margin-top:10px">${fEquipe}</div>
+    ${e.id||lk?'':`<div id="ev-pend"${cmp?' hidden':''}>${evPendHtml(e.farm)}</div>`}
+    <div id="ev-cmp"${cmp?'':' hidden'}>
+    ${e.id||lk?'':`<button type="button" id="ev-volta" data-a="evVolta"${cmp?'':' hidden'}>← Serviços pendentes</button>`}
+    <div class="form">${fTit}</div>
+    <div class="form c2" style="margin-top:12px">${fLote}${fTot}</div>
+    <div class="form c2" style="margin-top:12px">${fCat}${fIatf}</div>
+    <div class="drs"></div>
+    <div class="form c2">${fProf}${fTec}</div>
     <div class="drs"></div>
     <div class="form">${fObs}</div>
-    </div>
-    <div class="mf">${e.id?`<button class="btn dng" type="button" data-a="agDel" data-v="${e.id}" style="margin-right:auto">Excluir</button>`:''}${e.id&&(e.title==='IM'||e.title==='AV + IM'||e.title==='RES'||e.title==='RES Precoce')?`<button class="btn" type="button" data-a="agProto" data-v="${e.id}">Protocolo</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Confirmar</button></div></form>`}
+    </div></div>
+    <div class="mf">${e.id?`<button class="btn dng" type="button" data-a="agDel" data-v="${e.id}" style="margin-right:auto">Excluir</button>`:''}${e.id&&(e.title==='IM'||e.title==='AV + IM'||e.title==='RES'||e.title==='RES Precoce')?`<button class="btn" type="button" data-a="agProto" data-v="${e.id}">Protocolo</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit" id="ev-ok"${cmp?'':' disabled'}>Confirmar</button></div></form>`}
   if(m.type==='agfil'){const f=ui.ag.f;
     body=`<h3>Filtrar Calendário</h3><form data-form="agfil" novalidate><div class="form">
     ${fldHtml('Profissional',`<select name="tec"${ui.ag.farms.length?' disabled':''}>${opts(profNames(ui.ag.tecs).map(x=>[x,firstName(x)]),ui.ag.farms.length?'':(ui.ag.tecs[0]||''),'Todos')}</select>`)}
@@ -3860,8 +3899,11 @@ document.addEventListener('click',e=>{
    case 'agPrev':case 'agNext':{const k=a==='agNext'?1:-1,vw=ui.ag.view;
      if(vw==='month'){const d=Dt(ui.ag.date);d.setDate(1);d.setMonth(d.getMonth()+k);ui.ag.date=isoD(d)}else if(vw==='list'&&(ui.ag.lf||ui.ag.lt)){const [a,n]=agRange();ui.ag.lf=addDays(a,k*n);ui.ag.lt=addDays(a,k*n+n-1)}else ui.ag.date=addDays(ui.ag.date,k*(vw==='day'?1:vw==='week'?7:vw==='list'?60:30));render();break}
    case 'agGoDay':ui.ag.date=v;ui.ag.view='week';render();break;
-   case 'agNew':{const [d,h]=String(v).split('|');const H=h===undefined?null:+h;
-     ui.modal={type:'ev',data:{date:d,periodo:H===null?'Dia Inteiro':(H<12?'Manhã':'Tarde'),...(ui.ag.tecs.length===1?{tecs:[ui.ag.tecs[0]]}:{})}};render();break}
+   case 'evPick':evPick(+v);break;
+   case 'evManual':evShow(true);evSync(evForm());break;
+   case 'evVolta':evShow(false);break;
+   case 'agNew':{const [d,h]=String(v).split('|');const H=h===undefined||h==='c'?null:+h;
+     ui.modal={type:'ev',dia:h!=='c',data:{date:d,...(ui.ag.farms.length===1?{farm:ui.ag.farms[0]}:{}),periodo:H===null?'Dia Inteiro':(H<12?'Manhã':'Tarde'),...(ui.ag.tecs.length===1?{tecs:[ui.ag.tecs[0]]}:{})}};render();break}
    case 'agProto':{const x=S.eventos.find(q=>q.id===v);if(!x)break;ui.modal={type:'evproto',ev:{...x},sel:{prot:'',niatf:''}};render();break}
    case 'agSel':{const s=new Set(ui.ag.sel||[]);s.has(v)?s.delete(v):s.add(v);ui.ag.sel=[...s];render();break}
    case 'agSelAll':{const n=(ui.ag.sel||[]).filter(id=>S.eventos_lixo.some(e=>e.id===id)).length;ui.ag.sel=n===S.eventos_lixo.length?[]:S.eventos_lixo.map(e=>e.id);render();break}
@@ -4120,12 +4162,12 @@ document.addEventListener('change',e=>{const t=e.target;if(t.name==='title'&&t.f
   f.querySelectorAll('input[name=tecs]').forEach(c=>{c.disabled=en;if(en)c.checked=false});
   f.querySelectorAll('input[name=hlp]').forEach(c=>{c.disabled=en;if(en)c.checked=false});
   if(pd){pd.open=false;const ps=pd.querySelector('summary');if(ps)ps.textContent=en?'Entourar não tem Profissional':'Selecione…'}
-  if(td){td.open=false;const ts=td.querySelector('summary');if(ts)ts.textContent=en?'Entourar não tem Técnico':'Selecione…'}
+  if(td){td.open=false;const ts=td.querySelector('summary');if(ts)ts.textContent=en?'Entourar não tem equipe':'Ninguém'}
   if(tm)tm.value=en?'':evTeamCalc([...f.querySelectorAll('input[name=tecs]:checked')].map(x=>x.value),[...f.querySelectorAll('input[name=hlp]:checked')].map(x=>x.value),'');
   const eq=document.getElementById('ev-eqv');if(eq)eq.innerHTML='Vai:&nbsp;<b>'+esc(en?'Entourar não tem Equipe':(tm.value||'Ninguém selecionado'))+'</b>'}if(t.dataset&&t.dataset.dimp&&ui.modal&&ui.modal.type==='diaimp'){ui.modal[t.dataset.dimp]=t.value;const L=diaProp(ui.modal.from,ui.modal.to,ui.modal.tec);ui.modal.sel=L.filter(x=>!x.exists).map(x=>x.key);render();return}if((t.name==='tecs'||t.name==='hlp')&&t.form&&t.form.dataset.form==='ev'){const f=t.form,tc2=[...f.querySelectorAll('input[name=tecs]:checked')].map(x=>x.value),hp=[...f.querySelectorAll('input[name=hlp]:checked')].map(x=>x.value);f.elements['team'].value=evTeamCalc(tc2,hp,'');
   const ps=f.querySelector('.ev-prof>summary');if(ps)ps.textContent=tc2.length?evJoin(tc2.map(firstName)):'Selecione…';
-  const ts=f.querySelector('.ev-tec>summary');if(ts)ts.textContent=hp.length?evJoin(hp.map(firstName)):'Selecione…';
-  const eq=document.getElementById('ev-eqv');if(eq)eq.innerHTML='Vai:&nbsp;<b>'+esc(f.elements['team'].value||'Ninguém selecionado')+'</b>'}if(t.name==='title'&&t.form&&t.form.dataset.form==='ev'){const c=t.form.elements['cat'];if(c){if(t.value==='Andrológico')c.value='Touros';else if(c.value==='Touros'){c.value=''}}}if((t.name==='farm'||t.name==='date')&&t.form&&t.form.dataset.form==='ev'){const o=document.getElementById('ev-hint');if(o)o.innerHTML=evHint(t.form.elements['farm'].value,t.form.elements['date'].value)}if(false&&t.name==='farm'&&t.form&&t.form.dataset.form==='ev'){const lo=t.form.elements['lote'];lo.innerHTML=evLoteSel(t.value,'');lo.value='';
+  const ts=f.querySelector('.ev-tec>summary');if(ts)ts.textContent=hp.length?evJoin(hp.map(firstName)):'Ninguém';
+  const eq=document.getElementById('ev-eqv');if(eq)eq.innerHTML='Vai:&nbsp;<b>'+esc(f.elements['team'].value||'Ninguém selecionado')+'</b>'}if(t.name==='title'&&t.form&&t.form.dataset.form==='ev'){const c=t.form.elements['cat'];if(c){if(t.value==='Andrológico')c.value='Touros';else if(c.value==='Touros'){c.value=''}}}if(false&&t.name==='farm'&&t.form&&t.form.dataset.form==='ev'){const lo=t.form.elements['lote'];lo.innerHTML=evLoteSel(t.value,'');lo.value='';
   {
     const pend=S.lotes.find(l=>l.farm===t.value&&l.status!=='Agendado'&&String(l.name).toUpperCase()===(lo.options[1]||{}).value);
     if(pend){lo.value=String(pend.name).toUpperCase();lo.dataset.auto='1';evLoteFill(t.form)}
