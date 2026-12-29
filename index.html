@@ -1779,7 +1779,7 @@ function progPendentes(raw){
   const porFarm={};
   const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
   S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
-    add(l.farm,{proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:''});
+    add(l.farm,{proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:'',...(l.end?{prev:addDays(l.end,30),prevL:'Implante previsto'}:{})});
   });
   const ult={};
   S.lancs.forEach(x=>{const c=ult[x.lote];if(!c||Number(x.etapa)>Number(c.etapa))ult[x.lote]=x});
@@ -1793,11 +1793,11 @@ function progPendentes(raw){
     const maxR=Number(lt.maxIatf)||3;
     if(lt.diag!==false||etapa>=maxR){ // normalmente faz diagnóstico, OU é a última rodada permitida (sempre precisa diagnosticar, mesmo pulando nas anteriores)
       if(jaAgendado('DG',etapa))return;
-      add(est.farm,{proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Diagnóstico previsto ${dt(addDays(l.ia,30))}`});
+      add(est.farm,{proc:'Diagnóstico',ord:2,cor:'#8b5cf6',txt:`Diagnóstico - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,30),prevL:'Diagnóstico previsto'});
     }else{
       if(jaAgendado('RES',etapa+1)||jaAgendado('RES Precoce',etapa+1))return;
-      if(lt.resPre){add(est.farm,{proc:'Ressincronização Precoce',ord:1,cor:'#c2410c',txt:`Ressincronização Precoce - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Implante previsto ${dt(addDays(l.ia,DIAS_PRE))}`});return}
-      add(est.farm,{proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)} · Implante previsto ${dt(addDays(l.ia,30))}`});
+      if(lt.resPre){add(est.farm,{proc:'Ressincronização Precoce',ord:1,cor:'#c2410c',txt:`Ressincronização Precoce - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,DIAS_PRE),prevL:'Implante previsto'});return}
+      add(est.farm,{proc:'Ressincronização',ord:1,cor:'#e8912d',txt:`Ressincronização - Lote ${loteFmt(loteSemPrefixo(lt.name))} - ${fmt(qtdRod)} ${l.cat||lt.category||''} (IATF ${etapa})`,ref:`Última IA ${dt(l.ia)}`,prev:addDays(l.ia,30),prevL:'Implante previsto'});
     }
   });
   if(raw)return porFarm;
@@ -1807,18 +1807,26 @@ function progPendentes(raw){
     if(it.length)out[fid]=it});
   return out;
 }
+// data prevista do serviço; passou da data e ainda não foi agendado = atrasado (vermelho)
+const progAtraso=it=>it.prev&&it.prev<today()?Math.round((Dt(today())-Dt(it.prev))/864e5):0;
+const progPrev=(it,cor)=>{if(!it.prev)return '';const n=progAtraso(it),t=`${it.prevL} ${dt(it.prev)}`;return n?`<b style="color:${cor};-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(t)} · Atrasado ${fmt(n)} ${n===1?'dia':'dias'}</b>`:esc(t)};
+const progRef=(it,cor)=>[it.ref?esc(it.ref):'',progPrev(it,cor)].filter(Boolean).join(' · ');
+// lista usada na tela e na impressão, para as duas ficarem iguais
+function progLista(data,farmIds,total){
+  return `${total?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:2px 2px 4px;font-size:13.5px"><b>Total: ${fmt(total)} ${total===1?'serviço':'serviços'}</b>${(()=>{const c={};farmIds.forEach(f=>data[f].forEach(x=>{c[x.proc]=(c[x.proc]||0)+1}));return Object.keys(c).map(k=>`<span class="muted">${esc(k)}: ${fmt(c[k])}</span>`).join('')})()}<span class="muted">${fmt(farmIds.length)} ${farmIds.length===1?'fazenda':'fazendas'}</span>${(()=>{const n=farmIds.reduce((a,f)=>a+data[f].filter(progAtraso).length,0);return n?`<b style="color:#c62828">${fmt(n)} ${n===1?'atrasado':'atrasados'}</b>`:''})()}</div>`:''}
+  <div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
+    const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
+    return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px;break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(farmLbl(F(fid)))} <span style="font-weight:400;font-size:12.5px;opacity:.8">· ${fmt(items.length)}</span></div>
+    ${items.map(it=>`<div class="ini-row" style="break-inside:avoid"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact"></i><div><b>${esc(it.txt)}</b>${it.ref||it.prev?`<small>${progRef(it,'#c62828')}</small>`:''}</div></div></div>`).join('')}`;
+  }).join(''):empty('Nada pendente no momento.')}</div>`;
+}
 function vProgramacao(){
   const data=progPendentes();
   const farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
   const total=farmIds.reduce((a,f)=>a+data[f].length,0);
   const fz=Object.keys(progPendentes(true)).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'}));
   return `<div class="filters" style="margin-bottom:8px">${fldHtml('Fazenda',`<select data-lf="pfarm">${opts(fz.map(x=>[x,farmLbl(F(x))]),ui.lf.pfarm||'','Todas')}</select>`)}${fldHtml('Procedimento',`<select data-lf="pproc">${opts(['Implante','Avaliação + Implante','Ressincronização','Ressincronização Precoce','Diagnóstico','Diagnóstico Final','Andrológico'].map(x=>[x,x]),ui.lf.pproc||'','Todos')}</select>`)}${pqBox('pg')}</div>
-  ${total?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:2px 2px 4px;font-size:13.5px"><b>Total: ${fmt(total)} ${total===1?'serviço':'serviços'}</b>${(()=>{const c={};farmIds.forEach(f=>data[f].forEach(x=>{c[x.proc]=(c[x.proc]||0)+1}));return Object.keys(c).map(k=>`<span class="muted">${esc(k)}: ${fmt(c[k])}</span>`).join('')})()}<span class="muted">${fmt(farmIds.length)} ${farmIds.length===1?'fazenda':'fazendas'}</span></div>`:''}
-  <div style="padding:4px 2px 2px">${farmIds.length?farmIds.map(fid=>{
-    const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-    return `<div style="font-weight:700;font-size:15px;background:#12285a;color:#fff;padding:8px 10px;border-radius:3px;margin:12px 0 6px">${esc(farmLbl(F(fid)))} <span style="font-weight:400;font-size:12.5px;opacity:.8">· ${fmt(items.length)}</span></div>
-    ${items.map(it=>`<div class="ini-row"><div style="display:flex;gap:10px;align-items:flex-start"><i style="width:9px;height:9px;border-radius:50%;background:${it.cor};margin-top:6px;flex:none"></i><div><b>${esc(it.txt)}</b>${it.ref?`<small>${esc(it.ref)}</small>`:''}</div></div></div>`).join('')}`;
-  }).join(''):empty('Nada pendente no momento.')}</div>`;
+${progLista(data,farmIds,total)}`;
 }
 function iatfChart(done){
   const t=Dt(today()),y0=t.getMonth()>=7?t.getFullYear():t.getFullYear()-1,ms=[];
@@ -2444,9 +2452,7 @@ function modalHtml(){
     const data=progPendentes(),farmIds=Object.keys(data).sort((a,b)=>farmLbl(F(a)).localeCompare(farmLbl(F(b)),'pt-BR',{sensitivity:'base'})),total=farmIds.reduce((a,x)=>a+data[x].length,0);
     body=`<h3>Programação de Serviços</h3>
     <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Programação de Serviços</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
-    <div class="paper-b"><p style="margin:0 0 10px"><b>Total:</b> ${total} ${total===1?'serviço':'serviços'} pendente${total===1?'':'s'}</p>
-    ${farmIds.length?farmIds.map(fid=>{const items=[...data[fid]].sort((a,b)=>a.ord-b.ord||a.txt.localeCompare(b.txt,'pt-BR'));
-      return `<div style="background:#12285a;color:#fff;font-weight:700;padding:6px 10px;margin:14px 0 6px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(farmLbl(F(fid)))}</div><table class="prog-tbl" style="margin-bottom:10px"><tbody>${items.map(it=>`<tr><td><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#000;margin-right:8px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact"></span>${esc(it.txt)}</td><td style="white-space:nowrap;text-align:right;color:#444">${esc(it.ref||'')}</td></tr>`).join('')}</tbody></table>`}).join(''):'<p>Nenhum serviço pendente no momento.</p>'}
+    <div class="paper-b">${progLista(data,farmIds,total)}
     </div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
