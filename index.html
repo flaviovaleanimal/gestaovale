@@ -1254,12 +1254,12 @@ function agAfter(){const z=document.querySelector('.ca-fz');if(z&&ui.agFzST)z.sc
 // o mês cresce conforme os eventos (nada fica escondido); quando sobra espaço, ocupa a altura da tela
 function agFit(){const m=document.querySelector('.ca-m,.ca-w');if(!m)return;m.classList.toggle('lt',ui.ag.farms.length!==1&&agModo()==='lote');const A=document.getElementById('app');['--ch','--cg','--cf','--cn'].forEach(k=>m.style.removeProperty(k));m.classList.remove('aj');if(agMob()){m.style.minHeight='';return}
   const H=innerHeight-m.getBoundingClientRect().top-(A?A.scrollTop:0)-(ui.agFull?16:24);m.style.minHeight=Math.max(380,H)+'px';
-  if(!m.classList.contains('ca-m')||m.classList.contains('lt'))return;
+  if(!m.classList.contains('ca-m'))return;
   // mês inteiro na tela: reparte a altura pela semana mais cheia; se a letra ficaria pequena demais, os dias cheios ganham "+N mais"
   m.querySelectorAll('.ca-mais').forEach(b=>b.remove());const D=[...m.querySelectorAll('.ag-day')].map(d=>[...d.querySelectorAll('.ca-c')]),R=[];D.forEach((L,i)=>{const k=i/7|0;L.forEach(c=>c.style.display='');R[k]=Math.max(R[k]||0,L.length)});
   const wd=m.querySelector('.ag-wd'),liv=H-(wd?wd.offsetHeight:24)-4,soma=()=>R.reduce((a,b)=>a+b,0);if(!soma())return;
   const cab=liv/R.length<110?18:22,util=liv-R.length*(cab+5),MIN=16;while(soma()*MIN>util){const x=Math.max(...R);if(x<=2)return;R[R.lastIndexOf(x)]--}
-  D.forEach((L,i)=>{const n=R[i/7|0];if(L.length<=n)return;const F=L.slice(n-1);F.forEach(c=>c.style.display='none');const b=document.createElement('button');b.type='button';b.className='ca-mais';b.dataset.a='agGrp';b.dataset.v=L[0].closest('.ag-day').dataset.v;b.dataset.ids=F.map(c=>c.dataset.ids||c.dataset.v).join(',');b.textContent='+'+F.length+' mais';F[F.length-1].after(b)});
+  D.forEach((L,i)=>{const n=R[i/7|0];if(L.length<=n)return;const F=L.slice(n-1);F.forEach(c=>c.style.display='none');const b=document.createElement('button');b.type='button';b.className='ca-mais';b.dataset.a='agGrp';b.dataset.v=L[0].closest('.ag-day').dataset.v;b.dataset.ids=L.map(c=>c.dataset.ids||c.dataset.v).join(',');b.textContent='+'+F.length+' mais';F[F.length-1].after(b)});
   const g=util/soma(),gap=g<18?1:2,ch=Math.min(ui.agFull?24:20,Math.floor(g-gap));
   m.classList.add('aj');m.style.setProperty('--ch',ch+'px');m.style.setProperty('--cg',gap+'px');m.style.setProperty('--cn',cab+'px');m.style.setProperty('--cf',Math.max(10.5,Math.min(13,ch*.62))+'px')}
 /* ===== TAREFAS (quadro estilo Trello) ===== */
