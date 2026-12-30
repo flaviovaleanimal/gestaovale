@@ -1810,6 +1810,21 @@ const nLote=v=>nrm(loteSemPrefixo(v));
 // o nome do lote se repete a cada ciclo (VP04 de setembro x VP04 de novembro), então eventos antigos (DG, IA...) não podem esconder o lote novo.
 const loteTemEvIM=l=>S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind));
 const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||loteTemEvIM(l);
+// Excluiu (ou trocou de lote) o Implante no Calendário: o lote volta para "Aberto" e reaparece na Programação de Serviços.
+// O lançamento da IATF 1 criado junto com o Implante, se ainda estiver sem números, sai com ele e vai guardado no evento da Lixeira.
+const lancVazio=x=>['impl','ret','ins','diag','pren'].every(k=>x[k]===undefined||x[k]===''||x[k]===null);
+function loteReabre(evs){let n=0;evs.filter(e=>(e.title==='IM'||e.title==='AV + IM')&&e.lote).forEach(e=>{
+  const b=v=>loteBase(loteSemPrefixo(v)),C=S.lotes.filter(l=>l.farm===e.farm&&l.status==='Agendado'&&b(l.name)===b(e.lote)&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind));
+  const nota=l=>(nLote(l.name)===nLote(e.lote)?2:0)+(l.category===e.cat?1:0),l=C.sort((x,y)=>nota(y)-nota(x)||(y.start||'').localeCompare(x.start||''))[0];if(!l)return;
+  const ini=l.start?addDays(l.start,-30):(l.ind||'');
+  if(S.eventos.some(q=>q.farm===l.farm&&(q.title==='IM'||q.title==='AV + IM')&&q.lote&&b(q.lote)===b(l.name)&&(q.date||'')>=(ini||addDays(e.date,-30))))return;
+  const L=S.lancs.filter(x=>x.lote===l.id);
+  if(L.some(x=>!(Number(x.etapa)===1&&x.im===e.date&&lancVazio(x))))return;
+  if(L.length){const z=S.eventos_lixo.find(q=>q.id===e.id);if(z)z.lanc=L.map(x=>({...x}));S.lancs=S.lancs.filter(x=>x.lote!==l.id)}
+  l.status='Aberto';n++});return n}
+const loteReabreMsg=n=>n?(n>1?` ${n} lotes voltaram`:' O lote voltou')+' para a Programação de Serviços.':'';
+// evento que sai da Lixeira devolve também o lançamento guardado
+const evVolta=x=>{const r={...x};delete r.deletedAt;delete r.lanc;(x.lanc||[]).forEach(a=>{if(!S.lancs.some(q=>q.id===a.id||(q.est===a.est&&q.lote===a.lote&&Number(q.etapa)===Number(a.etapa))))S.lancs.push({...a})});return r};
 // Lote em aberto que já tem Implante agendado no Calendário passa sozinho para "Agendado".
 function syncLotes(){if(dbState!=='ok')return;let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
 // Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
@@ -3963,7 +3978,7 @@ document.addEventListener('click',e=>{
      ui.modal={type:'ev',dia:h!=='c',data:{date:d,...(ui.ag.farms.length===1?{farm:ui.ag.farms[0]}:{}),periodo:H===null?'Dia Inteiro':(H<12?'Manhã':'Tarde'),...(ui.ag.tecs.length===1?{tecs:[ui.ag.tecs[0]]}:{})}};render();break}
    case 'agSel':{const s=new Set(ui.ag.sel||[]);s.has(v)?s.delete(v):s.add(v);ui.ag.sel=[...s];render();break}
    case 'agSelAll':{const n=(ui.ag.sel||[]).filter(id=>S.eventos_lixo.some(e=>e.id===id)).length;ui.ag.sel=n===S.eventos_lixo.length?[]:S.eventos_lixo.map(e=>e.id);render();break}
-   case 'agRestoreSel':{const ids=ui.ag.sel||[],L=S.eventos_lixo.filter(e=>ids.includes(e.id));if(!L.length)break;L.forEach(x=>{const r={...x};delete r.deletedAt;S.eventos.push(r)});S.eventos_lixo=S.eventos_lixo.filter(e=>!ids.includes(e.id));ui.ag.sel=[];save();render();toast(L.length+' evento(s) restaurado(s).');break}
+   case 'agRestoreSel':{const ids=ui.ag.sel||[],L=S.eventos_lixo.filter(e=>ids.includes(e.id));if(!L.length)break;L.forEach(x=>S.eventos.push(evVolta(x)));S.eventos_lixo=S.eventos_lixo.filter(e=>!ids.includes(e.id));ui.ag.sel=[];save();render();toast(L.length+' evento(s) restaurado(s).');break}
    case 'agPurgeSel':{const ids=ui.ag.sel||[],n=S.eventos_lixo.filter(e=>ids.includes(e.id)).length;if(!n)break;ask(`Excluir definitivamente ${n} evento(s) selecionado(s)? Não dá para desfazer.`,()=>{S.eventos_lixo=S.eventos_lixo.filter(e=>!ids.includes(e.id));ui.ag.sel=[];done(n+' evento(s) excluído(s) definitivamente.')},{title:'Excluir definitivamente',ok:'Excluir definitivamente'});break}
    case 'diaImp':{const [a,b]=monthRange();ui.modal={type:'diaimp',from:a,to:b,tec:'',sel:[]};render();break}
    case 'diaPick':{const s=new Set(ui.modal.sel||[]);s.has(v)?s.delete(v):s.add(v);ui.modal.sel=[...s];render();break}
@@ -3999,8 +4014,8 @@ document.addEventListener('click',e=>{
    case 'agEdit':ui.modal={type:'ev',data:{...S.eventos.find(x=>x.id===v)}};render();break;
    case 'agDel':{const x=S.eventos.find(q=>q.id===v);if(!x)break;
      if(evRel(x).length){ui.modal={type:'agdelm',id:v};render();break}
-     ask(`Mover o evento "${x.title}" para a Lixeira? Você pode restaurar depois.`,()=>{S.eventos_lixo.push({...x,deletedAt:Date.now()});S.eventos=S.eventos.filter(q=>q.id!==v);done('Evento movido para a Lixeira.')},{title:'Mover para a Lixeira',ok:'Mover para a Lixeira'});break}
-   case 'agRestore':{const x=S.eventos_lixo.find(q=>q.id===v);if(!x)break;const r={...x};delete r.deletedAt;S.eventos.push(r);S.eventos_lixo=S.eventos_lixo.filter(q=>q.id!==v);ui.ag.date=r.date;save();render();toast('Evento restaurado.');break}
+     ask(`Mover o evento "${x.title}" para a Lixeira? Você pode restaurar depois.`,()=>{S.eventos_lixo.push({...x,deletedAt:Date.now()});S.eventos=S.eventos.filter(q=>q.id!==v);const nr=loteReabre([x]);done('Evento movido para a Lixeira.'+loteReabreMsg(nr))},{title:'Mover para a Lixeira',ok:'Mover para a Lixeira'});break}
+   case 'agRestore':{const x=S.eventos_lixo.find(q=>q.id===v);if(!x)break;const r=evVolta(x);S.eventos.push(r);S.eventos_lixo=S.eventos_lixo.filter(q=>q.id!==v);ui.ag.date=r.date;save();render();toast('Evento restaurado.');break}
    case 'agPurge':{const x=S.eventos_lixo.find(q=>q.id===v);if(!x)break;ask(`Excluir definitivamente o evento "${x.title}"? Não dá para desfazer.`,()=>{S.eventos_lixo=S.eventos_lixo.filter(q=>q.id!==v);done('Evento excluído definitivamente.')},{title:'Excluir definitivamente',ok:'Excluir definitivamente'});break}
    case 'finNew':ui.modal={type:'fin',kind:v,rows:[{date:today(),sit:'Aberta',qty:v==='diarias'?1:''}]};render();break;
    case 'finEdit':{ui.finMenu=null;const [k,id]=v.split(':');ui.modal={type:'fin',kind:k,editId:id,rows:[{...S[FIN[k].col].find(x=>x.id===id)}]};render();break}
@@ -4491,7 +4506,7 @@ document.addEventListener('submit',e=>{
     const lt=(rec.title==='IM'||rec.title==='AV + IM')?S.lotes.find(l=>l.farm===rec.farm&&l.status!=='Agendado'&&nLote(l.name)===nLote(rec.lote)):null;
     if(lt)lt.status='Agendado';
     const msg='Evento salvo.'+ajuste+(lt?` O lote ${lt.name} foi marcado como Agendado.`:'');
-    if(id){Object.assign(S.eventos.find(x=>x.id===id),rec);return done(msg)}
+    if(id){const ev0=S.eventos.find(x=>x.id===id),ant={...ev0};Object.assign(ev0,rec);const nr=ant.farm!==rec.farm||nLote(ant.lote)!==nLote(rec.lote)||ant.title!==rec.title?loteReabre([ant]):0;return done(msg+loteReabreMsg(nr))}
     const ne={id:nid('e'),...rec};S.eventos.push(ne);
     if(rec.title==='IM'||rec.title==='AV + IM'||rec.title==='RES'||rec.title==='RES Precoce'){save();ui.modal={type:'evproto',ev:ne,sel:{prot:'',niatf:''}};render();toast(msg);return}
     return done(msg)}
@@ -4499,8 +4514,8 @@ document.addEventListener('submit',e=>{
   if(k==='agdelm'){
     const id=form.dataset.id,ids=[id,...[...form.querySelectorAll('input[name=rel]:checked')].map(c=>c.value)];
     const mv=S.eventos.filter(q=>ids.includes(q.id));
-    mv.forEach(q=>S.eventos_lixo.push({...q,deletedAt:Date.now()}));S.eventos=S.eventos.filter(q=>!ids.includes(q.id));
-    return done(mv.length>1?mv.length+' eventos movidos para a Lixeira.':'Evento movido para a Lixeira.')}
+    mv.forEach(q=>S.eventos_lixo.push({...q,deletedAt:Date.now()}));S.eventos=S.eventos.filter(q=>!ids.includes(q.id));const nr=loteReabre(mv);
+    return done((mv.length>1?mv.length+' eventos movidos para a Lixeira.':'Evento movido para a Lixeira.')+loteReabreMsg(nr))}
   if(k==='evproto'){
     const m0=ui.modal,ev=m0.ev,prot=Number(fd.prot)||0,n=Number(fd.niatf)||0;
     if(!n)return done();
@@ -4513,7 +4528,7 @@ document.addEventListener('submit',e=>{
     // cobrindo essa data, lança automaticamente na Estação (sem a quantidade implantada — isso o técnico preenche depois)
     let estMsg='';
     if((ev.rodada||1)===1){
-      const loteRec=S.lotes.find(l=>l.farm===ev.farm&&nrm(l.name)===nrm(ev.lote));
+      const loteRec=S.lotes.find(l=>l.farm===ev.farm&&nLote(l.name)===nLote(ev.lote));
       const est=S.estacoes.find(x=>x.farm===ev.farm&&x.start<=ev.date&&x.end>=ev.date);
       if(loteRec&&est){
         const r1=pl.filter(x=>x[2]===1),re1=(r1.find(x=>x[0]==='RE')||[])[1],ia1=(r1.find(x=>x[0]==='IA')||[])[1];
