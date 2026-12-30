@@ -1823,7 +1823,8 @@ const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=
 const nLote=v=>nrm(loteSemPrefixo(v));
 // Só conta como "já tem serviço" o evento de início (Implante / Avaliação + Implante) deste ciclo do lote:
 // o nome do lote se repete a cada ciclo (VP04 de setembro x VP04 de novembro), então eventos antigos (DG, IA...) não podem esconder o lote novo.
-const loteTemEvIM=l=>S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind));
+// l.reab = implantes excluídos deste lote: não contam mais, mesmo que outra tela aberta ainda não tenha recebido a exclusão
+const loteTemEvIM=l=>S.eventos.some(e=>!(l.reab||[]).includes(e.id)&&e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind));
 const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||loteTemEvIM(l);
 // Excluiu (ou trocou de lote) o Implante no Calendário: o lote volta para "Aberto" e reaparece na Programação de Serviços.
 // O lançamento da IATF 1 criado junto com o Implante, se ainda estiver sem números, sai com ele e vai guardado no evento da Lixeira.
@@ -1836,10 +1837,12 @@ function loteReabre(evs){let n=0;evs.filter(e=>(e.title==='IM'||e.title==='AV + 
   const L=S.lancs.filter(x=>x.lote===l.id);
   if(L.some(x=>!(Number(x.etapa)===1&&x.im===e.date&&lancVazio(x))))return;
   if(L.length){const z=S.eventos_lixo.find(q=>q.id===e.id);if(z)z.lanc=L.map(x=>({...x}));S.lancs=S.lancs.filter(x=>x.lote!==l.id)}
-  l.status='Aberto';n++});return n}
+  l.status='Aberto';l.reab=[...(l.reab||[]),e.id].slice(-10);n++});return n}
+// evento restaurado ou editado volta a contar para o lote
+const loteConta=id=>S.lotes.forEach(l=>{if((l.reab||[]).includes(id)){l.reab=l.reab.filter(x=>x!==id);if(!l.reab.length)delete l.reab}});
 const loteReabreMsg=n=>n?(n>1?` ${n} lotes voltaram`:' O lote voltou')+' para a Programação de Serviços.':'';
 // evento que sai da Lixeira devolve também o lançamento guardado
-const evVolta=x=>{const r={...x};delete r.deletedAt;delete r.lanc;(x.lanc||[]).forEach(a=>{if(!S.lancs.some(q=>q.id===a.id||(q.est===a.est&&q.lote===a.lote&&Number(q.etapa)===Number(a.etapa))))S.lancs.push({...a})});return r};
+const evVolta=x=>{loteConta(x.id);const r={...x};delete r.deletedAt;delete r.lanc;(x.lanc||[]).forEach(a=>{if(!S.lancs.some(q=>q.id===a.id||(q.est===a.est&&q.lote===a.lote&&Number(q.etapa)===Number(a.etapa))))S.lancs.push({...a})});return r};
 // Lote em aberto que já tem Implante agendado no Calendário passa sozinho para "Agendado".
 function syncLotes(){if(dbState!=='ok')return;let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
 // Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
@@ -4524,7 +4527,7 @@ document.addEventListener('submit',e=>{
     const lt=(rec.title==='IM'||rec.title==='AV + IM')?S.lotes.find(l=>l.farm===rec.farm&&l.status!=='Agendado'&&nLote(l.name)===nLote(rec.lote)):null;
     if(lt)lt.status='Agendado';
     const msg='Evento salvo.'+ajuste+(lt?` O lote ${lt.name} foi marcado como Agendado.`:'');
-    if(id){const ev0=S.eventos.find(x=>x.id===id),ant={...ev0};Object.assign(ev0,rec);const nr=ant.farm!==rec.farm||nLote(ant.lote)!==nLote(rec.lote)||ant.title!==rec.title?loteReabre([ant]):0;return done(msg+loteReabreMsg(nr))}
+    if(id){const ev0=S.eventos.find(x=>x.id===id),ant={...ev0};Object.assign(ev0,rec);loteConta(id);const nr=ant.farm!==rec.farm||nLote(ant.lote)!==nLote(rec.lote)||ant.title!==rec.title?loteReabre([ant]):0;return done(msg+loteReabreMsg(nr))}
     const ne={id:nid('e'),...rec};S.eventos.push(ne);
     if(rec.title==='IM'||rec.title==='AV + IM'||rec.title==='RES'||rec.title==='RES Precoce'){save();ui.modal={type:'evproto',ev:ne,sel:{prot:'',niatf:''}};render();toast(msg);return}
     return done(msg)}
