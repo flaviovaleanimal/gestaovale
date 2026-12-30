@@ -1808,7 +1808,7 @@ const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=
 const nLote=v=>nrm(loteSemPrefixo(v));
 // Só conta como "já tem serviço" o evento de início (Implante / Avaliação + Implante) deste ciclo do lote:
 // o nome do lote se repete a cada ciclo (VP04 de setembro x VP04 de novembro), então eventos antigos (DG, IA...) não podem esconder o lote novo.
-const loteTemEvIM=l=>S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30)));
+const loteTemEvIM=l=>S.eventos.some(e=>e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind));
 const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||loteTemEvIM(l);
 // Lote em aberto que já tem Implante agendado no Calendário passa sozinho para "Agendado".
 function syncLotes(){if(dbState!=='ok')return;let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
@@ -1820,7 +1820,7 @@ function progPendentes(raw){
   const porFarm={};
   const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
   S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
-    add(l.farm,{ag:{t:['IM','AV + IM'].includes(l.proc)?l.proc:'IM',lote:loteSemPrefixo(l.name),total:l.total,cat:l.category,rod:1,base:l.end||'',baseL:'última parição'},proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:'',...(l.end?{prev:addDays(l.end,30),prevL:'Implante previsto'}:{})});
+    add(l.farm,{ag:{t:['IM','AV + IM'].includes(l.proc)?l.proc:'IM',lote:loteSemPrefixo(l.name),total:l.total,cat:l.category,rod:1,base:l.end||l.ind||'',baseL:l.end?'última parição':'indução'},proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:l.ind?`Indução ${dt(l.ind)}`:'',...(l.end||l.ind?{prev:l.end?addDays(l.end,30):addDays(l.ind,DIAS_IND),prevL:'Implante previsto'}:{})});
   });
   const ult={};
   S.lancs.forEach(x=>{const c=ult[x.lote];if(!c||Number(x.etapa)>Number(c.etapa))ult[x.lote]=x});
@@ -1945,7 +1945,7 @@ function vInicio(){
    <div class="card"><div class="card-h"><h3>Manejos de hoje${hoje.length>10?` <small class="muted">(${hoje.length} · mostrando 10)</small>`:''}</h3><button class="btn sm" data-a="go" data-v="agenda">Abrir Calendário</button></div>
     ${hoje.length?hoje.slice(0,10).map(e=>`<button type="button" class="ini-ev" data-a="agEdit" data-v="${e.id}"><i style="background:${evCol(e)}"></i><span><b>${esc(evLabelIni(e))}</b><small>${esc([e.cat,e.total?fmt(e.total)+' Animais':''].filter(Boolean).join(' - '))}</small></span></button>`).join(''):empty('Nenhum evento para hoje.')}</div>
    <div class="card"><div class="card-h"><h3>Lotes para agendar serviço <small class="muted">(em aberto: ${abertos.length}${abertos.length>5?' · mostrando os 5 primeiros':''})</small></h3><button class="btn sm" data-a="go" data-v="i-lotes">Agendamentos</button></div>
-    ${abertos.length?abertos.slice(0,5).map(l=>`<div class="ini-row"><div><b>${esc(farmShort(l.farm)||F(l.farm).name)}</b> / ${esc(loteFmt(l.name))}<small>${fmt(l.total)} animais${l.category?' · '+esc(l.category):''}${l.start?' · parição '+dt(l.start)+' a '+dt(l.end):''}</small></div><span style="display:flex;gap:8px;align-items:center">${loteTemServico(l)?'<span class="muted" style="font-size:12px">✓ Com serviço</span>':'<span style="font-size:12px;font-weight:600">Falta agendar</span>'}<button class="btn sm ${loteTemServico(l)?'':'pri'}" data-a="iniAgendar" data-v="${l.id}">Agendar</button></span></div>`).join(''):empty('Nenhum lote em aberto.')}</div>
+    ${abertos.length?abertos.slice(0,5).map(l=>`<div class="ini-row"><div><b>${esc(farmShort(l.farm)||F(l.farm).name)}</b> / ${esc(loteFmt(l.name))}<small>${fmt(l.total)} animais${l.category?' · '+esc(l.category):''}${l.start?' · parição '+dt(l.start)+' a '+dt(l.end):l.ind?' · indução '+dt(l.ind):''}</small></div><span style="display:flex;gap:8px;align-items:center">${loteTemServico(l)?'<span class="muted" style="font-size:12px">✓ Com serviço</span>':'<span style="font-size:12px;font-weight:600">Falta agendar</span>'}<button class="btn sm ${loteTemServico(l)?'':'pri'}" data-a="iniAgendar" data-v="${l.id}">Agendar</button></span></div>`).join(''):empty('Nenhum lote em aberto.')}</div>
   </div>`}
 const relDh=(t1,t2)=>{const d=new Date(t1),wd=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''),full=d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}),hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   return `${wd}, ${full} · ${hm(t1)}${t2&&t2!==t1?' às '+hm(t2):''}`};
@@ -2521,7 +2521,7 @@ function modalHtml(){
     body=`<h3>Agendamentos</h3>
     <div class="paper"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>Agendamentos</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
     <div class="paper-b"><p style="margin:0 0 10px"><b>Filtros:</b> ${esc(flt)} &nbsp; <b>Lotes:</b> ${list.length}</p>
-    ${list.length?`<table><thead><tr><th>Fazenda</th><th>Lote</th><th class="num">Total</th><th>Categoria</th><th>Carimbo</th><th>Início Parição</th><th>Final Parição</th><th>Status</th></tr></thead><tbody>${list.map(l=>`<tr><td>${esc(F(l.farm).name)}</td><td>${esc(l.name)}</td><td class="num">${fmt(l.total)}</td><td>${esc(l.category||'—')}</td><td>${esc(l.carimbo||'—')}</td><td>${dt(l.start)||'—'}</td><td>${dt(l.end)||'—'}</td><td>${esc(l.status)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total de animais</td><td class="num">${fmt(tot)}</td><td colspan="5"></td></tr></tfoot></table>`:'<p>Nenhum lote encontrado.</p>'}</div></div>
+    ${list.length?`<table><thead><tr><th>Fazenda</th><th>Lote</th><th class="num">Total</th><th>Categoria</th><th>Carimbo</th><th>Início Parição</th><th>Final Parição</th><th>Status</th></tr></thead><tbody>${list.map(l=>`<tr><td>${esc(F(l.farm).name)}</td><td>${esc(l.name)}</td><td class="num">${fmt(l.total)}</td><td>${esc(l.category||'—')}</td><td>${esc(l.carimbo||'—')}</td>${l.ind?`<td colspan="2">Indução ${dt(l.ind)}</td>`:`<td>${dt(l.start)||'—'}</td><td>${dt(l.end)||'—'}</td>`}<td>${esc(l.status)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total de animais</td><td class="num">${fmt(tot)}</td><td colspan="5"></td></tr></tfoot></table>`:'<p>Nenhum lote encontrado.</p>'}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia da lista para impressão, respeitando os filtros escolhidos.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='progpdf'){
@@ -3106,6 +3106,8 @@ function pSaidaFields(){
 /* ---------- serviços da iatf ---------- */
 const LCAT=NCATS;
 const LPAR=['Vacas Primíparas','Vacas Secundíparas','Vacas Multíparas'];
+// Novilhas não têm parição: usam a data da Indução (l.ind), que também prevê o Implante
+const LIND=c=>/^Novilhas/.test(c||''),DIAS_IND=24;
 const ITIT={'i-painel':'Painel','i-lotes':'Agendamentos','i-fichas':'Ficha Saída','i-ordens':'Ordens','i-estacao':'Estação de Monta','i-fdl':'Fichas'};
 const ititle=()=>ui.tab==='i-painel'?'Serviços':(ui.tab==='i-fichas'?'Estoque':'Serviços')+' › '+ITIT[ui.tab];
 function vEmBreve(){
@@ -3169,7 +3171,7 @@ function vEstLanc(){
    <td><div style="position:relative"><button type="button" class="ngd-dots" data-a="lnDm" data-v="${l.id}" aria-label="Mais opções" title="Mais opções">⋮</button>${ui.lnDm===l.id?`<div class="ng-menu" role="menu"><button type="button" data-a="editLanc" data-v="${l.id}">Editar</button><button type="button" data-a="delLanc" data-v="${l.id}" style="color:#b42318">Excluir</button></div>`:''}</div></td></tr>`}).join('')}
   </tbody><tfoot><tr><td colspan="7">Total IATF ${tab}</td><td class="num">${fmt(c.impl)}</td><td class="num">${n(c.ret)}</td><td class="num">${n(c.ins)}</td><td class="num">${n(c.diag)}</td><td class="num">${n(c.pren)}</td><td class="num">${n(c.vaz)}</td><td class="num">${c.conc}</td><td></td></tr></tfoot></table>`:empty('Nenhum lançamento na IATF '+tab+'. Clique em Novo Lançamento IATF.')}</div></div>`;
 }
-const LSORT={fl:l=>farmLbl(F(l.farm))+' '+l.name,proc:l=>svn(l.proc||''),total:l=>Number(l.total)||0,cat:l=>l.category||'',ini:l=>l.start||'',fim:l=>l.end||'',st:l=>l.status||''};
+const LSORT={fl:l=>farmLbl(F(l.farm))+' '+l.name,proc:l=>svn(l.proc||''),total:l=>Number(l.total)||0,cat:l=>l.category||'',ini:l=>l.start||l.ind||'',fim:l=>l.end||'',st:l=>l.status||''};
 const ESORT={lote:l=>{const lt=S.lotes.find(x=>x.id===l.lote);return lt?lt.name:''},im:l=>l.im||'',re:l=>l.re||'',ia:l=>l.ia||'',dg:l=>l.dg||'',cat:l=>l.cat||'',carimbo:l=>l.carimbo||'',impl:l=>Number(l.impl)||0,ret:l=>Number(l.ret)||0,ins:l=>Number(l.ins)||0,diag:l=>Number(l.diag)||0,pren:l=>Number(l.pren)||0,vaz:l=>(l.diag!==undefined&&l.pren!==undefined)?(l.diag-l.pren):0,conc:l=>(l.pren!==undefined&&l.diag)?(l.pren/l.diag*100):-1};
 const eth=(k,lbl,cls='')=>{const sk=ui.est.sort,on=sk&&sk.k===k;return `<th${cls?` class="${cls}"`:''}><button type="button" class="lsort${on?' on':''}" data-a="esort" data-v="${k}" title="Ordenar do menor para o maior (clique de novo: maior para o menor)">${lbl}<span aria-hidden="true">${on?(sk.dir==='desc'?' ▼':' ▲'):' ⇅'}</span></button></th>`};
 const lotesFilt=()=>{const f=ui.lf,sk=f.sort,g=sk&&LSORT[sk.k],d=sk&&sk.dir==='desc'?-1:1;return S.lotes.filter(l=>(!f.status||l.status===f.status)&&(!f.farm||l.farm===f.farm)).sort((a,b)=>{if(g){const x=g(a),y=g(b);if(!x&&x!==0&&(y||y===0))return 1;if(!y&&y!==0&&(x||x===0))return -1;const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});if(c)return c*d}return (a.start||'9999').localeCompare(b.start||'9999')||a.name.localeCompare(b.name)})};
@@ -3190,7 +3192,7 @@ function vLotes(){
    ${pqBox('lt')}
   </div>
   <div class="tw">${L.length?`<table><thead><tr>${lth('fl','Fazenda / Lote')}${lth('proc','Procedimento')}${lth('total','Total','num')}${lth('cat','Categoria')}${lth('ini','Início Parição')}${lth('fim','Final Parição')}${lth('st','Status')}<th>Ações</th></tr></thead><tbody>
-  ${L.map(l=>`<tr><td><b>${esc(farmLbl(F(l.farm)))}</b> / ${esc(loteFmt(l.name))}</td><td>${esc(svn(l.proc||'')||'—')}</td><td class="num">${fmt(l.total)}</td><td>${esc(l.category)}</td><td>${dt(l.start)||'—'}</td><td>${dt(l.end)||'—'}</td>
+  ${L.map(l=>`<tr><td><b>${esc(farmLbl(F(l.farm)))}</b> / ${esc(loteFmt(l.name))}</td><td>${esc(svn(l.proc||'')||'—')}</td><td class="num">${fmt(l.total)}</td><td>${esc(l.category)}</td>${l.ind?`<td colspan="2">Indução ${dt(l.ind)}</td>`:`<td>${dt(l.start)||'—'}</td><td>${dt(l.end)||'—'}</td>`}
    <td><span class="pill ${l.status==='Aberto'?'in':'out'}">${esc(l.status)}</span></td>
    <td><div class="acts">${l.status==='Aberto'?`<button class="btn sm pri" data-a="iniAgendar" data-v="${l.id}">Agendar</button>`:''}<button class="btn sm" data-a="editLote" data-v="${l.id}">Editar</button></div></td></tr>`).join('')}
   </tbody><tfoot><tr><td><b>Total · ${fmt(list.length)} ${list.length===1?'lote':'lotes'}</b></td><td></td><td class="num"><b>${fmt(list.reduce((a,l)=>a+(Number(l.total)||0),0))}</b></td><td colspan="5"></td></tr></tfoot></table>`:empty(S.lotes.length?'Nenhum lote com esses filtros.':'Nenhum lote agendado. Clique em Agendar lote para começar.')}</div>
@@ -4204,6 +4206,7 @@ const loteRowHtml=(l,x,combo)=>`<div class="lrow" style="border-top:1px solid va
     <div class="lote-dates" style="display:${!l.category||LPAR.includes(l.category)?'contents':'none'}">
     ${fldHtml('Início da parição',`<input name="start" type="date" value="${l.start||''}">`)}
     ${fldHtml('Final da parição',`<input name="end" type="date" value="${l.end||''}">`)}</div>
+    <div class="lote-ind" style="display:${LIND(l.category)?'contents':'none'}">${fldHtml('Data da indução',`<input name="ind" type="date" value="${l.ind||''}">`)}</div>
     ${loteIatfHtml(l)}
     ${loteDiagHtml(l)}
     ${combo?'':`<div style="grid-column:span 2">${loteObsHtml(l)}</div>`}</div>${x?`<div style="text-align:right;margin-top:6px"><button type="button" class="btn sm dng" data-a="loteDelRow">Remover este lote</button></div>`:''}</div>`;const evLoteSel=(fid,cur)=>{const u=String(cur||'').toUpperCase(),o=evLoteOpts(fid);return `<option value="">${fid?(o?'Selecione o lote…':'Nenhum lote em aberto'):'Selecione a fazenda primeiro'}</option>${o}${u&&!o.includes('value="'+esc(u)+'"')?`<option value="${esc(u)}">${esc(loteFmt(u))}</option>`:''}`};
@@ -4233,7 +4236,7 @@ document.addEventListener('change',e=>{
     if(l){const ant=S.lancs.filter(x=>x.lote===l.id&&x.carimbo).sort((a,b)=>String(b.im).localeCompare(String(a.im)))[0];
       el['cat'].value=NCATS.includes(l.category)?l.category:'';{const cv=String(l.carimbo||(ant?ant.carimbo:'')||'');const ce=el['carimbo'];if(cv&&![...ce.options].some(o=>o.value===cv))ce.add(new Option(cv,cv));ce.value=cv}}}
   if(t.name==='tecs'&&t.checked&&t.form)t.form.querySelectorAll('input[name=tecs]').forEach(x=>{if(x!==t)x.checked=false});
-  if(t.name==='category'&&t.form&&t.form.dataset.form==='lote'){const bx=(t.closest('.lrow')||t.form).querySelector('.lote-dates');if(bx)bx.style.display=!t.value||LPAR.includes(t.value)?'contents':'none'}
+  if(t.name==='category'&&t.form&&t.form.dataset.form==='lote'){const bx=(t.closest('.lrow')||t.form).querySelector('.lote-dates');if(bx)bx.style.display=!t.value||LPAR.includes(t.value)?'contents':'none';const bi=(t.closest('.lrow')||t.form).querySelector('.lote-ind');if(bi)bi.style.display=LIND(t.value)?'contents':'none'}
   if(d.f){const [f,n]=d.f.split('.');ui.f[f][n]=t.value;
     if(f==='saida'&&n==='farm'){ui.f.saida.rows=(ui.f.saida.rows||[{}]).map(r=>({qty:r.qty,note:r.note}))}
     if(f==='psaida'&&n==='farm'){ui.f.psaida.rows=(ui.f.psaida.rows||[{}]).map(r=>({qty:r.qty,loc:r.loc,note:r.note}))}
@@ -4364,7 +4367,7 @@ document.addEventListener('submit',e=>{
     return done(`IATF ${x.nx} criada para o ${x.nome}.`)}
   if(k==='lote'&&form.dataset.multi){
     if(!fd.farm)return modalErr('Selecione a fazenda.');
-    const rows=[...form.querySelectorAll('.lrow')].map(rw=>{const g=n=>{const e=rw.querySelector('[name='+n+']');return e?String(e.value||'').trim():''};return {name:g('name'),total:g('total'),category:g('category'),carimbo:g('carimbo'),start:g('start'),end:g('end'),obs:g('obs'),diag:g('diag'),maxiatf:g('maxiatf')}});
+    const rows=[...form.querySelectorAll('.lrow')].map(rw=>{const g=n=>{const e=rw.querySelector('[name='+n+']');return e?String(e.value||'').trim():''};return {name:g('name'),total:g('total'),category:g('category'),carimbo:g('carimbo'),start:g('start'),end:g('end'),ind:g('ind'),obs:g('obs'),diag:g('diag'),maxiatf:g('maxiatf')}});
     const used=rows.filter(x=>x.name||x.total||x.category);
     if(!used.length)return modalErr('Preencha ao menos um lote.');
     const recs=[];
@@ -4372,7 +4375,7 @@ document.addEventListener('submit',e=>{
       if(!x.name||!x.category||(par&&(!x.start||!x.end)))return modalErr(w+(par?'preencha lote, categoria e as datas da parição.':'preencha lote e categoria.'));
       if(!(tot>0)||!Number.isInteger(tot))return modalErr(w+'o total deve ser um número inteiro maior que zero.');
       if(par&&x.end<x.start)return modalErr(w+'o final da parição não pode ser antes do início.');
-      recs.push({farm:fd.farm,proc:fd.proc||'',obs:x.obs,name:x.name,total:tot,category:x.category,carimbo:x.carimbo,start:par?x.start:'',end:par?x.end:'',status:'Aberto',diag:x.diag!=='n'&&x.diag!=='p',resPre:x.diag==='p',maxIatf:Number(x.maxiatf)||3})}
+      recs.push({farm:fd.farm,proc:fd.proc||'',obs:x.obs,name:x.name,total:tot,category:x.category,carimbo:x.carimbo,start:par?x.start:'',end:par?x.end:'',ind:LIND(x.category)?x.ind:'',status:'Aberto',diag:x.diag!=='n'&&x.diag!=='p',resPre:x.diag==='p',maxIatf:Number(x.maxiatf)||3})}
     recs.forEach(rc=>S.lotes.push({id:nid('l'),...rc}));
     return done(recs.length>1?recs.length+' lotes salvos.':'Lote salvo.')}
   if(k==='lote'){
@@ -4381,7 +4384,7 @@ document.addEventListener('submit',e=>{
     if(!fd.farm||!name||!fd.category||(par&&(!fd.start||!fd.end)))return modalErr(par?'Preencha fazenda, lote, categoria e as datas da parição.':'Preencha fazenda, lote e categoria.');
     if(!(total>0)||!Number.isInteger(total))return modalErr('O total deve ser um número inteiro maior que zero.');
     if(par&&fd.end<fd.start)return modalErr('O final da parição não pode ser antes do início.');
-    const rec={farm:fd.farm,proc:fd.proc||'',obs:(fd.obs||'').trim(),name,total,category:fd.category,carimbo:(fd.carimbo||'').trim(),start:par?fd.start:'',end:par?fd.end:'',status:fd.status||'Aberto',diag:fd.diag!=='n'&&fd.diag!=='p',resPre:fd.diag==='p',maxIatf:Number(fd.maxiatf)||3};
+    const rec={farm:fd.farm,proc:fd.proc||'',obs:(fd.obs||'').trim(),name,total,category:fd.category,carimbo:(fd.carimbo||'').trim(),start:par?fd.start:'',end:par?fd.end:'',ind:LIND(fd.category)?(fd.ind||''):'',status:fd.status||'Aberto',diag:fd.diag!=='n'&&fd.diag!=='p',resPre:fd.diag==='p',maxIatf:Number(fd.maxiatf)||3};
     if(id)Object.assign(S.lotes.find(x=>x.id===id),rec);else S.lotes.push({id:nid('l'),...rec});
     return done('Lote salvo.')}
   if(k==='product'){
