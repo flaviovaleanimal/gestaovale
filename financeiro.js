@@ -512,23 +512,32 @@
 
   /* o que já foi escrito para a mesma pessoa ou loja: o programa pergunta e só preenche se clicar */
   const nomesHtml=()=>[...new Map((FNX.nomes||[]).map(x=>[igualTx(x.favorecido),x.favorecido])).values()].map(n=>`<option value="${E(n)}"></option>`).join('');
+  // junta por descrição, guarda os valores já usados e compara com o valor digitado
   function sugestoes(d){
-    const n=igualTx(d.favorecido);if(!n)return [];const vis={},out=[];
-    (FNX.nomes||[]).forEach(x=>{const k=igualTx(x.descricao);if(x.tipo!==d.tipo||igualTx(x.favorecido)!==n||k===n||vis[k])return;vis[k]=1;out.push(x)});
-    return out.some(x=>igualTx(x.descricao)===igualTx(d.descricao))?[]:out.slice(0,3);
+    const n=igualTx(d.favorecido);if(!n)return [];const m={},v=parseVal(d.valor),tem=v>0;
+    (FNX.nomes||[]).forEach(x=>{const k=igualTx(x.descricao);if(x.tipo!==d.tipo||igualTx(x.favorecido)!==n||k===n||x.id===(FNX.drw&&FNX.drw.id))return;
+      const o=m[k]=m[k]||{...x,dif:Infinity},df=tem?Math.abs(x.valor-v)/v:Infinity;if(df<o.dif){o.dif=df;o.valor=x.valor;o.data=x.data}});
+    const L=Object.values(m).map(o=>({...o,bate:o.dif<0.0005?2:o.dif<=0.1?1:0}));
+    if(tem)L.sort((a,b)=>b.bate-a.bate||(a.bate?a.dif-b.dif:0));
+    const eu=L.find(x=>igualTx(x.descricao)===igualTx(d.descricao));
+    // descrição já escolhida: só volta a perguntar se o valor for igual ao de outra coisa
+    if(eu)return eu.bate===2?[]:L.filter(x=>x!==eu&&x.bate===2).slice(0,3).map(x=>({...x,outra:true}));
+    return L.slice(0,3);
   }
   function sugHtml(d){
     const L=sugestoes(d);if(!L.length)return '';
-    return `<div style="margin-top:8px;padding:10px;border-radius:8px;background:var(--navy-soft);font-size:13px"><div style="margin-bottom:8px">Usar o que você já escreveu para este nome?</div><div style="display:flex;flex-wrap:wrap;gap:6px">${L.map((x,i)=>{const c=cat(x.categoria_id);return `<button type="button" class="btn sm" data-fin="usarSug" data-v="${i}"><b>${E(x.descricao)}</b>${c?'&nbsp;· '+E(c.nome):''}</button>`}).join('')}</div></div>`;
+    const tem=parseVal(d.valor)>0,M=L[0].bate,
+      tx=L[0].outra?'Confira: este valor já foi usado para outra coisa. O que foi desta vez?':!tem?'Você já escreveu isto para este nome. O que foi desta vez?':M===2?'O valor é igual ao de outra vez. É isto mesmo?':M===1?'O valor é parecido com o de outra vez. É isto mesmo?':'O valor é diferente das outras vezes. O que foi desta vez?';
+    return `<div style="margin-top:8px;padding:10px;border-radius:8px;background:var(--navy-soft);font-size:13px"><div style="margin-bottom:8px;font-weight:600">${tx}</div><div style="display:flex;flex-direction:column;gap:6px">${L.map((x,i)=>{const c=cat(x.categoria_id);return `<button type="button" class="btn sm" data-fin="usarSug" data-v="${i}" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;text-align:left;white-space:normal;height:auto;padding:8px 10px"><span><b>${E(x.descricao)}</b>${c?' · '+E(c.nome):''}</span><span class="muted">${BRL(x.valor)} em ${x.data.slice(8,10)}/${x.data.slice(5,7)}${x.bate===2?' <b style="color:var(--in)">✓ mesmo valor</b>':x.bate===1?' · parecido':''}</span></button>`}).join('')}<button type="button" class="btn sm" data-fin="outraSug" style="align-self:flex-start;border-color:transparent;background:none">É outra coisa, vou escrever</button></div></div>`;
   }
   async function carregarNomes(){
     const sb=sbc(),esc=FNX.escopoOk();if(!sb||FNX.nomesK===esc)return;FNX.nomesK=esc;
-    const r=await sb.from('fin_transacoes').select('favorecido,descricao,categoria_id,tipo,data').eq('escopo',esc).not('favorecido','is',null).order('data',{ascending:false}).limit(1000);
+    const r=await sb.from('fin_transacoes').select('id,favorecido,descricao,categoria_id,tipo,data,valor').eq('escopo',esc).not('favorecido','is',null).order('data',{ascending:false}).limit(1000);
     if(r.error){FNX.nomesK='';return}if(FNX.escopoOk()!==esc)return;
     FNX.nomes=r.data||[];const l=document.getElementById('fin-nomes');if(l)l.innerHTML=nomesHtml();atualizaSug();
   }
   function atualizaSug(){const b=document.getElementById('fin-sug');if(!b||!FNX.drw||FNX.drw.k!=='trans')return;lerForm();const h=sugHtml(FNX.drw.d);if(b._h!==h){b._h=h;b.innerHTML=h}}
-  document.addEventListener('input',e=>{if(e.target&&(e.target.name==='favorecido'||e.target.name==='descricao')&&e.target.form&&e.target.form.id==='fin-form')atualizaSug()});
+  document.addEventListener('input',e=>{if(e.target&&['favorecido','descricao','valor'].includes(e.target.name)&&e.target.form&&e.target.form.id==='fin-form')atualizaSug()});
   function abrirTrans(t){
     const hoje=hojeISO();
     const base={tipo:'despesa',favorecido:'',descricao:'',valor:'',data:FNX.mes===hojeYM()?hoje:FNX.mes+'-01',categoria_id:'',pago_com:'Conta corrente',situacao:'pago',repeticao:'unica',dia:'',ate:'24',parcelas:'',primeira:''};
@@ -641,6 +650,7 @@
     if(a==='ver'){abreTudo(v,b.dataset.g);return}
     if(a==='menu'){FNX.menu=FNX.menu===v?null:v;render();posMenu();return}
     if(a==='usarSug'){lerForm();const d=FNX.drw&&FNX.drw.d,x=d&&sugestoes(d)[+v];if(!x)return;d.descricao=x.descricao;if(x.categoria_id&&cat(x.categoria_id))d.categoria_id=x.categoria_id;desenharDrawer();return}
+    if(a==='outraSug'){const f=document.getElementById('fin-form');if(f){f.elements.descricao.focus();f.elements.descricao.select()}return}
     if(a==='nova'){FNX.menu=null;abrirTrans(null);return}
     if(a==='fatAbrir'){const c=cartao(v);if(!c)return;fechaTudo();FNX.menu=null;FNX.cartaoSel=v;FNX.fm=b.dataset.fat;escondeDica();FNX.ok.fat='';FNX.fat=[];ui.tab='fin-cart';render();return}
     if(a==='fatPagar'){FNX.menu=null;const g=efetivas(FNX.trans,FNX.mes).find(x=>x.id===v);render();if(g&&g.ids.length){const c=cartao(g.cartao_id),tot=FNX.trans.filter(t=>g.ids.includes(t.id)).reduce((x,t)=>x+Number(t.valor),0);FNX.dlg={titulo:'Pagar fatura',msg:`Marcar como paga a fatura de ${nomeMes(g.fat)} do cartão ${c.nome}? São ${g.ids.length} ${g.ids.length===1?'lançamento':'lançamentos'}, total de ${BRL(tot)}.`,botoes:[{l:'Cancelar',v:'x'},{l:'Pagar fatura',v:'sim',pri:true}],ids:g.ids,k:'pagar'};desenharDrawer()}return}
