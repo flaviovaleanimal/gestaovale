@@ -3019,7 +3019,9 @@ function vEPainel(){
   const lastT=S.tanks.map(t=>({t,l:tankLast(t.id)}));
   const lowT=lastT.filter(o=>o.l&&o.l.level<LOW);
   const lowMeds=S.meas.filter(x=>x.kind==='medicao'&&x.level<LOW).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
-  const medRows=lowMeds.map(x=>`<tr><td>${dt(x.date)}</td><td><b>${esc(T(x.tank).name)}</b></td><td class="num"><b>${x.level} cm</b></td><td><span class="pill warn">Nitrogênio baixo</span></td><td><span class="pill out">Precisa reabastecer</span></td></tr>`).join('');
+  // resolvido = existe medição posterior do mesmo botijão com nível normal (e a última não está baixa)
+  const normalDepois=x=>S.meas.filter(y=>y.tank===x.tank&&y.kind==='medicao'&&y.level>=LOW&&(y.date>x.date||(y.date===x.date&&(y.ts||0)>(x.ts||0)))).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const medRows=lowMeds.map(x=>{const n=normalDepois(x),u=tankLast(x.tank),ok=n&&(u&&u.level>=LOW?u:n);return `<tr><td>${dt(x.date)}</td><td><b>${esc(T(x.tank).name)}</b></td><td class="num"><b>${x.level} cm</b></td><td><span class="pill ${ok?'':'warn'}">${ok?'Estava baixo':'Nitrogênio baixo'}</span></td><td>${ok?`<span class="pill in">Resolvido</span> com ${ok.level} cm em ${dt(ok.date)}`:'<span class="pill out">Precisa reabastecer</span>'}</td></tr>`}).join('');
   const vaF=S.farms.find(isVale);
   const lowP=S.products.filter(p=>!p.inativo&&p.min>0&&vaF).map(p=>({p,v:pBal(vaF.id,p.id)})).filter(o=>o.v<o.p.min).sort((a,b)=>a.v/a.p.min-b.v/b.p.min||a.p.name.localeCompare(b.p.name));
   const lowIds=new Set(lowP.map(o=>o.p.id));
