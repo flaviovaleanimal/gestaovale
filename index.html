@@ -887,16 +887,16 @@ const pdfDtTit=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return p(d
 // PDF do calendário pelo aplicativo: monta sempre na largura da folha A4 deitada (não na da tela do celular)
 // e, se passar de uma folha, quebra entre as semanas, nunca no meio de um evento
 async function pdfCalendario(paper,jsPDF){
-  const W=1047,cortes=[];paper.dataset.pdf='1';let canvas;
+  const W=1047,cortes=[];let cab=null;paper.dataset.pdf='1';let canvas;
   try{canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff',windowWidth:1366,windowHeight:900,scrollX:0,scrollY:0,onclone:doc=>{
     const p=doc.querySelector('.paper[data-pdf]');for(let e=p.parentElement;e&&e!==doc.documentElement;e=e.parentElement)e.style.cssText+=';max-width:none!important;max-height:none!important;width:auto!important;overflow:visible!important;transform:none!important;animation:none!important;padding:0!important;margin:0!important';
     p.style.cssText+=`;width:${W}px!important;max-width:none!important;border:0!important;border-radius:0!important`;p.parentElement.style.setProperty('width',W+'px','important');
     p.querySelectorAll('.cp-ev').forEach(e=>{e.style.paddingTop='0px';e.style.paddingBottom='3px'});
-    const t=p.getBoundingClientRect().top;p.querySelectorAll('.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*2)))}})}finally{delete paper.dataset.pdf}
+    const t=p.getBoundingClientRect().top;const th=p.querySelector('.cp-th');if(th){const c=th.getBoundingClientRect();cab=[Math.round((c.top-t)*2),Math.round(c.height*2)]}p.querySelectorAll(th?'.cp-g':'.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*2)))}})}finally{delete paper.dataset.pdf}
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),M=10,pw=pdf.internal.pageSize.getWidth()-2*M,ph=pdf.internal.pageSize.getHeight()-2*M,k=canvas.width/pw,max=Math.floor(ph*k),fim=canvas.height;
-  let y=0,n=0;while(y<fim-2){let h=fim-y;if(h>max){const c=cortes.filter(v=>v>y+40&&v<=y+max);h=(c.length?Math.max(...c):y+max)-y}
-    const q=document.createElement('canvas');q.width=canvas.width;q.height=h;const g=q.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,q.width,h);g.drawImage(canvas,0,-y);
-    if(n++)pdf.addPage();pdf.addImage(q.toDataURL('image/jpeg',.93),'JPEG',M,M,pw,h/k);y+=h}
+  let y=0,n=0;while(y<fim-2){const rep=cab&&y>cab[0]+cab[1]?cab[1]:0,mx=max-rep;let h=fim-y;if(h>mx){const c=cortes.filter(v=>v>y+40&&v<=y+mx);h=(c.length?Math.max(...c):y+mx)-y}
+    const q=document.createElement('canvas');q.width=canvas.width;q.height=h+rep;const g=q.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,q.width,h+rep);g.drawImage(canvas,0,rep-y);if(rep){g.fillRect(0,0,q.width,rep);g.drawImage(canvas,0,cab[0],q.width,rep,0,0,q.width,rep)}
+    if(n++)pdf.addPage();pdf.addImage(q.toDataURL('image/jpeg',.93),'JPEG',M,M,pw,(h+rep)/k);y+=h}
   return pdf}
 async function printAgora(titulo){
   if(!isStandaloneApp()){const o=document.title;document.title=titulo;window.print();document.title=o;return}
@@ -2456,7 +2456,7 @@ function modalHtml(){
     else if(view==='week'){a=weekStart(date);n=7}else if(view==='list'){[a,n]=agRange()}
     const rows=[];for(let i=0;i<n;i++){const x=addDays(a,i);evOn(x).forEach(e=>rows.push([x,e]))}
     const farmLbl2=ui.ag.farms.length?'Fazenda '+ui.ag.farms.map(farmShort).join(', '):'Todas as Fazendas';
-    const per=`${farmLbl2} - Calendário da IATF Mês de ${tc(MESES[d.getMonth()])}`;
+    const per=view==='list'?`${farmLbl2} - Lista dos manejos - ${dt(a)} a ${dt(addDays(a,n-1))}`:`${farmLbl2} - Calendário da IATF Mês de ${tc(MESES[d.getMonth()])}`;
     // padrão fixo da folha: letra 8,5 e mesma altura para qualquer fazenda; texto comprido quebra em duas linhas em vez de diminuir
     const fs=8.5,FZ1=ui.ag.farms.length===1,mP=view==='month',pTxt=g=>{const e=g[0];return FZ1?agTxtLote(e):mP&&!agPorLote()?`${farmShort(e.farm)} - ${grpSrv(g).map(x=>x[0]).join(', ')}${g.length>1?` (${g.length})`:''}`:agTxtMes(e)};
     const pc=(g,wk)=>`<div class="cp-ev" style="background:${evCol(g[0])};color:#fff;border-radius:4px;padding:1px 4px;margin-top:1.5px;font-size:${fs}px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(pTxt(g))}${wk?`<div style="font-weight:400">${esc([grpTotal(g)?fmt(grpTotal(g))+' animais':'',grpEquipe(g)].filter(Boolean).join(' - '))}</div>`:''}</div>`;
@@ -2472,11 +2472,15 @@ function modalHtml(){
     else if(view==='week'){
       cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div ${hd()}>${WDS[Dt(x).getDay()]} ${dt(x).slice(0,5)}</div>`}).join('')}
       ${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div style="min-height:518px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd}">${pG(x,true)}</div>`}).join('')}</div>${leg}`}
+    // impressão da Lista: tabela separada por dia (o mesmo dia não divide entre folhas)
+    const pc1='-webkit-print-color-adjust:exact;print-color-adjust:exact',alL=x=>x==='r'?'right;padding-right:24px':x==='c'?'center':'left';
+    const colL=[['Data',14],['Fazenda',16],['Procedimento',21],['Lote',13],['IATF',8,'c'],['Total',11,'r'],['Categoria',17]];
+    const tdL=(h,al)=>`<td style="padding:6px 10px;border:0;font-size:12.5px;vertical-align:middle;text-align:${alL(al)}">${h}</td>`;
+    const listaP=cal?'':`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead class="cp-th"><tr>${colL.map(([h,w,al])=>`<th style="width:${w}%;padding:7px 10px;border:0;background:#12285a;color:#fff;font-size:11.5px;font-weight:700;text-align:${alL(al)};${pc1}">${h}</th>`).join('')}</tr></thead>
+      ${[...new Set(rows.map(x=>x[0]))].map((x,k)=>`<tbody class="cp-g" style="break-inside:avoid;border-bottom:1px solid #aab6cf;${k%2?`background:#f4f6fb;${pc1}`:''}">${evGrp(evOn(x)).flat().map((e,i)=>{const li=loteInfo(e);return `<tr>${tdL(i?'':`<b style="font-size:14px">${dt(x).slice(0,5)}</b> <span style="color:#55607a">${WDL[Dt(x).getDay()].replace('-feira','')}</span>`)}${tdL(esc(evFarm(e)?farmShort(e.farm):'—'))}${tdL(`<b>${esc(svn(e.title))}</b>`)}${tdL(`<b>${esc(li.lote?loteFmt(li.lote).replace(/^Lote /i,''):'—')}</b>`)}${tdL(li.lote&&li.rodada?li.rodada:'','c')}${tdL(`<b>${e.total===''||e.total===undefined?'—':fmt(e.total)}</b>`,'r')}${tdL(esc(e.cat||'—'))}</tr>`}).join('')}</tbody>`).join('')}</table>`;
     body=`<h3>Calendário</h3>
     <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(per)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
-    <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?`<table><thead><tr><th>Data</th><th>Procedimento</th><th>Lote</th><th class="num">Total</th><th>Categoria</th><th>Fazenda</th></tr></thead><tbody>
-    ${rows.map(([x,e])=>`<tr><td>${dt(x).slice(0,5)} ${WDS[Dt(x).getDay()]}</td><td>${esc(svn(e.title))}</td><td>${esc(loteFmt(e.lote)||'—')}</td><td class="num">${e.total===''||e.total===undefined?'—':fmt(e.total)}</td><td>${esc(e.cat||'—')}</td><td>${esc(evFarm(e)||'—')}</td></tr>`).join('')}
-    </tbody><tfoot><tr><td colspan="6">${rows.length} ${rows.length===1?'evento':'eventos'}</td></tr></tfoot></table>`:'<p>Nenhum evento neste período.</p>'):''}</div></div>
+    <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?listaP:'<p>Nenhum evento neste período.</p>'):''}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia para impressão (folha na horizontal), no mesmo formato da tela da agenda: ${view==='month'?'calendário do mês':view==='week'?'semana':view==='day'?'lista do dia':'lista'}.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='diaimp'){const L=diaProp(m.from,m.to,m.tec),sel=m.sel||[],novas=L.filter(x=>!x.exists),all=novas.length&&novas.every(x=>sel.includes(x.key));
