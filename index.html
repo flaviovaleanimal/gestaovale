@@ -2510,7 +2510,7 @@ function modalHtml(){
     body=`<form data-form="evproto" class="drf" novalidate>
     <div class="drh"><h3>NOVO AGENDAMENTO</h3><button type="button" class="drx" data-a="close" aria-label="Fechar">✕</button></div>
     <div class="drb">${err}
-    <button type="button" class="evp-c" data-a="evpVoltar"><b>${esc([farmShort(ev.farm),svn(ev.title),ev.lote?'Lote '+loteFmt(loteInfo(ev).lote).replace(/^Lote /i,''):''].filter(Boolean).join(' - '))}</b><span>${esc([[ev.total!==''&&ev.total!==undefined?fmt(ev.total):'',ev.cat].filter(Boolean).join(' '),ev.team].filter(Boolean).join(' - '))}</span></button>
+    <button type="button" class="evp-c" data-a="evpVoltar"><b>${esc([farmShort(ev.farm),svn(ev.title),ev.lote?'Lote '+loteFmt(loteInfo(ev).lote).replace(/^Lote /i,''):''].filter(Boolean).join(' - ')+` (IATF ${ev.rodada||1})`)}</b><span>${esc([[ev.total!==''&&ev.total!==undefined?fmt(ev.total):'',ev.cat].filter(Boolean).join(' '),ev.team].filter(Boolean).join(' - '))}</span></button>
     <div class="evp-g"><div><span class="evp-t">Quantas IATF</span>${rad('niatf',[[1,'1'],[2,'2'],[3,'3']],sel.niatf)}</div><div><span class="evp-t">Dias de protocolo</span>${rad('prot',[[7,'7'],[8,'8'],[9,'9']],sel.prot)}</div></div>
     <span class="evp-t">Vai criar no calendário</span><div id="evp-prev" class="evp-p">${evpPrev(ev,sel.prot,sel.niatf,sel.off)}</div>
     <div class="evp-r${sel.rep?' on':''}" id="evp-r"><label><input type="checkbox" name="rep" value="1"${sel.rep?' checked':''}><span><b>Repasse Touro</b><small>10 dias depois da inseminação</small></span></label><input type="date" name="repd" value="${repd}" aria-label="Data do repasse"></div>
