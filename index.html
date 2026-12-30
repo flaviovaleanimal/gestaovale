@@ -884,6 +884,20 @@ function frQuillAfter(){
   });
 }
 const pdfDtTit=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()};
+// PDF do calendário pelo aplicativo: monta sempre na largura da folha A4 deitada (não na da tela do celular)
+// e, se passar de uma folha, quebra entre as semanas, nunca no meio de um evento
+async function pdfCalendario(paper,jsPDF){
+  const W=1047,cortes=[];paper.dataset.pdf='1';let canvas;
+  try{canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff',windowWidth:1366,windowHeight:900,scrollX:0,scrollY:0,onclone:doc=>{
+    const p=doc.querySelector('.paper[data-pdf]');for(let e=p.parentElement;e&&e!==doc.documentElement;e=e.parentElement)e.style.cssText+=';max-width:none!important;max-height:none!important;width:auto!important;overflow:visible!important;transform:none!important;animation:none!important;padding:0!important;margin:0!important';
+    p.style.cssText+=`;width:${W}px!important;max-width:none!important;border:0!important;border-radius:0!important`;p.parentElement.style.setProperty('width',W+'px','important');
+    p.querySelectorAll('.cp-ev').forEach(e=>{e.style.paddingTop='0px';e.style.paddingBottom='3px'});
+    const t=p.getBoundingClientRect().top;p.querySelectorAll('.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*2)))}})}finally{delete paper.dataset.pdf}
+  const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),M=10,pw=pdf.internal.pageSize.getWidth()-2*M,ph=pdf.internal.pageSize.getHeight()-2*M,k=canvas.width/pw,max=Math.floor(ph*k),fim=canvas.height;
+  let y=0,n=0;while(y<fim-2){let h=fim-y;if(h>max){const c=cortes.filter(v=>v>y+40&&v<=y+max);h=(c.length?Math.max(...c):y+max)-y}
+    const q=document.createElement('canvas');q.width=canvas.width;q.height=h;const g=q.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,q.width,h);g.drawImage(canvas,0,-y);
+    if(n++)pdf.addPage();pdf.addImage(q.toDataURL('image/jpeg',.93),'JPEG',M,M,pw,h/k);y+=h}
+  return pdf}
 async function printAgora(titulo){
   if(!isStandaloneApp()){const o=document.title;document.title=titulo;window.print();document.title=o;return}
   const paper=document.querySelector('.ov .paper');
@@ -891,15 +905,16 @@ async function printAgora(titulo){
   toast('Gerando PDF…');
   try{
     await loadPdfLibs();
+    const land=paper.classList.contains('land'),{jsPDF}=window.jspdf,cal=!!(ui.modal&&ui.modal.type==='agpdf');
+    let pdf;
+    if(cal)pdf=await pdfCalendario(paper,jsPDF);else{
     const canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff'});
-    const land=paper.classList.contains('land');
-    const {jsPDF}=window.jspdf;
-    const pdf=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
+    pdf=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
     const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
     const imgW=pw,imgH=canvas.height*imgW/canvas.width;
     let y=0,left=imgH;
     const img=canvas.toDataURL('image/jpeg',0.92);
-    while(left>0){pdf.addImage(img,'JPEG',0,y?-(imgH-left):0,imgW,imgH);left-=ph;if(left>0){pdf.addPage();y++}}
+    while(left>0){pdf.addImage(img,'JPEG',0,y?-(imgH-left):0,imgW,imgH);left-=ph;if(left>0){pdf.addPage();y++}}}
     const nomeArq=(titulo||'relatorio').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
     const blob=pdf.output('blob');
     const file=new File([blob],nomeArq,{type:'application/pdf'});
@@ -2411,7 +2426,7 @@ function modalHtml(){
     const per=`${farmLbl2} - Calendário da IATF Mês de ${tc(MESES[d.getMonth()])}`;
     // padrão fixo da folha: letra 8,5 e mesma altura para qualquer fazenda; texto comprido quebra em duas linhas em vez de diminuir
     const fs=8.5,FZ1=ui.ag.farms.length===1,mP=view==='month',pTxt=g=>{const e=g[0];return FZ1?agTxtLote(e):mP&&!agPorLote()?`${farmShort(e.farm)} - ${grpSrv(g).map(x=>x[0]).join(', ')}${g.length>1?` (${g.length})`:''}`:agTxtMes(e)};
-    const pc=(g,wk)=>`<div style="background:${evCol(g[0])};color:#fff;border-radius:4px;padding:1px 4px;margin-top:1.5px;font-size:${fs}px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(pTxt(g))}${wk?`<div style="font-weight:400">${esc([grpTotal(g)?fmt(grpTotal(g))+' animais':'',grpEquipe(g)].filter(Boolean).join(' - '))}</div>`:''}</div>`;
+    const pc=(g,wk)=>`<div class="cp-ev" style="background:${evCol(g[0])};color:#fff;border-radius:4px;padding:1px 4px;margin-top:1.5px;font-size:${fs}px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(pTxt(g))}${wk?`<div style="font-weight:400">${esc([grpTotal(g)?fmt(grpTotal(g))+' animais':'',grpEquipe(g)].filter(Boolean).join(' - '))}</div>`:''}</div>`;
     const pG=(x,wk)=>(wk&&!FZ1?evOn(x).map(e=>[e]):evGrp(evOn(x))).map(g=>pc(g,wk)).join('');
     const profsP=FZ1?[]:profNames([]).filter(t=>rows.some(([,e])=>(e.tecs||[])[0]===t)),leg=profsP.length&&!ui.ag.farms.length?`<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:9px">${profsP.map(t=>`<span style="display:flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:50%;background:${tecCol(t)};-webkit-print-color-adjust:exact;print-color-adjust:exact"></i>${esc(firstName(t))}</span>`).join('')}</div>`:'';
     const bd='1px solid #888',hd=x=>`style="padding:2px;text-align:center;font-size:8px;font-weight:700;text-transform:uppercase;border-right:${bd};border-bottom:${bd};background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact"`;
@@ -2420,7 +2435,7 @@ function modalHtml(){
       const first=a,st=weekStart(first),nn=Math.ceil((wdi(first)+n)/7)*7;
       cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${WDM.slice(0,7).map(w=>`<div ${hd()}>${w}</div>`).join('')}
       ${Array.from({length:nn},(_,i)=>i).map(i=>{const x=addDays(st,i),dd=Dt(x),out=dd.getMonth()!==d.getMonth();
-        return `<div style="min-height:${Math.floor(535/(nn/7))}px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd};break-inside:avoid;${out?'color:#999':''}"><b style="font-size:9px">${dd.getDate()}</b>${out?'':pG(x,false)}</div>`}).join('')}</div>${leg}`}
+        return `<div class="cp-dia" style="min-height:${Math.floor(535/(nn/7))}px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd};break-inside:avoid;${out?'color:#999':''}"><b style="font-size:9px">${dd.getDate()}</b>${out?'':pG(x,false)}</div>`}).join('')}</div>${leg}`}
     else if(view==='week'){
       cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div ${hd()}>${WDS[Dt(x).getDay()]} ${dt(x).slice(0,5)}</div>`}).join('')}
       ${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div style="min-height:518px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd}">${pG(x,true)}</div>`}).join('')}</div>${leg}`}
