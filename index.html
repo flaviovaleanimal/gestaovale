@@ -1840,6 +1840,14 @@ function loteReabre(evs){let n=0;evs.filter(e=>(e.title==='IM'||e.title==='AV + 
   l.status='Aberto';l.reab=[...(l.reab||[]),e.id].slice(-10);n++});return n}
 // evento restaurado ou editado volta a contar para o lote
 const loteConta=id=>S.lotes.forEach(l=>{if((l.reab||[]).includes(id)){l.reab=l.reab.filter(x=>x!==id);if(!l.reab.length)delete l.reab}});
+// Evento com número já lançado na Estação de Monta (na própria etapa ou numa seguinte) não pode ser excluído do Calendário
+const EVLANC={IM:['im',0],'AV + IM':['im',0],RES:['im',0],'RES Precoce':['im',0],RE:['re',1],'DG + RE':['re',1],IA:['ia',2]};
+function evLancado(e){const c=EVLANC[e.title];if(!c||!e.lote||!e.date)return null;
+  const K=[['impl','Implantadas'],['ret','Retiradas'],['ins','Inseminadas'],['diag','Diagnósticos'],['pren','Prenhas']],b=v=>loteBase(loteSemPrefixo(v)).replace(/\s+/g,''),tem=(x,k)=>x[k]!==undefined&&x[k]!==null&&x[k]!=='';
+  let C=S.lotes.filter(l=>l.farm===e.farm&&b(l.name)===b(e.lote));if(C.length>1&&e.cat&&C.some(l=>l.category===e.cat))C=C.filter(l=>l.category===e.cat); // mesmo nome em duas categorias
+  const ids=C.map(l=>l.id);
+  const x=S.lancs.filter(q=>ids.includes(q.lote)&&q[c[0]]&&Math.abs(Dt(q[c[0]])-Dt(e.date))<=3*864e5&&K.slice(c[1]).some(([k])=>tem(q,k))).sort((p,q)=>Math.abs(Dt(p[c[0]])-Dt(e.date))-Math.abs(Dt(q[c[0]])-Dt(e.date)))[0];
+  return x?{etapa:Number(x.etapa)||1,nums:K.filter(([k])=>tem(x,k)).map(([k,l])=>[l,x[k]])}:null}
 const loteReabreMsg=n=>n?(n>1?` ${n} lotes voltaram`:' O lote voltou')+' para a Programação de Serviços.':'';
 // evento que sai da Lixeira devolve também o lançamento guardado
 const evVolta=x=>{loteConta(x.id);const r={...x};delete r.deletedAt;delete r.lanc;(x.lanc||[]).forEach(a=>{if(!S.lancs.some(q=>q.id===a.id||(q.est===a.est&&q.lote===a.lote&&Number(q.etapa)===Number(a.etapa))))S.lancs.push({...a})});return r};
@@ -2462,11 +2470,16 @@ function modalHtml(){
     ${rows.map((r,i)=>`<div style="display:flex;gap:8px;align-items:center"><input name="dn" value="${esc(r.name||'')}" placeholder="Primeiro nome (ex.: Danilo)" style="flex:1;min-width:0"><input name="dv" value="${esc(r.valor??'')}" inputmode="decimal" placeholder="Valor da diária" style="width:130px"><button type="button" class="btn sm dng" data-a="diaDel" data-v="${i}">Remover</button></div>`).join('')||'<div class="muted">Nenhum diarista cadastrado.</div>'}
     </div><div style="margin-top:10px"><button type="button" class="btn sm" data-a="diaAdd">+ Adicionar diarista</button></div>
     <div class="mf"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Salvar</button></div></form>`}
+  if(m.type==='agtrava'){const x=S.eventos.find(q=>q.id===m.id)||{},t=evLancado(x)||{nums:[]};
+    body=`<h3>Não é permitido excluir</h3><p style="margin:0 0 12px"><b>${esc([farmShort(x.farm),x.title,'Lote '+loteFmt(loteInfo(x).lote).replace(/^Lote /i,'')].join(' - '))}${t.etapa?` (IATF ${t.etapa})`:''}</b> de ${dt(x.date)} já está lançado na Estação de Monta.</p>
+    <div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">${t.nums.map(([l,v])=>`<div style="display:flex;justify-content:space-between"><span>${l}</span><b>${fmt(v)}</b></div>`).join('')}</div>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">Se foi lançado por engano, apague primeiro os números na Estação de Monta.</p>
+    <div class="mf"><button class="btn pri" type="button" data-a="close">Entendi</button></div>`}
   if(m.type==='agdelm'){const x=S.eventos.find(q=>q.id===m.id)||{},rel=evRel(x);
     body=`<h3>Mover para a Lixeira</h3><p style="margin:0 0 10px">Evento <b>${esc(evLabel(x))}</b> em ${dt(x.date)} será movido para a Lixeira.</p>
     <p style="margin:0 0 8px"><b>Deseja excluir também algum destes eventos próximos${x.lote?' do lote '+esc(loteFmt(x.lote)):''}?</b></p>
     <form data-form="agdelm" data-id="${x.id}" novalidate><div style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px">
-    ${rel.map(e=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input type="checkbox" name="rel" value="${e.id}" style="width:auto"> ${dt(e.date)} · ${esc(evLabel(e,true))}</label>`).join('')}</div>
+    ${rel.map(e=>{const tv=evLancado(e);return `<label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--${tv?'muted':'ink'})"><input type="checkbox" name="rel" value="${e.id}" style="width:auto"${tv?' disabled':''}> ${dt(e.date)} · ${esc(evLabel(e,true))}${tv?' <span class="pill">Já lançado</span>':''}</label>`}).join('')}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn" type="button" data-a="agDelAll">Marcar todos</button><button class="btn dng" type="submit">Mover para a Lixeira</button></div></form>`}
   if(m.type==='agmovm'){const x=S.eventos.find(q=>q.id===m.id);if(!x){ui.modal=null}else{
     const diff=Math.round((Dt(m.date)-Dt(x.date))/864e5),rel=evRel(x).filter(q=>q.date>x.date);
@@ -4029,11 +4042,12 @@ document.addEventListener('click',e=>{
    case 'newProc':ui.modal={type:'proc',data:{}};render();break
    case 'editProc':ui.modal={type:'proc',data:{...procDefs().find(x=>x.id===v)}};render();break
    case 'delProc':{const c=procDefs().find(x=>x.id===v);ask(`Excluir o procedimento ${c.name}?`,()=>{S.procs=S.procs.filter(x=>x.id!==v);done('Procedimento excluído.')});break}
-   case 'agDelAll':document.querySelectorAll('form[data-form=agdelm] input[name=rel]').forEach(c=>c.checked=true);break
+   case 'agDelAll':document.querySelectorAll('form[data-form=agdelm] input[name=rel]:not(:disabled)').forEach(c=>c.checked=true);break
    case 'agMovConfirm':{const m=ui.modal,x=S.eventos.find(q=>q.id===m.id);ui.modal=null;if(x)applyEvMove(x,m.date,m.hour);else render();break}
    case 'agTipE':{const e=S.eventos.find(x=>x.id===v);if(!e)break;/* clicou em "+N mais" e o balão abriu embaixo do mouse: não é clique no evento */if(b.closest('.ag-pop')&&Date.now()-(ui._agPopAt||0)<600)break;agTipHide();agOpenAt=Date.now();ui.modal={type:'ev',data:{...e}};render();break}
    case 'agEdit':ui.modal={type:'ev',data:{...S.eventos.find(x=>x.id===v)}};render();break;
    case 'agDel':{const x=S.eventos.find(q=>q.id===v);if(!x)break;
+     if(evLancado(x)){ui.modal={type:'agtrava',id:v};render();break}
      if(evRel(x).length){ui.modal={type:'agdelm',id:v};render();break}
      ask(`Mover o evento "${x.title}" para a Lixeira? Você pode restaurar depois.`,()=>{S.eventos_lixo.push({...x,deletedAt:Date.now()});S.eventos=S.eventos.filter(q=>q.id!==v);const nr=loteReabre([x]);done('Evento movido para a Lixeira.'+loteReabreMsg(nr))},{title:'Mover para a Lixeira',ok:'Mover para a Lixeira'});break}
    case 'agRestore':{const x=S.eventos_lixo.find(q=>q.id===v);if(!x)break;const r=evVolta(x);S.eventos.push(r);S.eventos_lixo=S.eventos_lixo.filter(q=>q.id!==v);ui.ag.date=r.date;save();render();toast('Evento restaurado.');break}
@@ -4534,8 +4548,8 @@ document.addEventListener('submit',e=>{
   if(k==='agfil'){ui.ag.farms=fd.farm?[fd.farm]:[];ui.ag.tecs=fd.farm?[]:(fd.tec?[fd.tec]:[]);ui.ag.f={farm:'',title:fd.title||'',cat:fd.cat||'',periodo:fd.periodo||'',lote:(fd.lote||'').trim().toUpperCase(),q:(fd.q||'').trim()};ui.modal=null;render();return}
   if(k==='agdelm'){
     const id=form.dataset.id,ids=[id,...[...form.querySelectorAll('input[name=rel]:checked')].map(c=>c.value)];
-    const mv=S.eventos.filter(q=>ids.includes(q.id));
-    mv.forEach(q=>S.eventos_lixo.push({...q,deletedAt:Date.now()}));S.eventos=S.eventos.filter(q=>!ids.includes(q.id));const nr=loteReabre(mv);
+    const mv=S.eventos.filter(q=>ids.includes(q.id)&&!evLancado(q)),ok=mv.map(q=>q.id);if(!mv.length){ui.modal={type:'agtrava',id};render();return}
+    mv.forEach(q=>S.eventos_lixo.push({...q,deletedAt:Date.now()}));S.eventos=S.eventos.filter(q=>!ok.includes(q.id));const nr=loteReabre(mv);
     return done((mv.length>1?mv.length+' eventos movidos para a Lixeira.':'Evento movido para a Lixeira.')+loteReabreMsg(nr))}
   if(k==='evproto'){
     const m0=ui.modal,ev=m0.ev,prot=Number(fd.prot)||0,n=Number(fd.niatf)||0;
