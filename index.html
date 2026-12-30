@@ -1853,7 +1853,13 @@ const loteReabreMsg=n=>n?(n>1?` ${n} lotes voltaram`:' O lote voltou')+' para a 
 // evento que sai da Lixeira devolve também o lançamento guardado
 const evVolta=x=>{loteConta(x.id);const r={...x};delete r.deletedAt;delete r.lanc;(x.lanc||[]).forEach(a=>{if(!S.lancs.some(q=>q.id===a.id||(q.est===a.est&&q.lote===a.lote&&Number(q.etapa)===Number(a.etapa))))S.lancs.push({...a})});return r};
 // Lote em aberto que já tem Implante agendado no Calendário passa sozinho para "Agendado".
-function syncLotes(){if(dbState!=='ok')return;let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
+// Uma tela aberta com versão antiga pode remarcar como "Agendado" um lote cujo implante foi excluído. Se o lote ficar
+// alguns segundos "Agendado" sem implante no Calendário nem lançamento, volta para "Aberto". A espera dá tempo de um
+// implante novo, criado em outra tela, chegar aqui.
+let _curaT=null;const lotePreso=l=>l.status==='Agendado'&&(l.reab||[]).length>0&&!loteTemServico(l);
+function curaLotes(){if(_curaT||dbState!=='ok'||!S.lotes.some(lotePreso))return;const ids=S.lotes.filter(lotePreso).map(l=>l.id);
+  _curaT=setTimeout(()=>{_curaT=null;if(dbState!=='ok'||busy||q.length){curaLotes();return}let ch=false;S.lotes.forEach(l=>{if(ids.includes(l.id)&&lotePreso(l)){l.status='Aberto';ch=true}});if(ch){save();softRender()}},7000)}
+function syncLotes(){if(dbState!=='ok')return;curaLotes();let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
 // Programação de Serviços: junta lotes em aberto (precisam de Implante), e lotes da Estação de Monta cuja
 // última rodada já tem Inseminação mas ainda não tem Diagnóstico — mostrando Diagnóstico ou Ressincronização
 // conforme o campo "Faz Diagnóstico?" do lote. Some da lista assim que existir um evento no Calendário pra isso,
