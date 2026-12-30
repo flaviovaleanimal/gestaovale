@@ -2375,7 +2375,7 @@ function modalHtml(){
     <div class="drs"></div>
     <div class="form">${fObs}</div>
     </div></div>
-    <div class="mf">${e.id?`<button class="btn dng" type="button" data-a="agDel" data-v="${e.id}" style="margin-right:auto">Excluir</button>`:''}${e.id&&(e.title==='IM'||e.title==='AV + IM'||e.title==='RES'||e.title==='RES Precoce')?`<button class="btn" type="button" data-a="agProto" data-v="${e.id}">Protocolo</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit" id="ev-ok"${cmp?'':' disabled'}>Confirmar</button></div></form>`}
+    <div class="mf">${e.id?`<button class="btn dng" type="button" data-a="agDel" data-v="${e.id}" style="margin-right:auto">Excluir</button>`:''}<button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit" id="ev-ok"${cmp?'':' disabled'}>Confirmar</button></div></form>`}
   if(m.type==='agfil'){const f=ui.ag.f;
     body=`<h3>Filtrar Calendário</h3><form data-form="agfil" novalidate><div class="form">
     ${fldHtml('Profissional',`<select name="tec"${ui.ag.farms.length?' disabled':''}>${opts(profNames(ui.ag.tecs).map(x=>[x,firstName(x)]),ui.ag.farms.length?'':(ui.ag.tecs[0]||''),'Todos')}</select>`)}
@@ -3959,7 +3959,6 @@ document.addEventListener('click',e=>{
    case 'evVolta':evShow(false);break;
    case 'agNew':{const [d,h]=String(v).split('|');const H=h===undefined||h==='c'?null:+h;
      ui.modal={type:'ev',dia:h!=='c',data:{date:d,...(ui.ag.farms.length===1?{farm:ui.ag.farms[0]}:{}),periodo:H===null?'Dia Inteiro':(H<12?'Manhã':'Tarde'),...(ui.ag.tecs.length===1?{tecs:[ui.ag.tecs[0]]}:{})}};render();break}
-   case 'agProto':{const x=S.eventos.find(q=>q.id===v);if(!x)break;ui.modal={type:'evproto',ev:{...x},sel:{prot:'',niatf:''}};render();break}
    case 'agSel':{const s=new Set(ui.ag.sel||[]);s.has(v)?s.delete(v):s.add(v);ui.ag.sel=[...s];render();break}
    case 'agSelAll':{const n=(ui.ag.sel||[]).filter(id=>S.eventos_lixo.some(e=>e.id===id)).length;ui.ag.sel=n===S.eventos_lixo.length?[]:S.eventos_lixo.map(e=>e.id);render();break}
    case 'agRestoreSel':{const ids=ui.ag.sel||[],L=S.eventos_lixo.filter(e=>ids.includes(e.id));if(!L.length)break;L.forEach(x=>{const r={...x};delete r.deletedAt;S.eventos.push(r)});S.eventos_lixo=S.eventos_lixo.filter(e=>!ids.includes(e.id));ui.ag.sel=[];save();render();toast(L.length+' evento(s) restaurado(s).');break}
