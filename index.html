@@ -1804,13 +1804,14 @@ document.addEventListener('dragover',e=>{const t=dragId&&e.target.closest&&e.tar
 document.addEventListener('drop',e=>{const t=dragId&&e.target.closest&&e.target.closest('[data-drop]');if(!t)return;e.preventDefault();
   const ev=S.eventos.find(x=>x.id===dragId);dragId=null;document.querySelectorAll('.ag-over,.ag-dragging').forEach(x=>x.classList.remove('ag-over','ag-dragging'));if(!ev)return;
   const [d,h]=t.dataset.drop.split('|'),diff=Math.round((Dt(d)-Dt(ev.date))/864e5),H=h===undefined?null:+h;
-  if(diff&&ev.lote&&evRel(ev).some(q=>q.date>ev.date)){ui.modal={type:'agmovm',id:ev.id,date:d,hour:H};render();return}
+  if(diff&&evLancado(ev)){ui.modal={type:'agtrava',id:ev.id,acao:'mudar'};render();return}
+  if(diff&&ev.lote&&evRel(ev).some(q=>q.date>ev.date&&!evLancado(q))){ui.modal={type:'agmovm',id:ev.id,date:d,hour:H};render();return}
   applyEvMove(ev,d,H)});
 function applyEvMove(ev,d,H){
   const diff=Math.round((Dt(d)-Dt(ev.date))/864e5);
   let ch=false,nrel=0;
   if(diff){
-    const origDate=ev.date,rel=ev.lote?evRel(ev).filter(q=>q.date>origDate):[];
+    const origDate=ev.date,rel=ev.lote?evRel(ev).filter(q=>q.date>origDate&&!evLancado(q)):[];
     ev.end=addDays(ev.end||ev.date,diff);ev.date=d;ch=true;
     rel.forEach(q=>{q.end=addDays(q.end||q.date,diff);q.date=addDays(q.date,diff)});
     nrel=rel.length;
@@ -2471,9 +2472,9 @@ function modalHtml(){
     </div><div style="margin-top:10px"><button type="button" class="btn sm" data-a="diaAdd">+ Adicionar diarista</button></div>
     <div class="mf"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Salvar</button></div></form>`}
   if(m.type==='agtrava'){const x=S.eventos.find(q=>q.id===m.id)||{},t=evLancado(x)||{nums:[]};
-    body=`<h3>Não é permitido excluir</h3><p style="margin:0 0 12px"><b>${esc([farmShort(x.farm),x.title,'Lote '+loteFmt(loteInfo(x).lote).replace(/^Lote /i,'')].join(' - '))}${t.etapa?` (IATF ${t.etapa})`:''}</b> de ${dt(x.date)} já está lançado na Estação de Monta.</p>
+    body=`<h3>Não é permitido ${m.acao==='mudar'?'alterar':'excluir'}</h3><p style="margin:0 0 12px"><b>${esc([farmShort(x.farm),x.title,'Lote '+loteFmt(loteInfo(x).lote).replace(/^Lote /i,'')].join(' - '))}${t.etapa?` (IATF ${t.etapa})`:''}</b> de ${dt(x.date)} já está lançado na Estação de Monta.</p>
     <div style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">${t.nums.map(([l,v])=>`<div style="display:flex;justify-content:space-between"><span>${l}</span><b>${fmt(v)}</b></div>`).join('')}</div>
-    <p class="muted" style="margin:12px 0 0;font-size:13px">Se foi lançado por engano, apague primeiro os números na Estação de Monta.</p>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">${m.acao==='mudar'?'A data, o lote, a fazenda e o procedimento não podem mais mudar. ':''}Se foi lançado por engano, apague primeiro os números na Estação de Monta.</p>
     <div class="mf"><button class="btn pri" type="button" data-a="close">Entendi</button></div>`}
   if(m.type==='agdelm'){const x=S.eventos.find(q=>q.id===m.id)||{},rel=evRel(x);
     body=`<h3>Mover para a Lixeira</h3><p style="margin:0 0 10px">Evento <b>${esc(evLabel(x))}</b> em ${dt(x.date)} será movido para a Lixeira.</p>
@@ -2482,7 +2483,7 @@ function modalHtml(){
     ${rel.map(e=>{const tv=evLancado(e);return `<label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--${tv?'muted':'ink'})"><input type="checkbox" name="rel" value="${e.id}" style="width:auto"${tv?' disabled':''}> ${dt(e.date)} · ${esc(evLabel(e,true))}${tv?' <span class="pill">Já lançado</span>':''}</label>`}).join('')}</div>
     <div class="mf"><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn" type="button" data-a="agDelAll">Marcar todos</button><button class="btn dng" type="submit">Mover para a Lixeira</button></div></form>`}
   if(m.type==='agmovm'){const x=S.eventos.find(q=>q.id===m.id);if(!x){ui.modal=null}else{
-    const diff=Math.round((Dt(m.date)-Dt(x.date))/864e5),rel=evRel(x).filter(q=>q.date>x.date);
+    const diff=Math.round((Dt(m.date)-Dt(x.date))/864e5),rel=evRel(x).filter(q=>q.date>x.date&&!evLancado(q));
     body=`<h3>Mover evento</h3>
     <p style="margin:0 0 16px;font-size:15px;line-height:1.5"><b>${esc(evLabel(x,true))}</b> vai de <b>${dt(x.date)}</b> para <b>${dt(m.date)}</b>.</p>
     <p style="margin:0 0 10px;font-size:15px"><b>Estes eventos vinculados${x.lote?' ao lote '+esc(loteFmt(x.lote)):''} também serão movidos:</b></p>
@@ -4535,6 +4536,8 @@ document.addEventListener('submit',e=>{
     const [start,etime]=all?['','']:PERH[per];
     const rec={title,date:fd.date,end:fd.date,allday:all,periodo:per,start,etime,cat:fd.cat||'',color:EVCOL[0],farm:fd.farm,total:fd.total===''||fd.total===undefined?'':Number(fd.total),lote:(fd.lote||'').trim().toUpperCase(),team:title==='Entourar'?'':tcTeam(fd.team),tecs,desc:(fd.desc||'').trim(),rodada:Number(fd.rodada)||1};
     rec.color=evCol(rec);
+    if(id){const a0=S.eventos.find(x=>x.id===id),bl=v=>loteBase(loteSemPrefixo(v)).replace(/\s+/g,'');
+      if(a0&&(a0.date!==rec.date||a0.farm!==rec.farm||a0.title!==rec.title||bl(a0.lote)!==bl(rec.lote))&&evLancado(a0)){ui.modal={type:'agtrava',id,acao:'mudar'};render();return}}
     let ajuste='';
     if(rec.title==='Andrológico'){if(rec.cat!=='Touros'){rec.cat='Touros';ajuste=' Categoria ajustada para Touros.'}}
     ui.ag.date=fd.date;
