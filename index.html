@@ -443,6 +443,24 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
   .paper tfoot{display:table-row-group}
 }
 
+/* ===== Calendário: topo, mês agrupado, semana em quadros, celular ===== */
+.ca-b,.ca-f{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ca-t{font-size:20px;font-weight:500;letter-spacing:0;text-transform:none;margin:0 4px 0 6px;white-space:nowrap;color:var(--ink)}.ca-sp{flex:1}
+.ca-bt{height:38px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:0 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}.ca-bt:hover{background:var(--navy-soft)}.ca-bt.ar{width:38px;padding:0;font-size:20px;line-height:1}.ca-bt.pri{background:var(--navy);border-color:var(--navy);color:#fff}.ca-bt.fz{font-weight:500;font-size:13px;height:34px;display:flex;align-items:center;gap:8px}.ca-bt.fz.on{background:#e7ecf8;border-color:var(--navy);font-weight:700}
+.ca-sg{display:flex;height:38px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.ca-sg button{border:0;border-left:1px solid var(--line);background:#fff;color:var(--ink);padding:0 15px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.ca-sg button:first-child{border-left:0}.ca-sg button.on{background:var(--navy);color:#fff}
+.ca-ps{display:flex;gap:6px;min-width:0}.ca-p{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}.ca-p:hover{background:var(--navy-soft)}.ca-p i{width:11px;height:11px;border-radius:50%;flex:none}.ca-p.on{background:#e7ecf8;border-color:var(--navy);font-weight:700}
+.ca-f .ag-sq{height:34px;max-width:none;flex:1 1 160px}.ca-f .ag-sq input{font-size:13.5px}
+.ca-mw{position:relative;flex:none}.ca-mp{position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px}.ca-mp.r{left:auto;right:0}.ca-mp>button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:9px 10px;border-radius:6px;cursor:pointer}.ca-mp>button:hover{background:var(--navy-soft)}.ca-mp>button.lk{color:var(--navy);font-weight:700}.ca-fz{max-height:min(60vh,420px);overflow-y:auto;width:240px}.ca-mp .so-cel{display:none}
+.agc .ca-m{grid-auto-rows:minmax(92px,auto);grid-template-rows:auto}.agc .ca-m .ag-day{overflow:visible;padding:1px 4px 6px;min-height:92px}.agc .ca-m .ag-day.out .ag-num.today{color:#fff}
+.agc .ag-chip.ca-c{display:flex;align-items:center;gap:4px;height:18px;line-height:18px;padding:0 4px 0 7px;margin:0 0 2px;font-size:11px}.ca-c>span:first-child{flex:0 1 auto;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}.ca-c>b{flex:0 9999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500;opacity:.92}.ca-c>em{flex:none;font-style:normal;font-weight:700}
+.ca-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}.ca-wd{border-left:1px solid var(--line);padding:4px 4px 14px;cursor:pointer;min-width:0}.ca-wd:first-child{border-left:0}.ca-wh{text-align:center;padding:4px 0 6px}.ca-wh span{display:block;font-size:11px;font-weight:500;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}.ca-wh b{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;border-radius:20px;font-size:22px;font-weight:400}.ca-wh b.h{background:#1a73e8;color:#fff}
+.ca-k{display:block;width:100%;text-align:left;border:0;border-radius:7px;color:#fff;padding:6px 8px;margin-top:5px;font:inherit;font-size:12px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}.ca-k b{display:block;font-size:12.5px;font-weight:700}.ca-k small{display:block;font-size:11.5px}.ca-k:hover,.ca-c:hover{filter:brightness(1.08)}
+.ca-r{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:10px 4px;cursor:pointer}.ca-r i{width:4px;align-self:stretch;border-radius:3px;flex:none}.ca-r span{min-width:0;flex:1}.ca-r b{display:block;font-size:14.5px;font-weight:600}.ca-r small{display:block;font-size:13px;color:var(--muted);margin-top:1px}.ca-r small.sv strong{color:var(--ink);font-weight:600}.ca-r em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}.ca-r:hover{background:var(--navy-soft)}
+.ag-pop .ca-r{padding:6px 4px}.ag-pop .ca-r b{font-size:13px}.ag-pop .ca-r small{font-size:12px}.ca-ph{padding:4px 34px 6px 4px}.ca-ph b{display:block;font-size:14px}.ca-ph small{font-size:12px;color:var(--muted)}
+.ag-tip.ca-tip{width:auto;min-width:220px;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:hidden;background:#fff;border:1px solid #d5dae5;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(8,14,30,.2)}.ca-td{font-size:12px;color:#5b6475;margin-bottom:4px}.ca-tl{display:flex;gap:8px;padding:6px 0;border-top:1px solid #e6e9f0}.ca-tl i{width:4px;border-radius:3px;flex:none}.ca-tl b{display:block;font-size:13px;font-weight:700;color:#12285a}.ca-tl span{display:block;font-size:12.5px;color:#1f2328;margin-top:1px}.ca-tl .ob{color:#5b6475;font-size:12px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ca-mm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.ca-mm .w{font-size:11px;color:var(--muted);padding:4px 0;text-transform:uppercase}.ca-mm .d{height:48px;border:0;background:none;color:var(--ink);font:inherit;border-radius:10px;padding:5px 0 0;cursor:pointer}.ca-mm .d b{display:block;font-size:15px;font-weight:500;line-height:20px}.ca-mm .d.o{opacity:.45}.ca-mm .d.h b{color:#1a73e8;font-weight:700}.ca-mm .d.s{background:#e7ecf8;box-shadow:inset 0 0 0 2px var(--navy);opacity:1}.ca-mm .p{display:flex;gap:2px;justify-content:center;margin-top:5px;height:6px}.ca-mm .p i{width:6px;height:6px;border-radius:50%}.ca-dh{margin:14px 4px 8px;font-size:14px;color:var(--muted)}.ca-dh b{color:var(--ink);font-size:15px}
+@media(hover:none){.ca-c .ag-x{display:none!important}}
+@media(max-width:1180px){.ca-f{flex-wrap:wrap}}
+@media(max-width:640px){.ca-b{flex-wrap:wrap}.ca-t{order:-2;font-size:17px;margin:0 0 0 2px}.ca-sp{display:none}.ca-b>.pri{order:-1;margin-left:auto}.ca-b>.ca-mw{order:-1}.ca-b .ca-sg{margin-left:auto}.ca-sg button{padding:0 10px}.ca-imp{display:none}.ca-mp .so-cel{display:block}.ca-ps{overflow-x:auto;flex:1 0 100%;scrollbar-width:none;padding-bottom:2px}.ca-ps::-webkit-scrollbar{display:none}.ca-f .ag-sq{flex:1 1 120px;height:38px}.ca-bt.fz{height:38px}.ca-w{display:block}.ca-wd{border-left:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;padding:8px 0}.ca-wd>.ca-k{grid-column:2}.ca-wh{grid-row:1/99;padding:0}.ca-wd.vz{padding:4px 0}}
 /* ===== Agenda no estilo Google Agenda ===== */
 .card.agc{border:1px solid #dadce0;background:#fff;color:#202124;--surface:#fff;--ink:#202124;--muted:#70757a;--line:#dadce0;--navy-soft:#f1f3f4;border-radius:8px;padding:8px 10px;color-scheme:light;font-family:Roboto,'Google Sans','Segoe UI',Arial,sans-serif}
 .agc .ag-bar{gap:6px;margin-bottom:6px}
@@ -1089,14 +1107,30 @@ const agTitle=()=>{const {view,date}=ui.ag,d=Dt(date);
   if(view==='list'){const [a,n]=agRange();return `${dt(a)} a ${dt(addDays(a,n-1))}`}
   return `${tc(MESES[d.getMonth()])} de ${d.getFullYear()}`};
 const evChip=(e,full)=>`<button type="button" draggable="true" data-ev="${e.id}" class="ag-chip" style="background:${evCol(e)}" data-a="agTipE" data-v="${e.id}">${esc(evLabel(e,full))}<span class="ag-x" data-a="agDel" data-v="${e.id}" title="Mover para a Lixeira">🗑</span></button>`;
+// serviços da mesma fazenda e profissional no mesmo dia aparecem juntos (uma etiqueta com a quantidade de lotes)
+const evGrp=L=>{const m=new Map();L.forEach(e=>{const k=e.farm+'|'+((e.tecs||[])[0]||'');if(!m.has(k))m.set(k,[]);m.get(k).push(e)});
+  return [...m.values()].map(g=>{const t=[...new Set(g.map(e=>e.title))];return g.sort((a,b)=>t.indexOf(a.title)-t.indexOf(b.title)||nLote(loteInfo(a).lote).localeCompare(nLote(loteInfo(b).lote),'pt-BR',{numeric:true}))})};
+const grpLotes=g=>[...new Set(g.map(e=>loteFmt(loteInfo(e).lote||'')).filter(Boolean))].join(', ');
+const grpQ=g=>{const n=new Set(g.map(e=>e.title+'|'+(loteInfo(e).lote||e.id))).size;return n>1?`<em>(${n})</em>`:''};
+const grpSrv=g=>[...new Set(g.map(e=>e.title||''))].map(t=>[t,g.filter(e=>(e.title||'')===t)]);
+const grpTotal=g=>g.reduce((a,e)=>a+(Number(e.total)||0),0);
+const grpEquipe=g=>evJoin([...new Set(g.flatMap(e=>String(e.team||(e.tecs||[]).join(', ')).split(/\s*[,;\/+]\s*|\s+e\s+/i).map(firstName).filter(Boolean)))]);
+const grpAttr=(g,x)=>g.length>1?`data-a="agGrp" data-v="${x}" data-ids="${g.map(e=>e.id).join(',')}"`:`draggable="true" data-ev="${g[0].id}" data-a="agTipE" data-v="${g[0].id}"`;
+const agMob=()=>innerWidth<=640;
 function agMonth(){
   const d=Dt(ui.ag.date),first=isoD(new Date(d.getFullYear(),d.getMonth(),1)),st=weekStart(first),td=today();
-  const n=Math.ceil((wdi(first)+new Date(d.getFullYear(),d.getMonth()+1,0).getDate())/7)*7;
+  const n=Math.ceil((wdi(first)+new Date(d.getFullYear(),d.getMonth()+1,0).getDate())/7)*7,X=Array.from({length:n},(_,i)=>addDays(st,i)),fora=x=>Dt(x).getMonth()!==d.getMonth();
+  if(agMob()){// celular: bolinhas com a cor de cada profissional e, embaixo, os serviços do dia tocado
+    const sel=ui.ag.date,ev=evOn(sel),dd=Dt(sel);
+    return `<div class="ca-mm">${WDM.map(w=>`<span class="w">${w}</span>`).join('')}${X.map(x=>{const L=evOn(x);return `<button type="button" class="d${fora(x)?' o':''}${x===sel?' s':''}${x===td?' h':''}" data-a="agDia" data-v="${x}" aria-label="${dt(x)}, ${L.length} ${L.length===1?'evento':'eventos'}"${x===sel?' aria-current="date"':''}><b>${Dt(x).getDate()}</b><span class="p">${[...new Set(L.map(evCol))].slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`}).join('')}</div>
+    <div class="ca-dh"><b>${esc(cap1(WDL[dd.getDay()]))}, ${dd.getDate()} de ${MESES[dd.getMonth()]}</b> · ${ev.length?fmt(ev.length)+(ev.length===1?' evento':' eventos'):'nenhum evento'}</div>
+    ${evGrp(ev).map(g=>agRow(g,sel)).join('')}${agMorePop()}`}
   let h=WDM.map(w=>`<div class="ag-wd">${w}</div>`).join('');
-  for(let i=0;i<n;i++){const x=addDays(st,i),dd=Dt(x),ev=evOn(x),out=dd.getMonth()!==d.getMonth();
-    h+=`<div class="ag-day${out?' out':''}" data-a="agNew" data-v="${x}" data-drop="${x}"><button type="button" class="ag-num${x===td?' today':''}" data-a="agGoDay" data-v="${x}" aria-label="Ver dia ${dt(x)}">${dd.getDate()===1?dd.getDate()+' '+MESES[dd.getMonth()].slice(0,3):dd.getDate()}</button>
-    ${ev.map(e=>evChip(e,false)).join('')+`<button type="button" class="ag-more" data-a="agMore" data-v="${x}" hidden></button>`}</div>`}
-  return `<div class="ag-month">${h}</div>${agMorePop()}`}
+  X.forEach(x=>{const dd=Dt(x);
+    h+=`<div class="ag-day${fora(x)?' out':''}" data-a="agNew" data-v="${x}" data-drop="${x}"><button type="button" class="ag-num${x===td?' today':''}" data-a="agGoDay" data-v="${x}" aria-label="Ver a semana de ${dt(x)}">${dd.getDate()===1?dd.getDate()+' '+MESES[dd.getMonth()].slice(0,3):dd.getDate()}</button>
+    ${evGrp(evOn(x)).map(g=>{const e=g[0];return `<button type="button" class="ag-chip ca-c" style="background:${evCol(e)}" ${grpAttr(g,x)}><span>${esc(farmShort(e.farm))}</span><b>- ${esc(grpSrv(g).map(x=>x[0]).join(', '))}</b>${grpQ(g)}${g.length>1?'':`<span class="ag-x" data-a="agDel" data-v="${e.id}" title="Mover para a Lixeira">🗑</span>`}</button>`}).join('')}</div>`});
+  return `<div class="ag-month ca-m">${h}</div>${agMorePop()}`}
+const agRow=(g,x)=>{const e=g[0],t=grpTotal(g);return `<button type="button" class="ca-r" ${grpAttr(g,x)}><i style="background:${evCol(e)}"></i><span><b>${esc(farmShort(e.farm))}</b>${grpSrv(g).map(([t,q])=>`<small class="sv"><strong>${esc(svn(t))}</strong>${grpLotes(q)?' '+esc(grpLotes(q)):''}</small>`).join('')}${grpEquipe(g)?`<small>${esc(grpEquipe(g))}</small>`:''}</span>${t?`<em>${fmt(t)}</em>`:''}</button>`};
 /* ---- cartão de detalhes ao passar o mouse (estilo Google Agenda) ---- */
 let agTipT=null;const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function agTipHide(){clearTimeout(agTipT);const t=document.getElementById('ag-tip');if(t)t.remove()}
@@ -1105,16 +1139,18 @@ function agTipHtml(e){const dd=Dt(e.date),de=Dt(e.end||e.date),same=(e.end||e.da
   const li=loteInfo(e);
   return `<div class="ag-tt"><i style="background:${evCol(e)}"></i><div><div class="ag-tn">${esc(svn(e.title||''))}${li.lote?` · Lote ${esc(loteFmt(li.lote))}${li.rodada?` (IATF ${li.rodada})`:''}`:''}</div><div class="ag-td">${esc(cap1(same?fm(dd):fm(dd)+' – '+fm(de)))} · ${esc(evTime(e))}</div></div></div>
    ${row('Fazenda',evFarm(e))}${row('Categoria',e.cat)}${row('Total',e.total?String(e.total)+' animais':'')}${row('Equipe',e.team)}${tec?`<div class="ag-tr"><span>Agenda</span><b><i class="ag-tdot" style="background:${tecCol(tec)}"></i>${esc(firstName(tec))}</b></div>`:''}${e.desc?`<div class="ag-tdesc">${esc(e.desc)}</div>`:''}`}
+function agTipGrp(L){const d=Dt(L[0].date);
+  return `<div class="ca-td">${esc(cap1(WDL[d.getDay()]))}, ${dt(L[0].date)}</div>${L.map(x=>{const li=loteInfo(x);return `<div class="ca-tl"><i style="background:${evCol(x)}"></i><div><b>${esc([farmShort(x.farm),x.title,li.lote?`Lote ${loteFmt(li.lote)}${li.rodada?` (IATF ${li.rodada})`:''}`:''].filter(Boolean).join(' - '))}</b><span>${esc([[Number(x.total)?fmt(x.total):'',x.cat].filter(Boolean).join(' '),x.team||firstNames((x.tecs||[]).join(', '))].filter(Boolean).join(' - '))}</span>${x.desc?`<span class="ob">${esc(x.desc)}</span>`:''}</div></div>`}).join('')}`}
 let agTipEl=null,agTipOut=null;
-function agTipShow(el,e){agTipHide();agTipEl=el;const r=el.getBoundingClientRect(),d=document.createElement('div');d.id='ag-tip';d.className='ag-tip';d.innerHTML=agTipHtml(e);document.body.appendChild(d);
+function agTipShow(el,e,L){agTipHide();agTipEl=el;const r=el.getBoundingClientRect(),d=document.createElement('div');d.id='ag-tip';d.className='ag-tip';if(L&&!el.closest('.ag-pop,#ag-list')){d.classList.add('ca-tip');d.innerHTML=agTipGrp(L)}else d.innerHTML=agTipHtml(e);document.body.appendChild(d);
   const w=d.offsetWidth,h=d.offsetHeight;let x=r.left+r.width/2-w/2,y=r.bottom+2;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-2);x=Math.max(8,Math.min(innerWidth-w-8,x));const pp=el.closest('.ag-pop');if(pp){const q=pp.getBoundingClientRect(),dir=q.right+6+w<=innerWidth-8,esq=q.left-6-w>=8;if(dir||esq){x=dir?q.right+6:q.left-6-w;y=Math.max(8,Math.min(r.top-8,innerHeight-h-8))}}d.style.left=x+'px';d.style.top=y+'px'}
 // abre ao passar o mouse (com um instante de espera) e fecha ao sair; o balão não recebe o mouse, para não tampar os eventos de baixo
-document.addEventListener('mouseover',ev=>{if(!matchMedia('(hover:hover)').matches)return;const t=ev.target.closest?ev.target:null,x=t&&t.closest('.ag-x'),el=t&&!x&&t.closest('[data-a="agTipE"]');
+document.addEventListener('mouseover',ev=>{if(!matchMedia('(hover:hover)').matches)return;const t=ev.target.closest?ev.target:null,x=t&&t.closest('.ag-x'),el=t&&!x&&t.closest('[data-a="agTipE"],[data-a="agGrp"]');
   if(el&&el===agTipEl){clearTimeout(agTipOut);agTipOut=null;return}
   clearTimeout(agTipT);
   if(!el){agTipEl=null;if(!agTipOut)agTipOut=setTimeout(()=>{agTipOut=null;agTipHide()},120);return}
   clearTimeout(agTipOut);agTipOut=null;const ja=!!document.getElementById('ag-tip');agTipEl=el;
-  agTipT=setTimeout(()=>{const e=S.eventos.find(q=>q.id===el.dataset.v);if(e&&el.isConnected&&!ui.modal)agTipShow(el,e)},ja?60:300)});
+  agTipT=setTimeout(()=>{const ids=el.dataset.ids?el.dataset.ids.split(','):[el.dataset.v],L=S.eventos.filter(q=>ids.includes(q.id));if(L.length&&el.isConnected&&!ui.modal&&!(ids.length>1&&ui.agMore))agTipShow(el,L[0],L)},ja?60:300)});
 document.documentElement.addEventListener('mouseleave',()=>{agTipEl=null;agTipHide()});
 ['dragstart','pointerdown'].forEach(n=>document.addEventListener(n,()=>agTipHide(),true));
 document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('#ag-tip')))agTipHide()},true);
@@ -1123,34 +1159,17 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'
 // quem ainda clica duas vezes: o segundo clique não pode acertar nada dentro da edição que acabou de abrir
 let agOpenAt=0;document.addEventListener('click',ev=>{if(ev.detail>1&&Date.now()-agOpenAt<500){ev.preventDefault();ev.stopImmediatePropagation()}},true);
 window.addEventListener('scroll',agTipHide,true);
-function agMorePop(){const m=ui.agMore;if(!m||ui.ag.view!=='month')return '';
-  const L=evOn(m.day),dd=Dt(m.day),r=m.r,vw=Math.min(innerWidth,document.documentElement.clientWidth),vh=Math.min(innerHeight,document.documentElement.clientHeight),W=Math.min(330,vw-16),
-    left=Math.max(8,Math.min(vw-W-8,r.l+r.w/2-W/2)),ph=62+L.length*22,top=Math.max(8,Math.min(r.t-6,vh-ph-8)),mh=vh-16;
-  return `<div class="ag-pop" role="dialog" aria-label="Eventos de ${dt(m.day)}" style="left:${left}px;top:${top}px;width:${W}px;max-height:${mh}px">
+function agMorePop(){const m=ui.agMore;if(!m||!m.ids||!['month','week'].includes(ui.ag.view))return '';
+  const L=evOn(m.day).filter(e=>m.ids.includes(e.id));if(!L.length)return '';
+  const e0=L[0],dd=Dt(m.day),r=m.r,vw=Math.min(innerWidth,document.documentElement.clientWidth),vh=Math.min(innerHeight,document.documentElement.clientHeight),W=Math.min(330,vw-16),
+    left=Math.max(8,Math.min(vw-W-8,r.l+r.w/2-W/2)),ph=62+L.length*46,top=Math.max(8,Math.min(r.t-6,vh-ph-8)),mh=vh-16;
+  return `<div class="ag-pop" role="dialog" aria-label="Serviços de ${esc(farmShort(e0.farm))} em ${dt(m.day)}" style="left:${left}px;top:${top}px;width:${W}px;max-height:${mh}px">
    <button type="button" class="ag-pop-x" data-a="agMoreX" aria-label="Fechar">✕</button>
-   <button type="button" class="ag-pop-h" data-a="agGoDay" data-v="${m.day}" title="Ver a semana deste dia"><span>${WDS[dd.getDay()]}</span><b>${dd.getDate()}</b></button>
-   <div class="ag-pop-l">${L.map(e=>evChip(e,false)).join('')}</div></div>`}
-function agLanes(list){const out={};let cl=[],cend=-1;
-  const flush=()=>{const L=cl.reduce((m,e)=>Math.max(m,out[e.id].lane+1),1);cl.forEach(e=>out[e.id].n=L);cl=[]};
-  const lanes=[];
-  list.forEach(e=>{const s0=tmin(e.start),e0=Math.max(tmin(e.etime),s0+30);
-    if(cl.length&&s0>=cend){flush();lanes.length=0}
-    let l=lanes.findIndex(x=>x<=s0);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=e0;cend=Math.max(cl.length?cend:0,e0);
-    out[e.id]={lane:l,s:s0,e:e0};cl.push(e)});
-  if(cl.length)flush();return out}
-function agWeek(days){
-  const td=today(),n=days.length,hrs=Array.from({length:24},(_,h)=>h);
-  const head=days.map(x=>{const dd=Dt(x);return `<div class="ag-hd">${WDS[dd.getDay()]}<button type="button" class="ag-num${x===td?' today':''}" data-a="agGoDay" data-v="${x}">${dd.getDate()}</button></div>`}).join('');
-  const ad=days.map(x=>`<div class="ag-ad" data-drop="${x}">${evOn(x).filter(e=>e.allday).map(e=>evChip(e,false)).join('')}</div>`).join('');
-  const cols=days.map(x=>{const ev=evOn(x).filter(e=>!e.allday).sort((a,b)=>tmin(a.start)-tmin(b.start)||tmin(a.etime)-tmin(b.etime)),L=agLanes(ev);
-    const now=new Date(),nowLine=x===td?`<div class="ag-now" style="top:${(now.getHours()*60+now.getMinutes())*48/60}px"></div>`:'';
-    return `<div class="ag-col">${hrs.map(h=>`<div class="ag-slot" data-a="agNew" data-v="${x}|${h}" data-drop="${x}|${h}"></div>`).join('')}${nowLine}
-    ${ev.map(e=>{const l=L[e.id],top=l.s*48/60,ht=Math.max(20,(l.e-l.s)*48/60),w=100/l.n;
-      return `<button type="button" draggable="true" data-ev="${e.id}" class="ag-ev" style="top:${top}px;height:${ht}px;left:calc(${l.lane*w}% + 1px);width:calc(${w}% - 3px);background:${evCol(e)}" data-a="agTipE" data-v="${e.id}"><b>${esc(evLabel(e,false))}</b><span>${esc(evTime(e))}</span>${ht>46&&(e.total||e.cat)?`<span>${esc([e.total?'Total: '+e.total:'',e.cat].filter(Boolean).join(' · '))}</span>`:''}<span class="ag-x" data-a="agDel" data-v="${e.id}" title="Mover para a Lixeira">🗑</span></button>`}).join('')}</div>`}).join('');
-  return `<div class="ag-wrap"><div style="--n:${n}">
-   <div class="ag-gridrow"><div></div>${head}</div>
-   <div class="ag-gridrow"><div class="ag-hr" style="height:auto;font-size:10px;padding-top:8px">dia todo</div>${ad}</div>
-   <div class="ag-scroll"><div class="ag-gridrow"><div>${hrs.map(h=>`<div class="ag-hr">${h?`<span>${pad2(h)}:00</span>`:''}</div>`).join('')}</div>${cols}</div></div></div></div>`}
+   <div class="ca-ph"><b>${esc(farmShort(e0.farm))}</b><small>${WDL[dd.getDay()]}, ${dt(m.day)} · ${fmt(L.length)} serviços${grpTotal(L)?` · ${fmt(grpTotal(L))} animais`:''}</small></div>
+   <div class="ag-pop-l">${L.map(e=>{const li=loteInfo(e);return `<button type="button" draggable="true" data-ev="${e.id}" class="ca-r" data-a="agTipE" data-v="${e.id}"><i style="background:${evCol(e)}"></i><span><b>${esc(svn(e.title||''))}${li.lote?` · Lote ${esc(loteFmt(li.lote))}${li.rodada?` (IATF ${li.rodada})`:''}`:''}</b><small>${esc([e.cat,e.team].filter(Boolean).join(' · '))}</small></span>${Number(e.total)?`<em>${fmt(e.total)}</em>`:''}</button>`}).join('')}</div></div>`}
+function agWeek(days){const td=today();
+  return `<div class="ca-w">${days.map(x=>{const dd=Dt(x),G=evGrp(evOn(x));return `<div class="ca-wd${G.length?'':' vz'}" data-a="agNew" data-v="${x}" data-drop="${x}"><div class="ca-wh"><span>${WDS[dd.getDay()]}</span><b${x===td?' class="h"':''}>${dd.getDate()}</b></div>
+   ${G.map(g=>{const e=g[0],t=grpTotal(g);return `<button type="button" class="ca-k" style="background:${evCol(e)}" ${grpAttr(g,x)}><b>${esc(farmShort(e.farm))}</b>${grpSrv(g).map(([y,q])=>`<small><strong>${esc(y)}</strong>${grpLotes(q)?' '+esc(grpLotes(q)):''}</small>`).join('')}<small>${esc([t?fmt(t)+' animais':'',grpEquipe(g)].filter(Boolean).join(' · '))}</small></button>`}).join('')}</div>`}).join('')}</div>${agMorePop()}`}
 function agRange(){const a=ui.ag.lf||ui.ag.date;let e=ui.ag.lt||addDays(a,59);if(e<a)e=a;const n=Math.min(731,Math.round((Dt(e)-Dt(a))/864e5)+1);return [a,n]}
 function agList(){
   let h='',any=false;const [a0,n0]=agRange();
@@ -1206,27 +1225,20 @@ function vAgenda(){
   if(ui.ag.view==='day')ui.ag.view='week';
   const {view,date}=ui.ag,vb=(v,l)=>`<button class="btn ${view===v?'pri':''}" data-a="agView" data-v="${v}">${l}</button>`;
   const body=view==='trash'?agTrash():view==='month'?agMonth():view==='week'?agWeek(Array.from({length:7},(_,i)=>addDays(weekStart(date),i))):view==='day'?agWeek([date]):`<div class="filters" style="margin-bottom:12px">${fldHtml('Data Inicial',`<input type="date" data-agd="lf" value="${esc(ui.ag.lf)}">`)}${fldHtml('Data Final',`<input type="date" data-agd="lt" value="${esc(ui.ag.lt)}">`)}</div><div id="ag-list">${agList()}</div>`;
-  const FS=!!ui.agFull;
-  const vsel=`<select data-agview aria-label="Visão do calendário" class="ag-vsel">${[['week','Semana'],['month','Mês'],['list','Lista'],['trash','Lixeira'+(S.eventos_lixo.length?' ('+S.eventos_lixo.length+')':'')]].map(([v,l])=>`<option value="${v}"${view===v?' selected':''}>${l}</option>`).join('')}</select>`;
-  const srch=view==='trash'?'':`<div class="ag-sq"><input type="search" data-agq="1" value="${esc(ui.ag.f.q)}" placeholder="Digite para pesquisar…" autocomplete="off" aria-label="Pesquisar">${ui.ag.f.q?'<button type="button" data-a="agSqX" aria-label="Limpar pesquisa">✕</button>':''}</div>`;
-  return `<div class="card agc${FS?' ag-fullc':''}"><div class="ag-bar">${view==='trash'?'':`<button class="btn ag-ham${ui.ag.side?' pri':''}" data-a="agSideT" aria-label="Mostrar ou esconder profissionais e fazendas" title="Profissionais e fazendas">☰</button>`}<button class="btn pri" data-a="agNew" data-v="${date}|c">Criar</button><button class="btn" data-a="agToday">Hoje</button><span class="ag-seg"><button class="btn" data-a="agPrev" aria-label="Anterior">‹</button><button class="btn" data-a="agNext" aria-label="Próximo">›</button></span>
-   <h3 class="ag-title">${agTitle()}</h3>${srch}<button class="btn" data-a="agFull" aria-label="Tela cheia" style="padding:0 12px;display:inline-flex;align-items:center;color:var(--navy)" title="${FS?'Sair da tela cheia (Esc)':'Esconder o cabeçalho e as barras para ver o calendário maior'}">${FS?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>'}</button>${vsel}${FS?'':'<button class="btn" data-a="agPrint">Imprimir</button>'}</div>
-   ${!FS&&view!=='trash'&&agFilList().length?`<div class="ag-bar" style="margin-top:-2px"><span class="muted" style="font-size:13px"><b>Filtros:</b> ${esc(agFilList().join(' · '))}</span><button class="btn sm" data-a="agFilClear">Limpar filtros</button></div>`:''}${view!=='trash'&&ui.ag.side?`<div class="ag-lay">${agSide()}<div class="ag-main">${body}</div></div>`:body}${agCorPop()}${agCorDlg()}</div>`}
-function agAfter(){const e=document.querySelector('.ag-scroll');if(e)e.scrollTop=ui.agST??(7*48-8);const sd=document.querySelector('.ag-side');if(sd&&ui.agSideST)sd.scrollTop=ui.agSideST;agFit()}
-function agFit(){const m=document.querySelector('.ag-month');if(!m)return;
-  const days=[...m.querySelectorAll('.ag-day')],rows=days.length/7,mob=innerWidth<=640;
-  const setH=()=>{m.style.height=Math.max(380,innerHeight-m.getBoundingClientRect().top-14)+'px';m.style.gridTemplateRows='auto repeat('+rows+',minmax(0,1fr))'};
-  const capOf=d=>{const ch=[...d.querySelectorAll('.ag-chip')];ch.forEach(c=>c.hidden=false);const h=d.clientHeight-(d.querySelector('.ag-num').offsetHeight+10),c1=ch[0]?ch[0].offsetHeight+2:19;return Math.max(1,Math.floor(h/c1))};
-  const apply=()=>days.forEach(d=>{const ch=[...d.querySelectorAll('.ag-chip')],mb=d.querySelector('.ag-more');if(!mb)return;ch.forEach(c=>c.hidden=false);mb.hidden=true;
-    const cap=mob?3:Math.min(4,capOf(d));if(ch.length>cap){const k=Math.max(0,cap-1);ch.forEach((c,i)=>c.hidden=i>=k);mb.textContent='+'+(ch.length-k)+' mais';mb.hidden=false}});
-  if(mob){m.style.height='';m.style.gridTemplateRows='';apply();return}
-  m.classList.remove('dense');m.style.minHeight='';setH();
-  const need=Math.min(4,Math.max(...days.map(d=>d.querySelectorAll('.ag-chip').length)));
-  const minCap=()=>Math.min(...days.map(capOf));
-  if(minCap()<need){m.classList.add('dense');setH();
-    if(minCap()<need){const d0=days[0],ch=d0.querySelector('.ag-chip'),ch1=(ch?ch.offsetHeight:15)+2,H=d0.querySelector('.ag-num').offsetHeight+10+need*ch1+4;
-      m.style.height='auto';m.style.gridTemplateRows='auto repeat('+rows+','+H+'px)'}}
-  apply()}
+  const FS=!!ui.agFull,lixo=S.eventos_lixo.length,tr=view==='trash',T=ui.ag.tecs,Z=ui.ag.farms,mn=ui.agMn;
+  const srch=`<div class="ag-sq"><input type="search" data-agq="1" value="${esc(ui.ag.f.q)}" placeholder="Digite para pesquisar…" autocomplete="off" aria-label="Pesquisar">${ui.ag.f.q?'<button type="button" data-a="agSqX" aria-label="Limpar pesquisa">✕</button>':''}</div>`;
+  const it=(a,l,x='')=>`<button type="button" data-a="${a}"${x}>${l}</button>`;
+  return `<div class="card agc${FS?' ag-fullc':''}"><div class="ca-b">${tr?'':`<button class="ca-bt" data-a="agToday">Hoje</button><button class="ca-bt ar" data-a="agPrev" aria-label="Anterior">‹</button><button class="ca-bt ar" data-a="agNext" aria-label="Próximo">›</button>`}<h3 class="ca-t">${agTitle()}</h3><span class="ca-sp"></span>
+   <div class="ca-sg" role="group" aria-label="Visão do calendário">${[['month','Mês'],['week','Semana'],['list','Lista']].map(([v,l])=>`<button type="button" data-a="agView" data-v="${v}" aria-pressed="${view===v}"${view===v?' class="on"':''}>${l}</button>`).join('')}</div>
+   ${tr||FS?'':'<button class="ca-bt ca-imp" data-a="agPrint">Imprimir</button>'}${FS?'<button class="ca-bt" data-a="agFull">Sair da tela cheia</button>':''}
+   <button class="ca-bt pri" data-a="agNew" data-v="${date}|c">+ Criar</button>
+   <span class="ca-mw"><button class="ca-bt ar" data-a="agMn" data-v="mais" aria-label="Mais opções" aria-expanded="${mn==='mais'}">⋮</button>${mn==='mais'?`<div class="ca-mp r">${it('agPrint','Imprimir',' class="so-cel"')}${FS?'':it('agFull','Tela cheia')}${it('agView','Lixeira'+(lixo?` (${fmt(lixo)})`:''),' data-v="trash"')}</div>`:''}</span></div>
+   ${tr?'':`<div class="ca-f"><div class="ca-ps"><button type="button" class="ca-p${!T.length?' on':''}" data-a="agTecAll" aria-pressed="${!T.length}">Todos</button>${profNames(T).map(t=>`<button type="button" class="ca-p${T.includes(t)?' on':''}" data-a="agTecT" data-v="${esc(t)}" aria-pressed="${T.includes(t)}"><i style="background:${tecCol(t)}"></i>${esc(firstName(t))}</button>`).join('')}</div>
+   <span class="ca-mw"><button type="button" class="ca-bt fz${Z.length?' on':''}" data-a="agMn" data-v="faz" aria-expanded="${mn==='faz'}"><span>${Z.length?esc(Z.length===1?farmShort(Z[0]):fmt(Z.length)+' fazendas'):'Todas as fazendas'}</span> ▾</button>${mn==='faz'?`<div class="ca-mp ca-fz">${Z.length?it('agFarmClear','Limpar seleção',' class="lk"'):''}${agFarmList()}</div>`:''}</span>${srch}</div>`}
+   ${body}${agCorPop()}${agCorDlg()}</div>`}
+function agAfter(){const z=document.querySelector('.ca-fz');if(z&&ui.agFzST)z.scrollTop=ui.agFzST;agFit()}
+// o mês cresce conforme os eventos (nada fica escondido); quando sobra espaço, ocupa a altura da tela
+function agFit(){const m=document.querySelector('.ca-m,.ca-w');if(m)m.style.minHeight=agMob()?'':Math.max(380,innerHeight-m.getBoundingClientRect().top-(document.getElementById('app')?document.getElementById('app').scrollTop:0)-24)+'px'}
 /* ===== TAREFAS (quadro estilo Trello) ===== */
 const TK_TEAM=['Flávio Alves','Bina Alves','Isabella Galdioli'],TK_OLD={'Flávio':'Flávio Alves','Bina':'Bina Alves','Isabella':'Isabella Galdioli'};
 const tkA=()=>ui.tab==='f-fatur'?'fat':'';
@@ -1768,7 +1780,7 @@ function applyEvMove(ev,d,H){
   if(H!==null&&!ev.allday){const dur=Math.max(30,tmin(ev.etime)-tmin(ev.start)),s0=H*60,e0=Math.min(1439,s0+dur);
     if(s0!==tmin(ev.start)){ev.start=pad2(H)+':00';ev.etime=pad2(Math.floor(e0/60))+':'+pad2(e0%60);ev.periodo=H<12?'Manhã':'Tarde';ch=true}}
   if(ch){save();render();toast('Evento movido'+(diff?' para '+dt(d):'')+(nrel?' · '+nrel+(nrel>1?' eventos vinculados também movidos':' evento vinculado também movido'):'')+'.')}}
-document.addEventListener('scroll',e=>{if(e.target&&e.target.classList){if(e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop;else if(e.target.classList.contains('ag-side'))ui.agSideST=e.target.scrollTop}},true);
+document.addEventListener('scroll',e=>{if(e.target&&e.target.classList){if(e.target.classList.contains('ag-scroll'))ui.agST=e.target.scrollTop;else if(e.target.classList.contains('ca-fz'))ui.agFzST=e.target.scrollTop}},true);
 const iatfDone=l=>(l.ins!==undefined&&l.ins!==''&&l.ins!==null)||!!(l.ia&&l.ia<=today());
 const nLote=v=>nrm(loteSemPrefixo(v));
 // Só conta como "já tem serviço" o evento de início (Implante / Avaliação + Implante) deste ciclo do lote:
@@ -3686,10 +3698,11 @@ const ask=(msg,ok,o={})=>{ui.confirm={msg,okFn:ok,...o};render()};
 /* ---------- ações ---------- */
 document.addEventListener('click',e=>{if(ui.umenu&&!(e.target.closest&&e.target.closest('.um'))){ui.umenu=false;render()}});
 document.addEventListener('click',e=>{if(ui.agCor&&!(e.target.closest&&e.target.closest('.ag-cor,[data-a="agCorMenu"]'))){ui.agCor=null;render()}});
-document.addEventListener('click',e=>{if(ui.agMore&&!(e.target.closest&&e.target.closest('.ag-pop,[data-a="agMore"]'))){ui.agMore=null;render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ui.agDlg){ui.agDlg=null;render()}else if(ui.agCor){ui.agCor=null;render()}else if(ui.agMore){ui.agMore=null;render()}else if(ui.agFull&&!ui.modal){ui.agFull=false;render()}}});
+document.addEventListener('click',e=>{if(ui.agMore&&!(e.target.closest&&e.target.closest('.ag-pop,[data-a="agMore"],[data-a="agGrp"]'))){ui.agMore=null;const dia=e.target.closest&&e.target.closest('.ag-day,.ca-wd');render();/* clicar fora só fecha a lista, sem abrir um evento novo */if(dia&&!e.target.closest('button')){e.stopImmediatePropagation()}return}
+  if(ui.agMn&&!(e.target.closest&&e.target.closest('.ca-mw'))){ui.agMn='';const dia=e.target.closest&&e.target.closest('.ag-day,.ca-wd');render();if(dia&&!e.target.closest('button'))e.stopImmediatePropagation()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ui.agDlg){ui.agDlg=null;render()}else if(ui.agCor){ui.agCor=null;render()}else if(ui.agMore){ui.agMore=null;render()}else if(ui.agMn){ui.agMn='';render()}else if(ui.agFull&&!ui.modal){ui.agFull=false;render()}}});
 window.addEventListener('scroll',e=>{if(ui.agCor&&!(e.target&&e.target.closest&&e.target.closest('.ag-cor'))){ui.agCor=null;render();return}if(ui.agMore&&Date.now()-(ui._agPopAt||0)>300&&!(e.target&&e.target.closest&&e.target.closest('.ag-pop'))){ui.agMore=null;render()}},true);
-window.addEventListener('resize',()=>{if(ui.agMore){ui.agMore=null;render()}else agFit()});
+let _agMb=innerWidth<=640;window.addEventListener('resize',()=>{const mb=agMob(),mud=mb!==_agMb;_agMb=mb;if(ui.tab==='agenda'&&mud&&!ui.modal){ui.agMore=null;render()}else if(ui.agMore&&!mb){ui.agMore=null;render()}else agFit()});
 // "+N mais": no computador abre ao passar o mouse por cima e fecha ao sair (se não foi fixado com clique)
 let _agT=null;
 document.addEventListener('pointerdown',e=>{if(ui._agHov&&e.target.closest&&e.target.closest('.ag-pop'))ui._agHov=false},true);
@@ -3706,7 +3719,7 @@ document.addEventListener('click',e=>{
   if(!isAdm()&&ADM_ACTS.includes(b.dataset.a)){toast('Somente o administrador pode fazer isso.');return}
   const a=b.dataset.a,v=b.dataset.v;
   if(a!=='umenu')ui.umenu=false;if(a!=='nbell')ui.nbell=false;
-  if(a!=='agMore')ui.agMore=null;
+  if(a!=='agMore'&&a!=='agGrp')ui.agMore=null;
   if(a!=='agCorMenu')ui.agCor=null;
   switch(a){
    case 'agMore':{if(ui._agPd===v&&Date.now()-ui._agPdT<900){ui._agPd=null;break}const r=b.getBoundingClientRect();ui.agMore={day:v,r:{l:r.left,t:r.top,w:r.width,h:r.height}};render();break}
@@ -3718,7 +3731,10 @@ document.addEventListener('click',e=>{
    case 'agDlgEye':{if(window.EyeDropper)new EyeDropper().open().then(r=>{if(ui.agDlg){Object.assign(ui.agDlg,agHex2hsv(r.sRGB||r.sRGBHex));agDlgSync()}}).catch(()=>{});break}
    case 'agCorSet':{const [t,c]=String(v).split('|');S.agcores=(S.agcores||[]).filter(x=>x.id!==t);S.agcores.push({id:t,cor:c});save();render();break}
    case 'agCorReset':S.agcores=(S.agcores||[]).filter(x=>x.id!==v);save();render();break;
-   case 'agFull':ui.agFull=!ui.agFull;render();break;
+   case 'agFull':ui.agFull=!ui.agFull;ui.agMn='';render();break;
+   case 'agMn':ui.agMn=ui.agMn===v?'':v;if(ui.agMn==='faz')ui.agFzST=0;render();break;
+   case 'agDia':ui.ag.date=v;render();break;
+   case 'agGrp':{agTipHide();const r=b.getBoundingClientRect();ui._agHov=false;ui._agPopAt=Date.now();ui.agMore={day:v,ids:b.dataset.ids.split(','),r:{l:r.left,t:r.top,w:r.width,h:r.height}};render();break}
    case 'agSqO':ui.ag.sq=true;render();{const i=document.querySelector('[data-agq]');if(i)i.focus()}break;
    case 'agSqX':ui.ag.sq=false;ui.ag.f.q='';render();break;
    case 'umenu':ui.umenu=!ui.umenu;render();break;
@@ -3898,17 +3914,17 @@ document.addEventListener('click',e=>{
    case 'subFarms':ui.modal={type:'subfarms',farm:v};render();break;
    case 'newSubFarm':ui.modal={type:'farm',data:{parent:v,city:F(v).city,state:F(v).state}};render();break;
    case 'finPrint':ui.modal={type:'finpdf',kind:v};render();break;
-   case 'agPrint':ui.modal={type:'agpdf'};render();break;
+   case 'agPrint':ui.agMn='';ui.modal={type:'agpdf'};render();break;
    case 'iniAgendar':{const l=S.lotes.find(x=>x.id===v);ui.modal={type:'ev',data:{lock:true,date:today(),periodo:'Dia Inteiro',farm:l.farm,lote:String(l.name||'').toUpperCase(),total:l.total,cat:NCATS.includes(l.category)?l.category:''}};render();break}
    case 'agFil':ui.modal={type:'agfil'};render();break;
    case 'agFilClear':ui.ag.tecs=[];ui.ag.farms=[];ui.ag.f={farm:'',title:'',cat:'',periodo:'',lote:'',q:''};ui.modal=null;render();break;
    case 'agTec':ui.ag.tecs=v?[v]:[];render();break;
    case 'agSideT':ui.ag.side=!ui.ag.side;render();break;
-   case 'agTecAll':ui.ag.tecs=[];render();break;
-   case 'agTecT':{const s=new Set(ui.ag.tecs);s.has(v)?s.delete(v):s.add(v);ui.ag.tecs=profNames([...s]).filter(x=>s.has(x));render();break}
+   case 'agTecAll':ui.ag.tecs=[];ui.ag.farms=[];render();break;
+   case 'agTecT':{const s=new Set(ui.ag.tecs);s.has(v)?s.delete(v):s.add(v);ui.ag.tecs=profNames([...s]).filter(x=>s.has(x));ui.ag.farms=[];render();break}
    case 'agFarmT':{const s=new Set(ui.ag.farms);s.has(v)?s.delete(v):s.add(v);ui.ag.farms=[...s];if(ui.ag.farms.length)ui.ag.tecs=[];render();break}
    case 'agFarmClear':ui.ag.farms=[];render();break;
-   case 'agView':ui.ag.view=v;render();break;
+   case 'agView':ui.ag.view=v;ui.agMn='';render();break;
    case 'agToday':ui.ag.date=today();render();break;
    case 'agPrev':case 'agNext':{const k=a==='agNext'?1:-1,vw=ui.ag.view;
      if(vw==='month'){const d=Dt(ui.ag.date);d.setDate(1);d.setMonth(d.getMonth()+k);ui.ag.date=isoD(d)}else if(vw==='list'&&(ui.ag.lf||ui.ag.lt)){const [a,n]=agRange();ui.ag.lf=addDays(a,k*n);ui.ag.lt=addDays(a,k*n+n-1)}else ui.ag.date=addDays(ui.ag.date,k*(vw==='day'?1:vw==='week'?7:vw==='list'?60:30));render();break}
