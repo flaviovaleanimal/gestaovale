@@ -432,7 +432,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
   #shell,#toast{display:none!important}
   .ov{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important;animation:none!important}
   .modal{max-width:none!important;padding:0!important;margin:0!important;background:none!important;border-radius:0!important}
-  .modal>h3,.modal>.mf,.modal>p{display:none!important}
+  .modal>h3,.modal>.mf,.modal>p,.modal>label{display:none!important}
   .paper{border:0!important}
   .paper.land{page:land}
   .paper.land table{font-size:11px}
@@ -887,14 +887,14 @@ const pdfDtTit=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return p(d
 // PDF do calendário pelo aplicativo: monta sempre na largura da folha A4 deitada (não na da tela do celular)
 // e, se passar de uma folha, quebra entre as semanas, nunca no meio de um evento
 async function pdfCalendario(paper,jsPDF){
-  const W=1047,cortes=[];let cab=null;paper.dataset.pdf='1';let canvas;
+  const W=1047,cortes=[];let cab=null,nova=0;paper.dataset.pdf='1';let canvas;
   try{canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff',windowWidth:1366,windowHeight:900,scrollX:0,scrollY:0,onclone:doc=>{
     const p=doc.querySelector('.paper[data-pdf]');for(let e=p.parentElement;e&&e!==doc.documentElement;e=e.parentElement)e.style.cssText+=';max-width:none!important;max-height:none!important;width:auto!important;overflow:visible!important;transform:none!important;animation:none!important;padding:0!important;margin:0!important';
     p.style.cssText+=`;width:${W}px!important;max-width:none!important;border:0!important;border-radius:0!important`;p.parentElement.style.setProperty('width',W+'px','important');
     p.querySelectorAll('.cp-ev').forEach(e=>{e.style.paddingTop='0px';e.style.paddingBottom='3px'});
-    const t=p.getBoundingClientRect().top;const th=p.querySelector('.cp-th');if(th){const c=th.getBoundingClientRect();cab=[Math.round((c.top-t)*2),Math.round(c.height*2)]}p.querySelectorAll(th?'.cp-g':'.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*2)))}})}finally{delete paper.dataset.pdf}
+    const t=p.getBoundingClientRect().top;const th=p.querySelector('.cp-th'),l2=p.querySelector('.cp-l2');if(l2)nova=Math.round((l2.getBoundingClientRect().top-t)*2);if(th){const c=th.getBoundingClientRect();cab=[Math.round((c.top-t)*2),Math.round(c.height*2)]}p.querySelectorAll(th?'.cp-dia,.cp-g':'.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*2)))}})}finally{delete paper.dataset.pdf}
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),M=10,pw=pdf.internal.pageSize.getWidth()-2*M,ph=pdf.internal.pageSize.getHeight()-2*M,k=canvas.width/pw,max=Math.floor(ph*k),fim=canvas.height;
-  let y=0,n=0;while(y<fim-2){const rep=cab&&y>cab[0]+cab[1]?cab[1]:0,mx=max-rep;let h=fim-y;if(h>mx){const c=cortes.filter(v=>v>y+40&&v<=y+mx);h=(c.length?Math.max(...c):y+mx)-y}
+  let y=0,n=0;while(y<fim-2){const rep=cab&&y>cab[0]+cab[1]?cab[1]:0,mx=max-rep;let h=(nova>y?nova:fim)-y;if(h>mx){const c=cortes.filter(v=>v>y+40&&v<=y+mx);h=(c.length?Math.max(...c):y+mx)-y}
     const q=document.createElement('canvas');q.width=canvas.width;q.height=h+rep;const g=q.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,q.width,h+rep);g.drawImage(canvas,0,rep-y);if(rep){g.fillRect(0,0,q.width,rep);g.drawImage(canvas,0,cab[0],q.width,rep,0,0,q.width,rep)}
     if(n++)pdf.addPage();pdf.addImage(q.toDataURL('image/jpeg',.93),'JPEG',M,M,pw,(h+rep)/k);y+=h}
   return pdf}
@@ -2472,15 +2472,17 @@ function modalHtml(){
     else if(view==='week'){
       cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div ${hd()}>${WDS[Dt(x).getDay()]} ${dt(x).slice(0,5)}</div>`}).join('')}
       ${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div style="min-height:518px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd}">${pG(x,true)}</div>`}).join('')}</div>${leg}`}
-    // impressão da Lista: tabela separada por dia (o mesmo dia não divide entre folhas)
+    // tabela separada por dia (o mesmo dia não divide entre folhas): impressão da Lista e segunda folha do Mês
+    const comL=view==='month'&&rows.length>0&&(m.lista===undefined?FZ1:m.lista);
     const pc1='-webkit-print-color-adjust:exact;print-color-adjust:exact',alL=x=>x==='r'?'right;padding-right:24px':x==='c'?'center':'left';
     const colL=[['Data',14],['Fazenda',16],['Procedimento',21],['Lote',13],['IATF',8,'c'],['Total',11,'r'],['Categoria',17]];
     const tdL=(h,al)=>`<td style="padding:6px 10px;border:0;font-size:12.5px;vertical-align:middle;text-align:${alL(al)}">${h}</td>`;
-    const listaP=cal?'':`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead class="cp-th"><tr>${colL.map(([h,w,al])=>`<th style="width:${w}%;padding:7px 10px;border:0;background:#12285a;color:#fff;font-size:11.5px;font-weight:700;text-align:${alL(al)};${pc1}">${h}</th>`).join('')}</tr></thead>
+    const listaP=cal&&!comL?'':`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead class="cp-th"><tr>${colL.map(([h,w,al])=>`<th style="width:${w}%;padding:7px 10px;border:0;background:#12285a;color:#fff;font-size:11.5px;font-weight:700;text-align:${alL(al)};${pc1}">${h}</th>`).join('')}</tr></thead>
       ${[...new Set(rows.map(x=>x[0]))].map((x,k)=>`<tbody class="cp-g" style="break-inside:avoid;border-bottom:1px solid #000;${k%2?`background:#f4f6fb;${pc1}`:''}">${evGrp(evOn(x)).flat().map((e,i)=>{const li=loteInfo(e);return `<tr>${tdL(i?'':`<b style="font-size:14px">${dt(x).slice(0,5)}</b> <span style="color:#55607a">${WDL[Dt(x).getDay()].replace('-feira','')}</span>`)}${tdL(esc(evFarm(e)?farmShort(e.farm):'—'))}${tdL(`<b>${esc(svn(e.title))}</b>`)}${tdL(`<b>${esc(li.lote?loteFmt(li.lote).replace(/^Lote /i,''):'—')}</b>`)}${tdL(li.lote&&li.rodada?li.rodada:'','c')}${tdL(`<b>${e.total===''||e.total===undefined?'—':fmt(e.total)}</b>`,'r')}${tdL(esc(e.cat||'—'))}</tr>`}).join('')}</tbody>`).join('')}</table>`;
-    body=`<h3>Calendário</h3>
+    const folha2=!comL?'':`<div class="cp-l2" style="break-before:page"><div class="paper-h" style="margin:0 0 12px"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(farmLbl2)} - Lista dos manejos - ${dt(a)} a ${dt(addDays(a,n-1))}</span></div></div>${listaP}</div>`;
+    body=`<h3>Calendário</h3>${view==='month'&&rows.length?`<label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer"><input type="checkbox" data-a="agLista2"${comL?' checked':''} style="width:auto"> Incluir a lista dos manejos na segunda folha</label>`:''}
     <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(per)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
-    <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?listaP:'<p>Nenhum evento neste período.</p>'):''}</div></div>
+    <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?listaP:'<p>Nenhum evento neste período.</p>'):''}${folha2}</div></div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia para impressão (folha na horizontal), no mesmo formato da tela da agenda: ${view==='month'?'calendário do mês':view==='week'?'semana':view==='day'?'lista do dia':'lista'}.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='diaimp'){const L=diaProp(m.from,m.to,m.tec),sel=m.sel||[],novas=L.filter(x=>!x.exists),all=novas.length&&novas.every(x=>sel.includes(x.key));
@@ -3836,6 +3838,7 @@ document.addEventListener('click',e=>{
    case 'agCorSet':{const [t,c]=String(v).split('|');S.agcores=(S.agcores||[]).filter(x=>x.id!==t);S.agcores.push({id:t,cor:c});save();render();break}
    case 'agCorReset':S.agcores=(S.agcores||[]).filter(x=>x.id!==v);save();render();break;
    case 'agModo':ui.ag.modo=v;try{localStorage.setItem('agModo',v)}catch(_){}ui.agMore=null;ui.agMn='';render();break;
+   case 'agLista2':{const k=document.querySelector('[data-a=agLista2]');if(ui.modal)ui.modal.lista=!!(k&&k.checked);render();break}
    case 'agFull':ui.agFull=!ui.agFull;ui.agMn='';try{const E=document.documentElement;if(ui.agFull){if(E.requestFullscreen)E.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}render();break;
    case 'agMn':ui.agMn=ui.agMn===v?'':v;if(ui.agMn==='faz')ui.agFzST=0;render();break;
    case 'agDia':ui.ag.date=v;render();break;
