@@ -3946,7 +3946,7 @@ document.addEventListener('click',e=>{
    case 'agTec':ui.ag.tecs=v?[v]:[];render();break;
    case 'agSideT':ui.ag.side=!ui.ag.side;render();break;
    case 'agTecAll':ui.ag.tecs=[];ui.ag.farms=[];render();break;
-   case 'agTecT':{const s=new Set(ui.ag.tecs);s.has(v)?s.delete(v):s.add(v);ui.ag.tecs=profNames([...s]).filter(x=>s.has(x));ui.ag.farms=[];render();break}
+   case 'agTecT':ui.ag.tecs=ui.ag.tecs.length===1&&ui.ag.tecs[0]===v?[]:[v];ui.ag.farms=[];render();break;
    case 'agFarmT':{const s=new Set(ui.ag.farms);s.has(v)?s.delete(v):s.add(v);ui.ag.farms=[...s];if(ui.ag.farms.length)ui.ag.tecs=[];render();break}
    case 'agFarmClear':ui.ag.farms=[];render();break;
    case 'agView':ui.ag.view=v;ui.agMn='';render();break;
