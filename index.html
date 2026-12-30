@@ -3019,9 +3019,9 @@ function vEPainel(){
   const lastT=S.tanks.map(t=>({t,l:tankLast(t.id)}));
   const lowT=lastT.filter(o=>o.l&&o.l.level<LOW);
   const lowMeds=S.meas.filter(x=>x.kind==='medicao'&&x.level<LOW).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
-  // resolvido = existe medição posterior do mesmo botijão com nível normal (e a última não está baixa)
-  const normalDepois=x=>S.meas.filter(y=>y.tank===x.tank&&y.kind==='medicao'&&y.level>=LOW&&(y.date>x.date||(y.date===x.date&&(y.ts||0)>(x.ts||0)))).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  const medRows=lowMeds.map(x=>{const n=normalDepois(x),u=tankLast(x.tank),ok=n&&(u&&u.level>=LOW?u:n);return `<tr><td>${dt(x.date)}</td><td><b>${esc(T(x.tank).name)}</b></td><td class="num"><b>${x.level} cm</b></td><td><span class="pill ${ok?'':'warn'}">${ok?'Estava baixo':'Nitrogênio baixo'}</span></td><td>${ok?`<span class="pill in">Resolvido</span> com ${ok.level} cm em ${dt(ok.date)}`:'<span class="pill out">Precisa reabastecer</span>'}</td></tr>`}).join('');
+  // sai da lista quando o botijão for reabastecido: medição posterior acima de 18 cm
+  const NOK=18,reab=x=>S.meas.some(y=>y.tank===x.tank&&y.kind==='medicao'&&y.level>NOK&&(y.date>x.date||(y.date===x.date&&(y.ts||0)>(x.ts||0))));
+  const medRows=lowMeds.filter(x=>!reab(x)).map(x=>`<tr><td>${dt(x.date)}</td><td><b>${esc(T(x.tank).name)}</b></td><td class="num"><b>${x.level} cm</b></td><td><span class="pill warn">Nitrogênio baixo</span></td><td><span class="pill out">Precisa reabastecer</span></td></tr>`).join('');
   const vaF=S.farms.find(isVale);
   const lowP=S.products.filter(p=>!p.inativo&&p.min>0&&vaF).map(p=>({p,v:pBal(vaF.id,p.id)})).filter(o=>o.v<o.p.min).sort((a,b)=>a.v/a.p.min-b.v/b.p.min||a.p.name.localeCompare(b.p.name));
   const lowIds=new Set(lowP.map(o=>o.p.id));
@@ -3041,7 +3041,7 @@ function vEPainel(){
   </div>
   <div class="card stat ${lowT.length?'alert':''}"><div class="n">${fmt(lowT.length)} de ${fmt(S.tanks.length)}</div><div class="l">Botijões com nitrogênio baixo (abaixo de ${LOW} cm)${lowT.length?' · '+lowT.map(o=>esc(o.t.name)+' ('+o.l.level+' cm)').join(', '):''}</div>
     <h3 style="margin:16px 0 8px;font-size:14px">Histórico de nitrogênio baixo</h3>
-    <div class="tw small">${medRows?`<table><thead><tr><th>Data</th><th>Botijão</th><th class="num">Nível</th><th>Situação</th><th>Resolução</th></tr></thead><tbody>${medRows}</tbody></table>`:empty('Nenhuma medição abaixo de '+LOW+' cm.')}</div></div>
+    <div class="tw small">${medRows?`<table><thead><tr><th>Data</th><th>Botijão</th><th class="num">Nível</th><th>Situação</th><th>Resolução</th></tr></thead><tbody>${medRows}</tbody></table>`:empty('Nenhum botijão precisa reabastecer no momento.')}</div></div>
   ${lowCard}
   <div class="card"><div class="card-h"><h3>Estoque atual por produto IATF (Vale Animal)</h3><span class="muted">Somente Vale Animal</span></div>${chart}</div>
   <div class="card"><div class="card-h"><h3>Últimas movimentações · Sêmen</h3><button class="btn sm" data-a="tab" data-v="e-mov" data-s="s">Ver histórico</button></div><div class="tw small">${lastS}</div></div>
