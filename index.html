@@ -547,6 +547,11 @@ form[data-tp="Serviço"] .ps-nsv,form[data-tp="Serviço"] .ps-sem,form[data-tp="
 .ag-pml input::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .ag-pml input:checked{background:#12285a}.ag-pml input:checked::after{transform:translateX(16px)}
 @media(max-width:480px){.ag-pmf{grid-template-columns:1fr;gap:10px}.ag-pmf i{display:none}}
+.tk-board .tk-pe{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;margin-top:8px;height:24px;font-size:11.5px;line-height:1;color:var(--muted);white-space:nowrap}
+.tk-board .tk-pe .tk-avs{margin:0;flex:none;padding-left:0}.tk-board .tk-pe .tk-avs:empty{display:none}.tk-board .tk-pe .tk-av{box-sizing:border-box;width:24px;height:24px;font-size:9.5px;background:#33363d;color:#fff;margin-left:0}.tk-board .tk-pe .tk-av+.tk-av{margin-left:-4px}
+.tk-board .tk-pe .tk-b,.tk-board .tk-pe .tk-dtc{display:inline-flex;align-items:center;gap:3px;flex:none;border:0;background:none;padding:0;margin:0;font-size:11.5px;color:var(--muted)}.tk-board .tk-pe .tk-dtc{margin-left:auto}.tk-board .tk-pe .tk-bi{width:13px;height:13px;margin:0;flex:none;vertical-align:0}
+.tk-board .tk-pe:not(:has(.tk-av,.tk-b,.tk-dtc)){display:none}.tk-pck{margin-top:6px}
+.tk-board .tk-pe:has(>:nth-child(4)){gap:5px}.tk-board .tk-pe:has(>:nth-child(4)) .tk-b,.tk-board .tk-pe:has(>:nth-child(4)) .tk-dtc{gap:2px;font-size:11px;letter-spacing:-.02em}.tk-board .tk-pe:has(>:nth-child(4)) .tk-bi{width:12px;height:12px}.tk-board .tk-pe:has(>:nth-child(4)) .tk-av{width:22px;height:22px;font-size:9px}.tk-board .tk-pe:has(>:nth-child(4)) .tk-av+.tk-av{margin-left:-6px}
 </style>
 </head><body>
 
@@ -1474,11 +1479,18 @@ const rascGet=k=>rascAll()[k]||'';
 function rascSet(k,v){const m=rascAll();if(String(v).trim())m[k]=v;else delete m[k];try{localStorage.setItem('rascCom',JSON.stringify(m))}catch(e){}}
 document.addEventListener('input',e=>{const t=e.target,f=t.name==='t'&&t.form;if(f&&f.dataset.rasc)rascSet(f.dataset.rasc,t.value)},true);
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset&&f.dataset.rasc&&f.elements.t.value.trim())rascSet(f.dataset.rasc,'')},true);
-function tkCard(t){
+function tkCardFat(t){
   const ck=t.check||[],cd=ck.filter(x=>x.ok).length;
   return `<div class="tk-c${tkLate(t)?' late':''}${tkNaArq(t)?' conc':''}" draggable="true" data-tkc="${t.id}" data-tk="open" data-v="${t.id}">
    <div class="tk-ct1"${t.feito?' style="text-decoration:line-through;color:var(--muted)"':''}>${t.feito?'✓ ':''}${esc(t.titulo)}</div>
    ${t.area==='fat'&&+t.valor>0?`<div class="tk-meta tk-meta1"><span class="tk-b"><b>${tkBRL(t.valor)}</b></span></div>`:''}${t.area==='fat'?`<div class="tk-meta tk-meta1"><span class="tk-b tkst-${tkSt(t)[1]}">${t.prazo?dt(t.prazo)+(t.hora?' '+esc(t.hora):'')+(t.rec?' ↻':'')+' · ':''}<b>${tkSt(t)[0]}</b></span></div>`:t.prazo?`<div class="tk-meta tk-meta1"><span class="tk-b tkst-${tkSt(t)[1]}">${dt(t.prazo)}${t.hora?' '+esc(t.hora):''}${t.rec?' ↻':''} · <b>${tkSt(t)[0]}</b></span></div>`:''}<div class="tk-meta">${ck.length?`<span class="tk-b">${tkIc('chk')}${cd}/${ck.length}</span>`:''}${(t.anexos||[]).length?`<span class="tk-b">${tkIc('clip')}${t.anexos.length}</span>`:''}${(t.msgs||[]).length?`<span class="tk-b">${tkIc('msg')}${t.msgs.length}</span>`:''}<span class="tk-avs">${(t.membros||[]).map(tkAv).join('')}</span></div></div>`}
+const tkAv2=n=>{const p=n.trim().split(/\s+/);return `<span class="tk-av" title="${esc(n)}">${esc((p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase())}</span>`};
+function tkCard(t){
+  if(t.area==='fat')return tkCardFat(t);
+  const ck=t.check||[],cd=ck.filter(x=>x.ok).length;
+  return `<div class="tk-c${tkLate(t)?' late':''}${tkNaArq(t)?' conc':''}" draggable="true" data-tkc="${t.id}" data-tk="open" data-v="${t.id}">
+   <div class="tk-ct1"${t.feito?' style="text-decoration:line-through;color:var(--muted)"':''}>${t.feito?'✓ ':''}${esc(t.titulo)}</div>
+   ${t.area==='fat'&&+t.valor>0?`<div class="tk-meta tk-meta1"><span class="tk-b"><b>${tkBRL(t.valor)}</b></span></div>`:''}${t.area==='fat'?`<div class="tk-meta tk-meta1"><span class="tk-b tkst-${tkSt(t)[1]}">${t.prazo?dt(t.prazo)+(t.hora?' '+esc(t.hora):'')+(t.rec?' ↻':'')+' · ':''}<b>${tkSt(t)[0]}</b></span></div>`:''}${ck.length?`<div class="tk-meta tk-pck"><span class="tk-b">${tkIc('chk')}${cd}/${ck.length}</span></div>`:''}<div class="tk-meta tk-pe"><span class="tk-avs">${(t.membros||[]).map(tkAv2).join('')}</span>${(t.anexos||[]).length?`<span class="tk-b">${tkIc('clip')}${t.anexos.length}</span>`:''}${(t.msgs||[]).length?`<span class="tk-b">${tkIc('msg')}${t.msgs.length}</span>`:''}${t.area!=='fat'&&t.prazo?`<span class="tk-dtc" title="${tkSt(t)[0]} · ${dt(t.prazo)}${t.hora?' '+esc(t.hora):''}"><svg class="tk-bi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${t.prazo.slice(8,10)} ${MESES[+t.prazo.slice(5,7)-1].slice(0,3).toLowerCase()}${t.rec?' ↻':''}</span>`:''}</div></div>`}
 function recBody(){
   if(ui.rv.v==='form'){const r=ui.rv.r||{},fq=r.freq||'mensal',dd=ui.rv.data||{},err=ui.rv.err?`<div class="err" role="alert">${esc(ui.rv.err)}</div>`:'';
     return `<div class="tk-recb"><h4 style="margin:0 0 10px">${r.id?'Editar':'Nova'} recorrência</h4>${err}
