@@ -1821,8 +1821,8 @@ function applyEvMove(ev,d,H){
   let ch=false,nrel=0;
   if(diff){
     const origDate=ev.date,rel=ev.lote?evRel(ev).filter(q=>q.date>origDate&&!evLancado(q)):[];
-    ev.end=addDays(ev.end||ev.date,diff);ev.date=d;ch=true;
-    rel.forEach(q=>{q.end=addDays(q.end||q.date,diff);q.date=addDays(q.date,diff)});
+    ev.end=addDays(ev.end||ev.date,diff);ev.date=d;ch=true;lancSegue(ev,origDate);
+    rel.forEach(q=>{const de=q.date;q.end=addDays(q.end||q.date,diff);q.date=addDays(q.date,diff);lancSegue(q,de)});
     nrel=rel.length;
   }
   if(H!==null&&!ev.allday){const dur=Math.max(30,tmin(ev.etime)-tmin(ev.start)),s0=H*60,e0=Math.min(1439,s0+dur);
@@ -1835,7 +1835,13 @@ const nLote=v=>nrm(loteSemPrefixo(v));
 // o nome do lote se repete a cada ciclo (VP04 de setembro x VP04 de novembro), então eventos antigos (DG, IA...) não podem esconder o lote novo.
 // l.reab = implantes excluídos deste lote: não contam mais, mesmo que outra tela aberta ainda não tenha recebido a exclusão
 const loteTemEvIM=l=>S.eventos.some(e=>!(l.reab||[]).includes(e.id)&&e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(e.title==='IM'||e.title==='AV + IM')&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind));
-const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id)||loteTemEvIM(l);
+// Lançamento da IATF 1 sem nenhum número é só o previsto: sozinho, sem o implante no Calendário, não conta como serviço.
+const lancPrev=x=>(Number(x.etapa)||1)===1&&lancVazio(x);
+const loteTemServico=l=>S.lancs.some(x=>x.lote===l.id&&!lancPrev(x))||loteTemEvIM(l);
+// Evento mudou de data no Calendário: o lançamento previsto (sem números) acompanha
+function lancSegue(e,de){const k={IM:'im','AV + IM':'im',RE:'re',IA:'ia'}[e.title];if(!k||!e.lote||!de||de===e.date||(Number(e.rodada)||1)!==1)return;
+  const ids=S.lotes.filter(l=>l.farm===e.farm&&nLote(l.name)===nLote(e.lote)).map(l=>l.id);
+  S.lancs.forEach(x=>{if(ids.includes(x.lote)&&lancPrev(x)&&x[k]===de)x[k]=e.date})}
 // Excluiu (ou trocou de lote) o Implante no Calendário: o lote volta para "Aberto" e reaparece na Programação de Serviços.
 // O lançamento da IATF 1 criado junto com o Implante, se ainda estiver sem números, sai com ele e vai guardado no evento da Lixeira.
 const lancVazio=x=>['impl','ret','ins','diag','pren'].every(k=>x[k]===undefined||x[k]===''||x[k]===null);
@@ -1845,7 +1851,7 @@ function loteReabre(evs){let n=0;evs.filter(e=>(e.title==='IM'||e.title==='AV + 
   const ini=l.start?addDays(l.start,-30):(l.ind||'');
   if(S.eventos.some(q=>q.farm===l.farm&&(q.title==='IM'||q.title==='AV + IM')&&q.lote&&b(q.lote)===b(l.name)&&(q.date||'')>=(ini||addDays(e.date,-30))))return;
   const L=S.lancs.filter(x=>x.lote===l.id);
-  if(L.some(x=>!(Number(x.etapa)===1&&x.im===e.date&&lancVazio(x))))return;
+  if(L.some(x=>!lancPrev(x)))return;
   if(L.length){const z=S.eventos_lixo.find(q=>q.id===e.id);if(z)z.lanc=L.map(x=>({...x}));S.lancs=S.lancs.filter(x=>x.lote!==l.id)}
   l.status='Aberto';l.reab=[...(l.reab||[]),e.id].slice(-10);n++});return n}
 // evento restaurado ou editado volta a contar para o lote
@@ -1865,7 +1871,8 @@ const evVolta=x=>{loteConta(x.id);const r={...x};delete r.deletedAt;delete r.lan
 // Uma tela aberta com versão antiga pode remarcar como "Agendado" um lote cujo implante foi excluído. Se o lote ficar
 // alguns segundos "Agendado" sem implante no Calendário nem lançamento, volta para "Aberto". A espera dá tempo de um
 // implante novo, criado em outra tela, chegar aqui.
-let _curaT=null;const lotePreso=l=>l.status==='Agendado'&&(l.reab||[]).length>0&&!loteTemServico(l);
+let _curaT=null;// Preso = "Agendado" sem implante no Calendário e sem número lançado, com sinal de que já teve um implante (excluído, na Lixeira ou só o previsto na Estação)
+const lotePreso=l=>l.status==='Agendado'&&!loteTemServico(l)&&((l.reab||[]).length>0||S.lancs.some(x=>x.lote===l.id)||S.eventos_lixo.some(e=>(e.title==='IM'||e.title==='AV + IM')&&e.farm===l.farm&&e.lote&&nLote(e.lote)===nLote(l.name)&&(!l.start||(e.date||'')>=addDays(l.start,-30))&&(!l.ind||(e.date||'')>=l.ind)));
 function curaLotes(){if(_curaT||dbState!=='ok'||!S.lotes.some(lotePreso))return;const ids=S.lotes.filter(lotePreso).map(l=>l.id);
   _curaT=setTimeout(()=>{_curaT=null;if(dbState!=='ok'||busy||q.length){curaLotes();return}let ch=false;S.lotes.forEach(l=>{if(ids.includes(l.id)&&lotePreso(l)){l.status='Aberto';ch=true}});if(ch){save();softRender()}},7000)}
 function syncLotes(){if(dbState!=='ok')return;curaLotes();let ch=false;S.lotes.forEach(l=>{if(l.status!=='Agendado'&&loteTemEvIM(l)){l.status='Agendado';ch=true}});if(ch)save()}
@@ -1881,7 +1888,7 @@ function progMeses(){const c={};Object.values(progPendentes(false,true)).forEach
 function progPendentes(raw,todos){
   const porFarm={};
   const add=(farm,item)=>{if(!farm)return;(porFarm[farm]=porFarm[farm]||[]).push(item)};
-  S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)).forEach(l=>{
+  S.lotes.filter(l=>l.status!=='Agendado'&&!loteTemServico(l)||lotePreso(l)).forEach(l=>{
     add(l.farm,{ag:{t:['IM','AV + IM'].includes(l.proc)?l.proc:'IM',lote:loteSemPrefixo(l.name),total:l.total,cat:l.category,rod:1,base:l.end||l.ind||'',baseL:l.end?'última parição':'indução'},proc:'Implante',ord:0,cor:'#2f6fed',txt:`Implante - Lote ${loteFmt(loteSemPrefixo(l.name))} - ${fmt(l.total)} ${l.category||''} (IATF 1)`,ref:l.end?`Última Parição ${dt(l.end)}`:l.ind?`Indução ${dt(l.ind)}`:'',...(l.end||l.ind?{prev:l.end?addDays(l.end,30):addDays(l.ind,DIAS_IND),prevL:'Implante previsto'}:{})});
   });
   const ult={};
@@ -1889,7 +1896,7 @@ function progPendentes(raw,todos){
   Object.values(ult).forEach(l=>{
     if(!l.ia||l.dg)return;
     const etapa=Number(l.etapa)||1;
-    const lt=S.lotes.find(x=>x.id===l.lote);if(!lt)return;
+    const lt=S.lotes.find(x=>x.id===l.lote);if(!lt||lancPrev(l)&&!loteTemServico(lt))return;
     const est=S.estacoes.find(x=>x.id===l.est);if(!est)return;
     const jaAgendado=(titulo,rodada)=>S.eventos.some(e=>e.farm===est.farm&&e.title===titulo&&nLote(loteInfo(e).lote)===nLote(lt.name)&&(e.date||'')>=l.ia); // o evento precisa ser DEPOIS da Inseminação desta rodada: o nome do lote se repete a cada ciclo (VP03 de setembro x VP03 de novembro) e um DG antigo não pode esconder o novo
     const qtdRod=Number(l.ins)||Number(l.impl)||Number(lt.total)||0; // animais da última rodada (inseminados), não o total do lote
@@ -4582,7 +4589,7 @@ document.addEventListener('submit',e=>{
     if(!id&&['IM','AV + IM','RES','RES Precoce'].includes(rec.title)){ui.modal={type:'evproto',ev:{id:nid('e'),...rec},volta:{...fd,tecs},sel:{prot:/^Novilhas/.test(rec.cat)?7:8,niatf:1}};render();return}
     if(lt)lt.status='Agendado';
     const msg='Evento salvo.'+ajuste+(lt?` O lote ${lt.name} foi marcado como Agendado.`:'');
-    if(id){const ev0=S.eventos.find(x=>x.id===id),ant={...ev0};Object.assign(ev0,rec);loteConta(id);const nr=ant.farm!==rec.farm||nLote(ant.lote)!==nLote(rec.lote)||ant.title!==rec.title?loteReabre([ant]):0;return done(msg+loteReabreMsg(nr))}
+    if(id){const ev0=S.eventos.find(x=>x.id===id),ant={...ev0};Object.assign(ev0,rec);loteConta(id);if(ant.farm===rec.farm&&nLote(ant.lote)===nLote(rec.lote)&&ant.title===rec.title)lancSegue(ev0,ant.date);const nr=ant.farm!==rec.farm||nLote(ant.lote)!==nLote(rec.lote)||ant.title!==rec.title?loteReabre([ant]):0;return done(msg+loteReabreMsg(nr))}
     const ne={id:nid('e'),...rec};S.eventos.push(ne);
     return done(msg)}
   if(k==='agfil'){ui.ag.farms=fd.farm?[fd.farm]:[];ui.ag.tecs=fd.farm?[]:(fd.tec?[fd.tec]:[]);ui.ag.f={farm:'',title:fd.title||'',cat:fd.cat||'',periodo:fd.periodo||'',lote:(fd.lote||'').trim().toUpperCase(),q:(fd.q||'').trim()};ui.modal=null;render();return}
@@ -4607,7 +4614,9 @@ document.addEventListener('submit',e=>{
       const est=S.estacoes.find(x=>x.farm===ev.farm&&x.start<=ev.date&&x.end>=ev.date);
       if(loteRec&&est){
         const r1=pl.filter(x=>x[2]===1),re1=(r1.find(x=>x[0]==='RE')||[])[1],ia1=(r1.find(x=>x[0]==='IA')||[])[1];
-        if(re1&&ia1&&!S.lancs.some(x=>x.est===est.id&&x.lote===loteRec.id&&Number(x.etapa)===1)){
+        const lp=S.lancs.find(x=>x.est===est.id&&x.lote===loteRec.id&&lancPrev(x));
+        if(re1&&ia1&&lp)Object.assign(lp,{prot,im:ev.date,re:re1,ia:ia1}); // sobrou o previsto de um implante excluído: atualiza as datas
+        else if(re1&&ia1&&!S.lancs.some(x=>x.est===est.id&&x.lote===loteRec.id&&Number(x.etapa)===1)){
           S.lancs.push({id:nid('la'),est:est.id,etapa:1,lote:loteRec.id,cat:ev.cat||loteRec.category,carimbo:loteRec.carimbo||'',prot,im:ev.date,re:re1,ia:ia1,dg:''});
           estMsg=' Lançamento de IATF 1 criado automaticamente na Estação de Monta.';
         }
