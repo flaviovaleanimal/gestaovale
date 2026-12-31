@@ -432,7 +432,7 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
   #shell,#toast{display:none!important}
   .ov{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important;animation:none!important}
   .modal{max-width:none!important;padding:0!important;margin:0!important;background:none!important;border-radius:0!important}
-  .modal>h3,.modal>.mf,.modal>p,.modal>label{display:none!important}
+  .modal>h3,.modal>.mf,.modal>p,.modal>label,.modal>.ag-pm{display:none!important}
   .paper{border:0!important}
   .paper.land{page:land}
   .paper.land table{font-size:11px}
@@ -536,6 +536,17 @@ tr.fin-sel>td{background:color-mix(in srgb,var(--navy) 7%,var(--surface))}
 .ps-tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}.ps-tag.s{background:#e6ebf7;color:#14275a}.ps-tag.m{background:#e4f3ea;color:#1b6b3c}.ps-tag.p{background:#fdf0dc;color:#8a5a0b}
 .ps-tps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ps-tps label{position:relative;margin:0;cursor:pointer}.ps-tps input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-tps span{display:block;text-align:center;padding:9px 6px;border:1px solid var(--line);border-radius:8px;font-weight:600;font-size:13.5px}.ps-tps input:checked+span{background:#14275a;border-color:#14275a;color:#fff}.ps-tps input:focus-visible+span{outline:2px solid #14275a;outline-offset:2px}
 form[data-tp="Serviço"] .ps-nsv,form[data-tp="Serviço"] .ps-sem,form[data-tp="Produto"] .ps-sem{display:none}
+.ag-pm{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.ag-pmf{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:end;max-width:520px}
+.ag-pmf i{text-align:center;padding-bottom:11px;font-style:normal;color:var(--muted)}
+.ag-pmf label{display:block;margin:0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ag-pmf select{display:block;width:100%;margin-top:6px;padding:11px 36px 11px 14px;border:1px solid var(--line);border-radius:10px;font:600 15px var(--f-body);color:var(--ink);background:var(--surface,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235a6785' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.ag-pmf select:hover{border-color:var(--navy,#12285a)}.ag-pmf select:focus-visible{outline:2px solid var(--navy,#12285a);outline-offset:1px}
+.ag-pml{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+.ag-pml input{appearance:none;-webkit-appearance:none;flex:none;width:38px;height:22px;min-height:0;margin:0;padding:0;border:0;border-radius:99px;background:#b9c1d3;position:relative;cursor:pointer;transition:background .15s}
+.ag-pml input::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.ag-pml input:checked{background:#12285a}.ag-pml input:checked::after{transform:translateX(16px)}
+@media(max-width:480px){.ag-pmf{grid-template-columns:1fr;gap:10px}.ag-pmf i{display:none}}
 </style>
 </head><body>
 
@@ -887,14 +898,16 @@ const pdfDtTit=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return p(d
 // PDF do calendário pelo aplicativo: monta sempre na largura da folha A4 deitada (não na da tela do celular)
 // e, se passar de uma folha, quebra entre as semanas, nunca no meio de um evento
 async function pdfCalendario(paper,jsPDF){
-  const W=1047,cortes=[];let cab=null,nova=0;paper.dataset.pdf='1';let canvas;
-  try{canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff',windowWidth:1366,windowHeight:900,scrollX:0,scrollY:0,onclone:doc=>{
+  const W=1047,cortes=[];let cab=null;const novas=[];paper.dataset.pdf='1';let canvas;
+  // celular tem limite de tamanho de imagem: muitas folhas de uma vez saem com um pouco menos de resolução
+  const E=Math.min(2,Math.sqrt(15e6/(W*(720*(paper.querySelectorAll('.cp-mes').length+1)+27*paper.querySelectorAll('tbody tr').length+100))));
+  try{canvas=await html2canvas(paper,{scale:E,backgroundColor:'#ffffff',windowWidth:1366,windowHeight:900,scrollX:0,scrollY:0,onclone:doc=>{
     const p=doc.querySelector('.paper[data-pdf]');for(let e=p.parentElement;e&&e!==doc.documentElement;e=e.parentElement)e.style.cssText+=';max-width:none!important;max-height:none!important;width:auto!important;overflow:visible!important;transform:none!important;animation:none!important;padding:0!important;margin:0!important';
     p.style.cssText+=`;width:${W}px!important;max-width:none!important;border:0!important;border-radius:0!important`;p.parentElement.style.setProperty('width',W+'px','important');
     p.querySelectorAll('.cp-ev').forEach(e=>{e.style.paddingTop='0px';e.style.paddingBottom='3px'});
-    const t=p.getBoundingClientRect().top;const th=p.querySelector('.cp-th'),l2=p.querySelector('.cp-l2');if(l2)nova=Math.round((l2.getBoundingClientRect().top-t)*2);if(th){const c=th.getBoundingClientRect();cab=[Math.round((c.top-t)*2),Math.round(c.height*2)]}p.querySelectorAll(th?'.cp-dia,.cp-g':'.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*2)))}})}finally{delete paper.dataset.pdf}
+    const t=p.getBoundingClientRect().top;const th=p.querySelector('.cp-th'),quebra=p.querySelectorAll('.cp-mes,.cp-l2');quebra.forEach(e=>novas.push(Math.round((e.getBoundingClientRect().top-t)*E)));if(th){const c=th.getBoundingClientRect();cab=[Math.round((c.top-t)*E),Math.round(c.height*E)]}p.querySelectorAll(th?'.cp-dia,.cp-g':'.cp-dia,tbody tr').forEach(e=>cortes.push(Math.round((e.getBoundingClientRect().bottom-t)*E)))}})}finally{delete paper.dataset.pdf}
   const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),M=10,pw=pdf.internal.pageSize.getWidth()-2*M,ph=pdf.internal.pageSize.getHeight()-2*M,k=canvas.width/pw,max=Math.floor(ph*k),fim=canvas.height;
-  let y=0,n=0;while(y<fim-2){const rep=cab&&y>cab[0]+cab[1]?cab[1]:0,mx=max-rep;let h=(nova>y?nova:fim)-y;if(h>mx){const c=cortes.filter(v=>v>y+40&&v<=y+mx);h=(c.length?Math.max(...c):y+mx)-y}
+  let y=0,n=0;while(y<fim-2){const rep=cab&&y>cab[0]+cab[1]?cab[1]:0,mx=max-rep;let h=(novas.find(v=>v>y)||fim)-y;if(h>mx){const c=cortes.filter(v=>v>y+40&&v<=y+mx);h=(c.length?Math.max(...c):y+mx)-y}
     const q=document.createElement('canvas');q.width=canvas.width;q.height=h+rep;const g=q.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,q.width,h+rep);g.drawImage(canvas,0,rep-y);if(rep){g.fillRect(0,0,q.width,rep);g.drawImage(canvas,0,cab[0],q.width,rep,0,0,q.width,rep)}
     if(n++)pdf.addPage();pdf.addImage(q.toDataURL('image/jpeg',.93),'JPEG',M,M,pw,(h+rep)/k);y+=h}
   return pdf}
@@ -1802,6 +1815,10 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.agv
   if(f==='farm'&&n.contact){const c=S.contacts.find(x=>x.id===n.contact);if(c&&c.farm!==v)n.contact=''}
   n[f]=v;save();render();return}
  if(d.ngq!==undefined){negU().q=t.value;render()}else if(d.ngf){const u=negU();if(d.ngf==='sem')u.sem=t.checked;else u[d.ngf]=t.value;render()}});
+// Impressão do calendário: meses De / Até
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.agpm,m=ui.modal;if(!k||!m||m.type!=='agpdf')return;
+  const num=x=>Number(x.slice(0,4))*12+Number(x.slice(5,7)),de=(m.ini||ui.ag.date).slice(0,7);
+  if(k==='de')m.ini=e.target.value+'-01';else m.meses=num(e.target.value)-num(de)+1;render()});
 let ngDrag=null;
 document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('[data-ng]');if(!b)return;ngDrag=b.dataset.ng;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',ngDrag)}catch(_){}b.style.opacity='.5'});
 document.addEventListener('dragend',()=>{ngDrag=null;document.querySelectorAll('.tk-over').forEach(x=>x.classList.remove('tk-over'));document.querySelectorAll('[data-ng]').forEach(x=>x.style.opacity='')});
@@ -2457,9 +2474,9 @@ function modalHtml(){
     ${fldHtml('Pesquisar',`<input name="q" type="search" value="${esc(f.q)}" autocomplete="off" placeholder="Texto livre">`,'wide')}
     </div><div class="mf"><button class="btn" type="button" data-a="agFilClear" style="margin-right:auto">Limpar filtros</button><button class="btn" type="button" data-a="close">Cancelar</button><button class="btn pri" type="submit">Aplicar</button></div></form>`}
   if(m.type==='agpdf'){
-    const {view,date}=ui.ag,d=Dt(date);
-    let a=date,n=1;
-    if(view==='month'){a=isoD(new Date(d.getFullYear(),d.getMonth(),1));n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
+    const {view,date}=ui.ag,d=Dt(view==='month'&&m.ini||date);
+    let a=date,n=1;const NM=view==='month'?Math.min(6,Math.max(1,Number(m.meses)||1)):1; // quantos meses seguidos imprimir
+    if(view==='month'){a=isoD(new Date(d.getFullYear(),d.getMonth(),1));n=Math.round((new Date(d.getFullYear(),d.getMonth()+NM,0)-new Date(d.getFullYear(),d.getMonth(),1))/864e5)+1}
     else if(view==='week'){a=weekStart(date);n=7}else if(view==='list'){[a,n]=agRange()}
     const rows=[];for(let i=0;i<n;i++){const x=addDays(a,i);evOn(x).forEach(e=>rows.push([x,e]))}
     const farmLbl2=ui.ag.farms.length?'Fazenda '+ui.ag.farms.map(farmShort).join(', '):'Todas as Fazendas';
@@ -2470,12 +2487,13 @@ function modalHtml(){
     const pG=(x,wk)=>(wk&&!FZ1?evOn(x).map(e=>[e]):evGrp(evOn(x))).map(g=>pc(g,wk)).join('');
     const profsP=FZ1?[]:profNames([]).filter(t=>rows.some(([,e])=>(e.tecs||[])[0]===t)),leg=profsP.length&&!ui.ag.farms.length?`<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:9px">${profsP.map(t=>`<span style="display:flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:50%;background:${tecCol(t)};-webkit-print-color-adjust:exact;print-color-adjust:exact"></i>${esc(firstName(t))}</span>`).join('')}</div>`:'';
     const bd='1px solid #888',hd=x=>`style="padding:2px;text-align:center;font-size:8px;font-weight:700;text-transform:uppercase;border-right:${bd};border-bottom:${bd};background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact"`;
-    let cal='';
-    if(view==='month'){
-      const first=a,st=weekStart(first),nn=Math.ceil((wdi(first)+n)/7)*7;
-      cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${WDM.slice(0,7).map(w=>`<div ${hd()}>${w}</div>`).join('')}
+    let cal='';const calMes=d=>{
+      const first=isoD(d),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),st=weekStart(first),nn=Math.ceil((wdi(first)+n)/7)*7;
+      return `<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${WDM.slice(0,7).map(w=>`<div ${hd()}>${w}</div>`).join('')}
       ${Array.from({length:nn},(_,i)=>i).map(i=>{const x=addDays(st,i),dd=Dt(x),out=dd.getMonth()!==d.getMonth();
-        return `<div class="cp-dia" style="min-height:${Math.floor(535/(nn/7))}px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd};break-inside:avoid;${out?'color:#999':''}"><b style="font-size:9px">${dd.getDate()}</b>${out?'':pG(x,false)}</div>`}).join('')}</div>${leg}`}
+        return `<div class="cp-dia" style="min-height:${Math.floor(535/(nn/7))}px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd};break-inside:avoid;${out?'color:#999':''}"><b style="font-size:9px">${dd.getDate()}</b>${out?'':pG(x,false)}</div>`}).join('')}</div>${leg}`};
+    const mesP=i=>new Date(d.getFullYear(),d.getMonth()+i,1);
+    if(view==='month')cal=calMes(mesP(0));
     else if(view==='week'){
       cal=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:${bd};border-left:${bd}">${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div ${hd()}>${WDS[Dt(x).getDay()]} ${dt(x).slice(0,5)}</div>`}).join('')}
       ${Array.from({length:7},(_,i)=>{const x=addDays(a,i);return `<div style="min-height:518px;padding:2px 3px;min-width:0;overflow:hidden;border-right:${bd};border-bottom:${bd}">${pG(x,true)}</div>`}).join('')}</div>${leg}`}
@@ -2487,9 +2505,13 @@ function modalHtml(){
     const listaP=cal&&!comL?'':`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead class="cp-th"><tr>${colL.map(([h,w,al])=>`<th style="width:${w}%;padding:7px 10px;border:0;background:#12285a;color:#fff;font-size:11.5px;font-weight:700;text-align:${alL(al)};${pc1}">${h}</th>`).join('')}</tr></thead>
       ${[...new Set(rows.map(x=>x[0]))].map((x,k)=>`<tbody class="cp-g" style="break-inside:avoid;border-bottom:1px solid #000;${k%2?`background:#f4f6fb;${pc1}`:''}">${evGrp(evOn(x)).flat().map((e,i)=>{const li=loteInfo(e);return `<tr>${tdL(i?'':`<b style="font-size:14px">${dt(x).slice(0,5)}</b> <span style="color:#55607a">${WDL[Dt(x).getDay()].replace('-feira','')}</span>`)}${tdL(esc(evFarm(e)?farmShort(e.farm):'—'))}${tdL(`<b>${esc(svn(e.title))}</b>`)}${tdL(`<b>${esc(li.lote?loteFmt(li.lote).replace(/^Lote /i,''):'—')}</b>`)}${tdL(li.lote&&li.rodada?li.rodada:'','c')}${tdL(`<b>${e.total===''||e.total===undefined?'—':fmt(e.total)}</b>`,'r')}${tdL(esc(e.cat||'—'))}</tr>`}).join('')}</tbody>`).join('')}</table>`;
     const folha2=!comL?'':`<div class="cp-l2" style="break-before:page">${listaP}</div>`;
-    body=`<h3>Calendário</h3>${view==='month'&&rows.length?`<label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer"><input type="checkbox" data-a="agLista2"${comL?' checked':''} style="width:auto"> Incluir a lista dos manejos na segunda folha</label>`:''}
-    <div class="paper land"><div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(per)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>
-    <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?listaP:'<p>Nenhum evento neste período.</p>'):''}${folha2}</div></div>
+    const topoP=t=>`<div class="paper-h"><div><b>Vale Animal Consultoria Pecuária</b><br><span>${esc(t)}</span></div><span>Emitido em ${new Date().toLocaleString('pt-BR')}</span></div>`;
+    const maisM=Array.from({length:NM-1},(_,i)=>mesP(i+1)).map(x=>`<div class="cp-mes" style="break-before:page">${topoP(`${farmLbl2} - Calendário da IATF Mês de ${tc(MESES[x.getMonth()])}`)}<div class="paper-b" style="font-size:12px">${calMes(x)}</div></div>`).join('');
+    const ymS=x=>x.getFullYear()+'-'+pad2(x.getMonth()+1),opM=(L,sel)=>L.map(x=>`<option value="${ymS(x)}"${ymS(x)===sel?' selected':''}>${tc(MESES[x.getMonth()])} de ${x.getFullYear()}</option>`).join(''),d0=Dt(date);
+    const escM=view!=='month'?'':`<div class="ag-pm"><div class="ag-pmf"><label>Do mês<select data-agpm="de">${opM(Array.from({length:25},(_,i)=>new Date(d0.getFullYear(),d0.getMonth()+i-12,1)),ymS(mesP(0)))}</select></label><i aria-hidden="true">→</i><label>Até o mês<select data-agpm="ate">${opM([0,1,2,3,4,5].map(mesP),ymS(mesP(NM-1)))}</select></label></div>${rows.length?`<label class="ag-pml"><input type="checkbox" role="switch" data-a="agLista2"${comL?' checked':''}> Incluir a lista dos manejos ${NM>1?'no final':'na segunda folha'}</label>`:''}</div>`;
+    body=`<h3>Calendário</h3>${escM}
+    <div class="paper land">${topoP(per)}
+    <div class="paper-b" style="font-size:12px">${cal}${(!cal)?(rows.length?listaP:'<p>Nenhum evento neste período.</p>'):''}${NM>1?'':folha2}</div>${maisM}${NM>1&&folha2?`<div class="paper-b" style="font-size:12px">${folha2}</div>`:''}</div>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Prévia para impressão (folha na horizontal), no mesmo formato da tela da agenda: ${view==='month'?'calendário do mês':view==='week'?'semana':view==='day'?'lista do dia':'lista'}.</p>
     <div class="mf"><button class="btn" data-a="close">Fechar</button><button class="btn pri" data-a="print">Imprimir / Salvar como PDF</button></div>`}
   if(m.type==='diaimp'){const L=diaProp(m.from,m.to,m.tec),sel=m.sel||[],novas=L.filter(x=>!x.exists),all=novas.length&&novas.every(x=>sel.includes(x.key));
